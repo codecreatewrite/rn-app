@@ -1,1 +1,18 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Dashboard · RN Collective</title></head><body><main><h1>Welcome to RN Collective{% if user.display_name %}, {{ user.display_name }}{% endif %}</h1><p><a href="{% url 'curriculum:track_list' %}">Browse study tracks</a> · <a href="{% url 'practice:history' %}">Practice history</a></p><p>Continue learning at your own pace. Your practice history is private to your account.</p><form method="post" action="{% url 'logout' %}">{% csrf_token %}<button type="submit">Log out</button></form></main></body></html>
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Dashboard · RN Collective</title></head>
+<body><main style="max-width:900px;margin:2rem auto;padding:0 1rem;font-family:system-ui,sans-serif">
+<h1>Welcome to RN Collective{% if user.display_name %}, {{ user.display_name }}{% endif %}</h1>
+<p><a href="{% url 'curriculum:track_list' %}">Browse study tracks</a> · <a href="{% url 'practice:history' %}">Practice history</a></p>
+<p>Learn at your own pace. Your activity is private and there are no streaks or compulsory targets.</p>
+<section style="display:flex;gap:1rem;flex-wrap:wrap;margin:1.5rem 0">
+<div style="border:1px solid #ddd;border-radius:12px;padding:1rem;min-width:150px"><strong>{{ session_count }}</strong><p>Completed sessions</p></div>
+<div style="border:1px solid #ddd;border-radius:12px;padding:1rem;min-width:150px"><strong>{{ question_count }}</strong><p>Questions practiced</p></div>
+</section>
+<h2>Recent activity</h2>
+{% if recent_sessions %}<ul>{% for session in recent_sessions %}<li>{{ session.topic.title }} · {{ session.started_at|date:"M j, Y" }} · {{ session.score }}/{{ session.question_count }}</li>{% endfor %}</ul>
+{% else %}<p>Your completed practice sessions will appear here after you take a quiz.</p>{% endif %}
+<h2>Topic activity</h2>
+{% if topic_progress %}<ul>{% for topic in topic_progress %}<li><strong>{{ topic.title }}</strong> — {{ topic.subject }} · {{ topic.attempts }} completed session{{ topic.attempts|pluralize }}</li>{% endfor %}</ul>
+{% else %}<p>No topic activity yet.</p>{% endif %}
+<form method="post" action="{% url 'logout' %}">{% csrf_token %}<button type="submit">Log out</button></form>
+</main></body></html>
