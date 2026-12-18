@@ -28,7 +28,7 @@ class TopicAdmin(admin.ModelAdmin):
     prepopulated_fields={"slug":("title",)}
 
 
-from .models import StudyResource
+from .models import StudyResource, Announcement
 
 @admin.register(StudyResource)
 class StudyResourceAdmin(admin.ModelAdmin):
@@ -36,3 +36,11 @@ class StudyResourceAdmin(admin.ModelAdmin):
     list_filter = ("status", "resource_type", "topic__subject__track")
     search_fields = ("title", "description", "submitted_by__username")
     readonly_fields = ("submitted_by", "created_at", "updated_at")
+
+
+@admin.register(Announcement)
+class AnnouncementAdmin(admin.ModelAdmin):
+    list_display = ("title", "created_by", "is_published", "created_at")
+    list_filter = ("is_published", "created_at")
+    search_fields = ("title", "body")
+    readonly_fields = ("created_by", "created_at", "updated_at")
