@@ -43,10 +43,10 @@ def study_library(request):
     if resource_type in valid_types:
         resources = resources.filter(resource_type=resource_type)
 
-    return render(request, "curriculum/study_library.html", {
+    saved_resource_ids = list(request.user.saved_study_resources.values_list("pk", flat=True)) if request.user.is_authenticated else []\n\n    return render(request, "curriculum/study_library.html", {
         "query": query,
         "resource_type": resource_type,
         "resource_types": StudyResource.ResourceType.choices,
         "topics": topics,
-        "resources": resources,
+        "resources": resources,\n        "saved_resource_ids": saved_resource_ids,
     })
