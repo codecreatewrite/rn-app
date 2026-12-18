@@ -58,6 +58,7 @@ class SavedPracticeHistoryTests(TopicQuizTests):
         session = PracticeSession.objects.get(user=self.user)
         self.assertEqual(session.score, 1)
         self.assertEqual(session.question_count, 1)
+        self.assertEqual(session.target_minutes, 10)
         self.assertEqual(session.status, PracticeSession.Status.COMPLETED)
         attempt = QuestionAttempt.objects.get(session=session, question=self.published)
         self.assertTrue(attempt.is_correct)
