@@ -1,9 +1,19 @@
-from django.contrib.auth.decorators import login_required
 from django.contrib import messages
-from django.shortcuts import get_object_or_404, redirect, render\nfrom django.utils.http import url_has_allowed_host_and_scheme
+from django.contrib.auth.decorators import login_required
+from django.shortcuts import get_object_or_404, redirect, render
+from django.utils.http import url_has_allowed_host_and_scheme
 
 from curriculum.models import StudyResource
 from questions.models import Question
+
+
+def _safe_return_url(request):
+    target = request.POST.get("next", "")
+    if target and url_has_allowed_host_and_scheme(
+        target, allowed_hosts={request.get_host()}
+    ):
+        return target
+    return redirect("accounts:saved_items").url
 
 
 @login_required
@@ -51,4 +61,4 @@ def toggle_saved_resource(request, resource_id):
     else:
         request.user.saved_study_resources.add(resource)
         messages.success(request, "Resource saved for revision.")
-    return redirect(request.POST.get("next") or "accounts:saved_items")
+    return redirect(_safe_return_url(request))
