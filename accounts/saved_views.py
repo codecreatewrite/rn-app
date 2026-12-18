@@ -1,0 +1,54 @@
+from django.contrib.auth.decorators import login_required
+from django.contrib import messages
+from django.shortcuts import get_object_or_404, redirect, render
+
+from curriculum.models import StudyResource
+from .models import Question
+
+
+@login_required
+def saved_items(request):
+    saved_questions = request.user.saved_questions.select_related(
+        "topic", "topic__subject", "topic__subject__track"
+    ).filter(status=Question.Status.PUBLISHED, topic__is_published=True)
+    saved_resources = request.user.saved_study_resources.select_related(
+        "topic", "topic__subject", "topic__subject__track"
+    ).filter(status=StudyResource.Status.PUBLISHED, topic__is_published=True)
+    return render(request, "accounts/saved_items.html", {
+        "saved_questions": saved_questions,
+        "saved_resources": saved_resources,
+    })
+
+
+@login_required
+def toggle_saved_question(request, question_id):
+    if request.method != "POST":
+        return redirect("accounts:saved_items")
+    question = get_object_or_404(
+        Question, pk=question_id, status=Question.Status.PUBLISHED,
+        topic__is_published=True,
+    )
+    if request.user.saved_questions.filter(pk=question.pk).exists():
+        request.user.saved_questions.remove(question)
+        messages.info(request, "Question removed from your saved revision list.")
+    else:
+        request.user.saved_questions.add(question)
+        messages.success(request, "Question saved for revision.")
+    return redirect(request.POST.get("next") or "accounts:saved_items")
+
+
+@login_required
+def toggle_saved_resource(request, resource_id):
+    if request.method != "POST":
+        return redirect("accounts:saved_items")
+    resource = get_object_or_404(
+        StudyResource, pk=resource_id, status=StudyResource.Status.PUBLISHED,
+        topic__is_published=True,
+    )
+    if request.user.saved_study_resources.filter(pk=resource.pk).exists():
+        request.user.saved_study_resources.remove(resource)
+        messages.info(request, "Resource removed from your saved revision list.")
+    else:
+        request.user.saved_study_resources.add(resource)
+        messages.success(request, "Resource saved for revision.")
+    return redirect(request.POST.get("next") or "accounts:saved_items")
