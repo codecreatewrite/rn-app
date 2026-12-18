@@ -1,6 +1,6 @@
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
-from django.shortcuts import get_object_or_404, redirect, render
+from django.shortcuts import get_object_or_404, redirect, render\nfrom django.utils.http import url_has_allowed_host_and_scheme
 
 from curriculum.models import StudyResource
 from questions.models import Question
@@ -34,7 +34,7 @@ def toggle_saved_question(request, question_id):
     else:
         request.user.saved_questions.add(question)
         messages.success(request, "Question saved for revision.")
-    return redirect(request.POST.get("next") or "accounts:saved_items")
+    return redirect(_safe_return_url(request))
 
 
 @login_required
