@@ -44,7 +44,10 @@ def session_review(request, session_id):
         PracticeSession.objects.select_related("topic", "topic__subject", "topic__subject__track"),
         pk=session_id, user=request.user, status=PracticeSession.Status.COMPLETED,
     )
-    attempts = session.attempts.select_related("question").all()
+    attempts = list(session.attempts.select_related("question").all())
+    for attempt in attempts:
+        options = attempt.question.options
+        attempt.selected_answer = options[attempt.selected_option] if 0 <= attempt.selected_option < len(options) else "Unavailable choice"
     return render(request, "practice/session_review.html", {
         "session": session,
         "attempts": attempts,
