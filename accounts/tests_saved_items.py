@@ -1,0 +1,69 @@
+from django.contrib.auth import get_user_model
+from django.test import TestCase
+from django.urls import reverse
+
+from curriculum.models import StudyResource, Track, Subject, Topic
+from questions.models import Question
+
+
+class SavedRevisionItemsTests(TestCase):
+    def setUp(self):
+        self.user = get_user_model().objects.create_user(
+            username="saved-learner", password="safe-test-password"
+        )
+        self.other_user = get_user_model().objects.create_user(
+            username="other-learner", password="safe-test-password"
+        )
+        track = Track.objects.create(name="RN prep", slug="rn-prep")
+        subject = Subject.objects.create(track=track, name="Medical", slug="medical")
+        self.topic = Topic.objects.create(
+            subject=subject, title="Fluid balance", slug="fluid-balance", is_published=True
+        )
+        self.question = Question.objects.create(
+            topic=self.topic, prompt="Which finding suggests dehydration?",
+            options=["Dry mucosa", "Oedema"], correct_option=0,
+            explanation="Dry mucosa can indicate dehydration.",
+            status=Question.Status.PUBLISHED,
+        )
+        self.resource = StudyResource.objects.create(
+            topic=self.topic, title="Fluid notes", description="Review notes",
+            resource_type=StudyResource.ResourceType.NOTES,
+            resource_url="https://example.com/notes",
+            status=StudyResource.Status.PUBLISHED,
+        )
+
+    def test_saved_page_requires_login(self):
+        response = self.client.get(reverse("accounts:saved_items"))
+        self.assertEqual(response.status_code, 302)
+
+    def test_saved_items_are_private_to_the_logged_in_user(self):
+        self.user.saved_questions.add(self.question)
+        self.user.saved_study_resources.add(self.resource)
+        self.client.login(username="other-learner", password="safe-test-password")
+        response = self.client.get(reverse("accounts:saved_items"))
+        self.assertEqual(response.status_code, 200)
+        self.assertNotContains(response, self.question.prompt)
+        self.assertNotContains(response, self.resource.title)
+
+    def test_post_toggle_saves_published_question(self):
+        self.client.login(username="saved-learner", password="safe-test-password")
+        response = self.client.post(
+            reverse("accounts:toggle_saved_question", args=[self.question.pk]),
+            {"next": reverse("accounts:saved_items")},
+        )
+        self.assertRedirects(response, reverse("accounts:saved_items"))
+        self.assertTrue(self.user.saved_questions.filter(pk=self.question.pk).exists())
+
+    def test_post_toggle_saves_published_resource(self):
+        self.client.login(username="saved-learner", password="safe-test-password")
+        self.client.post(reverse("accounts:toggle_saved_resource", args=[self.resource.pk]))
+        self.assertTrue(self.user.saved_study_resources.filter(pk=self.resource.pk).exists())
+
+    def test_unpublished_question_cannot_be_saved(self):
+        draft = Question.objects.create(
+            topic=self.topic, prompt="Draft item", options=["A", "B"],
+            correct_option=0, explanation="Draft", status=Question.Status.REVIEW,
+        )
+        self.client.login(username="saved-learner", password="safe-test-password")
+        response = self.client.post(reverse("accounts:toggle_saved_question", args=[draft.pk]))
+        self.assertEqual(response.status_code, 404)
