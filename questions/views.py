@@ -86,12 +86,12 @@ def topic_quiz(request, track_slug, subject_slug, topic_slug):
         for question in questions:
             question.saved_selected = saved_answers.get(str(question.pk))
         return render(request, "questions/topic_quiz.html", {
-            "topic": topic, "questions": questions, "results": None, "score": None,
+            "topic": topic, "questions": questions, "saved_question_ids": list(request.user.saved_questions.values_list("pk", flat=True)) if request.user.is_authenticated else [], "results": None, "score": None,
             "saved_session": None, "active_session": active_session,
             "target_minutes": target_minutes, "saved_answers": saved_answers,
         })
     return render(request, "questions/topic_quiz.html", {
-        "topic": topic, "questions": questions, "results": results,
+        "topic": topic, "questions": questions, "saved_question_ids": list(request.user.saved_questions.values_list("pk", flat=True)) if request.user.is_authenticated else [], "results": results,
         "score": sum(item["correct"] for item in results) if results is not None else None,
         "saved_session": saved_session, "active_session": active_session,
         "target_minutes": target_minutes, "saved_answers": {},
