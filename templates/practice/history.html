@@ -7,7 +7,7 @@
 {% if sessions %}<ul style="padding:0;list-style:none">
 {% for session in sessions %}<li style="border:1px solid #ddd;border-radius:12px;padding:1rem;margin:1rem 0">
 <strong>{{ session.topic.title }}</strong><p>{{ session.started_at|date:"M j, Y · H:i" }}</p>
-<p>Score: {{ session.score }} / {{ session.question_count }} ({{ session.percentage }}%)</p>
+<p>Score: {{ session.score }} / {{ session.question_count }} ({{ session.percentage }}%)</p><p>Time target: {{ session.target_minutes }} minutes (no timer)</p>
 <p>Status: {{ session.get_status_display }}</p>
 </li>{% endfor %}</ul>
 {% else %}<p>No saved practice sessions yet. Complete a topic quiz while logged in and it will appear here.</p>{% endif %}
