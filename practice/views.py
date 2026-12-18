@@ -18,6 +18,7 @@ def dashboard_summary(request):
         "topic", "topic__subject", "topic__subject__track"
     )
     completed = sessions.filter(status=PracticeSession.Status.COMPLETED)
+    in_progress = sessions.filter(status=PracticeSession.Status.IN_PROGRESS)
     recent = sessions[:5]
     topic_progress = []
     for topic in sessions.values("topic_id", "topic__title", "topic__subject__name").distinct():
