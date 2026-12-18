@@ -1,3 +1,4 @@
+from django.contrib.auth.decorators import login_required
 from django.shortcuts import get_object_or_404, render
 from django.utils import timezone
 
@@ -9,52 +10,85 @@ from .models import Question
 def topic_quiz(request, track_slug, subject_slug, topic_slug):
     topic = get_object_or_404(
         Topic.objects.select_related("subject", "subject__track"),
-        subject__track__slug=track_slug,
-        subject__slug=subject_slug,
-        slug=topic_slug,
-        subject__track__is_active=True,
-        subject__is_active=True,
-        is_published=True,
+        subject__track__slug=track_slug, subject__slug=subject_slug, slug=topic_slug,
+        subject__track__is_active=True, subject__is_active=True, is_published=True,
     )
     questions = list(topic.questions.filter(status=Question.Status.PUBLISHED))
     results = None
     saved_session = None
+    active_session = None
     target_minutes = 10
+    if request.user.is_authenticated:
+        session_id = request.GET.get("session") or request.POST.get("session_id")
+        if session_id:
+            active_session = get_object_or_404(
+                PracticeSession, pk=session_id, user=request.user, topic=topic,
+                status=PracticeSession.Status.IN_PROGRESS,
+            )
+            target_minutes = active_session.target_minutes
     if request.method == "POST":
         try:
-            requested_minutes = int(request.POST.get("target_minutes", "10"))
+            requested_minutes = int(request.POST.get("target_minutes", str(target_minutes)))
         except (TypeError, ValueError):
-            requested_minutes = 10
+            requested_minutes = target_minutes
         target_minutes = requested_minutes if requested_minutes in {5, 10, 15, 20, 30} else 10
-        results = []
+        answers = {}
         for question in questions:
-            submitted = request.POST.get(f"question_{question.pk}", "")
             try:
-                selected = int(submitted)
+                selected = int(request.POST.get(f"question_{question.pk}", ""))
             except (TypeError, ValueError):
                 selected = -1
-            valid_selection = 0 <= selected < len(question.options)
-            correct = valid_selection and selected == question.correct_option
+            if 0 <= selected < len(question.options):
+                answers[str(question.pk)] = selected
+        action = request.POST.get("action", "finish")
+        if request.user.is_authenticated and questions:
+            if active_session is None:
+                active_session = PracticeSession.objects.create(
+                    user=request.user, topic=topic, status=PracticeSession.Status.IN_PROGRESS,
+                    question_count=len(questions), target_minutes=target_minutes,
+                )
+            active_session.saved_answers = answers
+            active_session.target_minutes = target_minutes
+            if action == "save":
+                active_session.save(update_fields=["saved_answers", "target_minutes"])
+                return render(request, "questions/topic_quiz.html", {
+                    "topic": topic, "questions": questions, "results": None,
+                    "score": None, "saved_session": None, "active_session": active_session,
+                    "target_minutes": target_minutes, "saved_answers": answers,
+                    "saved_notice": True,
+                })
+        results = []
+        for question in questions:
+            selected = answers.get(str(question.pk))
+            correct = selected is not None and selected == question.correct_option
             results.append({
-                "question": question,
-                "selected": selected if valid_selection else None,
-                "correct": correct,
+                "question": question, "selected": selected, "correct": correct,
                 "correct_option": str(question.correct_option),
             })
         if request.user.is_authenticated and questions:
-            saved_session = PracticeSession.objects.create(
-                user=request.user, topic=topic, status=PracticeSession.Status.COMPLETED,
-                completed_at=timezone.now(), question_count=len(questions), target_minutes=target_minutes,
-                score=sum(item["correct"] for item in results),
-            )
+            active_session.status = PracticeSession.Status.COMPLETED
+            active_session.completed_at = timezone.now()
+            active_session.score = sum(item["correct"] for item in results)
+            active_session.saved_answers = {}
+            active_session.save(update_fields=["status", "completed_at", "score", "saved_answers", "target_minutes"])
+            active_session.attempts.all().delete()
             for item in results:
                 if item["selected"] is not None:
                     QuestionAttempt.objects.create(
-                        session=saved_session, question=item["question"],
+                        session=active_session, question=item["question"],
                         selected_option=item["selected"], is_correct=item["correct"],
                     )
+            saved_session = active_session
+    else:
+        saved_answers = active_session.saved_answers if active_session else {}
+        return render(request, "questions/topic_quiz.html", {
+            "topic": topic, "questions": questions, "results": None, "score": None,
+            "saved_session": None, "active_session": active_session,
+            "target_minutes": target_minutes, "saved_answers": saved_answers,
+        })
     return render(request, "questions/topic_quiz.html", {
         "topic": topic, "questions": questions, "results": results,
         "score": sum(item["correct"] for item in results) if results is not None else None,
-        "saved_session": saved_session, "target_minutes": target_minutes,
+        "saved_session": saved_session, "active_session": active_session,
+        "target_minutes": target_minutes, "saved_answers": {},
     })
