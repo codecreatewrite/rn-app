@@ -46,6 +46,10 @@ def dashboard_summary(request):
             "published_topics": len(published_topic_ids),
         })
 
+    suggested_topics = Topic.objects.filter(
+        is_published=True, subject__is_active=True, subject__track__is_active=True
+    ).exclude(pk__in=practiced_topic_ids).select_related("subject", "subject__track")[:5]
+
     return {
         "session_count": completed.count(),
         "question_count": sum(session.question_count for session in completed),
@@ -53,6 +57,7 @@ def dashboard_summary(request):
         "in_progress_sessions": in_progress,
         "topic_progress": topic_progress,
         "subject_progress": subject_progress,
+        "suggested_topics": suggested_topics,
     }
 
 
