@@ -1,0 +1,11 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>{{ subject.name }} · RN Collective</title></head>
+<body><main>
+<p><a href="{% url 'curriculum:track_list' %}">All study tracks</a></p>
+<h1>{{ subject.name }}</h1>{% if subject.description %}<p>{{ subject.description }}</p>{% endif %}
+<h2>Published topics</h2>
+<ul>{% for topic in topics %}
+<li><a href="{% url 'curriculum:topic_detail' subject.track.slug subject.slug topic.slug %}">{{ topic.title }}</a> <small>{{ topic.estimated_minutes }} min</small></li>
+{% empty %}<li>No topics have been published for this subject yet.</li>{% endfor %}</ul>
+</main></body></html>
