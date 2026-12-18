@@ -1,0 +1,10 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>{{ topic.title }} · RN Collective</title></head>
+<body><main>
+<p><a href="{% url 'curriculum:subject_detail' topic.subject.track.slug topic.subject.slug %}">{{ topic.subject.name }}</a></p>
+<h1>{{ topic.title }}</h1><p><small>Estimated study time: {{ topic.estimated_minutes }} minutes</small></p>
+{% if topic.summary %}<section><h2>Overview</h2><p>{{ topic.summary|linebreaks }}</p></section>{% endif %}
+{% if objectives %}<section><h2>Learning objectives</h2><ul>{% for objective in objectives %}<li>{{ objective }}</li>{% endfor %}</ul></section>{% endif %}
+<p>Learning material and reviewed practice questions will be added as content is approved.</p>
+</main></body></html>
