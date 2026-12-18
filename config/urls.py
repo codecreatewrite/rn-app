@@ -13,6 +13,6 @@ urlpatterns = [
     path("dashboard/", views.dashboard, name="dashboard"),
     path("health/", views.health, name="health"),
     path("study/", include("curriculum.urls")),
-    path("practice/", include("questions.urls")),
     path("practice/", include("practice.urls")),
+    path("practice/", include("questions.urls")),
 ]
