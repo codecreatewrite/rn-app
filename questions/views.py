@@ -19,7 +19,13 @@ def topic_quiz(request, track_slug, subject_slug, topic_slug):
     questions = list(topic.questions.filter(status=Question.Status.PUBLISHED))
     results = None
     saved_session = None
+    target_minutes = 10
     if request.method == "POST":
+        try:
+            requested_minutes = int(request.POST.get("target_minutes", "10"))
+        except (TypeError, ValueError):
+            requested_minutes = 10
+        target_minutes = requested_minutes if requested_minutes in {5, 10, 15, 20, 30} else 10
         results = []
         for question in questions:
             submitted = request.POST.get(f"question_{question.pk}", "")
@@ -38,7 +44,7 @@ def topic_quiz(request, track_slug, subject_slug, topic_slug):
         if request.user.is_authenticated and questions:
             saved_session = PracticeSession.objects.create(
                 user=request.user, topic=topic, status=PracticeSession.Status.COMPLETED,
-                completed_at=timezone.now(), question_count=len(questions),
+                completed_at=timezone.now(), question_count=len(questions), target_minutes=target_minutes,
                 score=sum(item["correct"] for item in results),
             )
             for item in results:
@@ -50,5 +56,5 @@ def topic_quiz(request, track_slug, subject_slug, topic_slug):
     return render(request, "questions/topic_quiz.html", {
         "topic": topic, "questions": questions, "results": results,
         "score": sum(item["correct"] for item in results) if results is not None else None,
-        "saved_session": saved_session,
+        "saved_session": saved_session, "target_minutes": target_minutes,
     })
