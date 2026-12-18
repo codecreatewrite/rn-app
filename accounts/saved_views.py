@@ -24,9 +24,15 @@ def saved_items(request):
     saved_resources = request.user.saved_study_resources.select_related(
         "topic", "topic__subject", "topic__subject__track"
     ).filter(status=StudyResource.Status.PUBLISHED, topic__is_published=True)
+    saved_topics = request.user.saved_topics.select_related(
+        "subject", "subject__track"
+    ).filter(
+        is_published=True, subject__is_active=True, subject__track__is_active=True
+    )
     return render(request, "accounts/saved_items.html", {
         "saved_questions": saved_questions,
         "saved_resources": saved_resources,
+        "saved_topics": saved_topics,
     })
 
 
