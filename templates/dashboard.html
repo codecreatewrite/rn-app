@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Dashboard · RN Collective</title></head>
 <body><main style="max-width:900px;margin:2rem auto;padding:0 1rem;font-family:system-ui,sans-serif">
 <h1>Welcome to RN Collective{% if user.display_name %}, {{ user.display_name }}{% endif %}</h1>
-<p><a href="{% url 'curriculum:track_list' %}">Browse study tracks</a> · <a href="{% url 'practice:history' %}">Practice history</a></p>
+<p><a href="{% url 'curriculum:track_list' %}">Browse study tracks</a> · <a href="{% url 'practice:history' %}">Practice history</a> · <a href="{% url 'questions:contribute_question' %}">Contribute a question</a> · <a href="{% url 'questions:my_submissions' %}">My question submissions</a> · <a href="{% url 'curriculum:contribute_resource' %}">Share study resources</a> · <a href="{% url 'curriculum:my_resources' %}">My resources</a></p>
 <p>Learn at your own pace. Your activity is private and there are no streaks or compulsory targets.</p>
 <section style="display:flex;gap:1rem;flex-wrap:wrap;margin:1.5rem 0">
 <div style="border:1px solid #ddd;border-radius:12px;padding:1rem;min-width:150px"><strong>{{ session_count }}</strong><p>Completed sessions</p></div>
