@@ -1,3 +1,4 @@
+from django.conf import settings
 from django.db import models
 
 from curriculum.models import Topic
@@ -10,6 +11,10 @@ class Question(models.Model):
         PUBLISHED = "published", "Published"
 
     topic = models.ForeignKey(Topic, on_delete=models.CASCADE, related_name="questions")
+    submitted_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.SET_NULL,
+        null=True, blank=True, related_name="question_submissions",
+    )
     prompt = models.TextField()
     options = models.JSONField(help_text="List of answer choices, in display order")
     correct_option = models.PositiveSmallIntegerField()
@@ -21,7 +26,7 @@ class Question(models.Model):
     updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:
-        ordering = ["id"]
+        ordering = ["-created_at", "id"]
 
     @property
     def correct_answer(self):
