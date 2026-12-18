@@ -45,3 +45,33 @@ class PracticeReviewTests(TestCase):
         self.session.save(update_fields=["status"])
         response = self.client.get(reverse("practice:session_review", args=[self.session.pk]))
         self.assertEqual(response.status_code, 404)
+
+    def test_retry_mode_only_shows_questions_missed_in_owned_session(self):
+        mastered = Question.objects.create(
+            topic=self.topic, prompt="Already mastered?", options=["A", "B"],
+            correct_option=0, explanation="A is correct.",
+            status=Question.Status.PUBLISHED,
+        )
+        QuestionAttempt.objects.create(
+            session=self.session, question=mastered, selected_option=0, is_correct=True,
+        )
+        self.client.login(username="reviewer", password="safe-test-password")
+        url = reverse(
+            "questions:topic_quiz",
+            args=[self.topic.subject.track.slug, self.topic.subject.slug, self.topic.slug],
+        )
+        response = self.client.get(url, {"retry_session": self.session.pk})
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Best finding?")
+        self.assertNotContains(response, "Already mastered?")
+        self.assertContains(response, "Focused revision")
+
+    def test_retry_mode_rejects_another_users_session(self):
+        other = get_user_model().objects.create_user(username="other", password="safe-test-password")
+        self.client.login(username="other", password="safe-test-password")
+        url = reverse(
+            "questions:topic_quiz",
+            args=[self.topic.subject.track.slug, self.topic.subject.slug, self.topic.slug],
+        )
+        response = self.client.get(url, {"retry_session": self.session.pk})
+        self.assertEqual(response.status_code, 404)
