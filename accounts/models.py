@@ -9,4 +9,6 @@ class Cohort(models.Model):
 class User(AbstractUser):
     cohort=models.ForeignKey(Cohort,null=True,blank=True,on_delete=models.SET_NULL,related_name="members")
     display_name=models.CharField(max_length=120,blank=True)
+    profile_bio=models.CharField(max_length=240,blank=True)
+    show_in_directory=models.BooleanField(default=False)
     def __str__(self): return self.display_name or self.username
