@@ -67,3 +67,30 @@ class SavedRevisionItemsTests(TestCase):
         self.client.login(username="saved-learner", password="safe-test-password")
         response = self.client.post(reverse("accounts:toggle_saved_question", args=[draft.pk]))
         self.assertEqual(response.status_code, 404)
+
+    def test_post_toggle_saves_published_topic(self):
+        self.client.login(username="saved-learner", password="safe-test-password")
+        response = self.client.post(
+            reverse("accounts:toggle_saved_topic", args=[self.topic.pk]),
+            {"next": reverse("accounts:saved_items")},
+        )
+        self.assertRedirects(response, reverse("accounts:saved_items"))
+        self.assertTrue(self.user.saved_topics.filter(pk=self.topic.pk).exists())
+
+    def test_unpublished_topic_cannot_be_saved(self):
+        draft_topic = Topic.objects.create(
+            subject=self.topic.subject, title="Draft topic", slug="draft-topic",
+            is_published=False,
+        )
+        self.client.login(username="saved-learner", password="safe-test-password")
+        response = self.client.post(
+            reverse("accounts:toggle_saved_topic", args=[draft_topic.pk])
+        )
+        self.assertEqual(response.status_code, 404)
+
+    def test_saved_topic_page_is_private(self):
+        self.user.saved_topics.add(self.topic)
+        self.client.login(username="other-learner", password="safe-test-password")
+        response = self.client.get(reverse("accounts:saved_items"))
+        self.assertEqual(response.status_code, 200)
+        self.assertNotContains(response, "Fluid balance")
