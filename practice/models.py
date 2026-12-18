@@ -17,6 +17,7 @@ class PracticeSession(models.Model):
     completed_at = models.DateTimeField(null=True, blank=True)
     question_count = models.PositiveSmallIntegerField(default=0)
     score = models.PositiveSmallIntegerField(default=0)
+    target_minutes = models.PositiveSmallIntegerField(default=10)
 
     class Meta:
         ordering = ["-started_at"]
