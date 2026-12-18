@@ -62,3 +62,22 @@ def toggle_saved_resource(request, resource_id):
         request.user.saved_study_resources.add(resource)
         messages.success(request, "Resource saved for revision.")
     return redirect(_safe_return_url(request))
+
+
+@login_required
+def toggle_saved_topic(request, topic_id):
+    if request.method != "POST":
+        return redirect("accounts:saved_items")
+    from curriculum.models import Topic
+
+    topic = get_object_or_404(
+        Topic, pk=topic_id, is_published=True,
+        subject__is_active=True, subject__track__is_active=True,
+    )
+    if request.user.saved_topics.filter(pk=topic.pk).exists():
+        request.user.saved_topics.remove(topic)
+        messages.info(request, "Topic removed from your saved revision list.")
+    else:
+        request.user.saved_topics.add(topic)
+        messages.success(request, "Topic saved for revision.")
+    return redirect(_safe_return_url(request))
