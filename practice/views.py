@@ -1,6 +1,7 @@
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import get_object_or_404, render
 
+from curriculum.models import Subject, Topic
 from .models import PracticeSession
 
 
@@ -29,12 +30,29 @@ def dashboard_summary(request):
             "attempts": topic_sessions.count(),
             "latest": topic_sessions.first(),
         })
+
+    practiced_topic_ids = set(completed.values_list("topic_id", flat=True).distinct())
+    subject_progress = []
+    subjects = Subject.objects.filter(
+        is_active=True, track__is_active=True, topics__is_published=True
+    ).distinct().select_related("track")
+    for subject in subjects:
+        published_topic_ids = set(
+            Topic.objects.filter(subject=subject, is_published=True).values_list("pk", flat=True)
+        )
+        subject_progress.append({
+            "subject": subject,
+            "completed_topics": len(practiced_topic_ids.intersection(published_topic_ids)),
+            "published_topics": len(published_topic_ids),
+        })
+
     return {
         "session_count": completed.count(),
         "question_count": sum(session.question_count for session in completed),
         "recent_sessions": recent,
         "in_progress_sessions": in_progress,
         "topic_progress": topic_progress,
+        "subject_progress": subject_progress,
     }
 
 
