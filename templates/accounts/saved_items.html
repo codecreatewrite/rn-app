@@ -1,0 +1,12 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Saved revision items · RN Collective</title></head>
+<body><main style="max-width:850px;margin:2rem auto;padding:0 1rem;font-family:system-ui,sans-serif">
+<p><a href="{% url 'dashboard' %}">Dashboard</a> · <a href="{% url 'curriculum:study_library' %}">Study library</a></p>
+<h1>My saved revision items</h1>
+<p>This list is private to your account. Save useful questions and resources to revisit them later.</p>
+{% if messages %}{% for message in messages %}<p role="status">{{ message }}</p>{% endfor %}{% endif %}
+<h2>Saved questions</h2>
+{% if saved_questions %}<ul>{% for question in saved_questions %}<li><strong>{{ question.prompt }}</strong><p>{{ question.topic.title }} · {{ question.topic.subject.name }}</p><p>{{ question.explanation }}</p><form method="post" action="{% url 'accounts:toggle_saved_question' question.pk %}">{% csrf_token %}<input type="hidden" name="next" value="{% url 'accounts:saved_items' %}"><button type="submit">Remove from saved</button></form></li>{% endfor %}</ul>{% else %}<p>No saved questions yet.</p>{% endif %}
+<h2>Saved resources</h2>
+{% if saved_resources %}<ul>{% for resource in saved_resources %}<li><a href="{{ resource.resource_url }}" target="_blank" rel="noopener noreferrer">{{ resource.title }}</a> <small>({{ resource.get_resource_type_display }})</small><p>{{ resource.description }}</p><p>{{ resource.topic.title }} · {{ resource.topic.subject.name }}</p><form method="post" action="{% url 'accounts:toggle_saved_resource' resource.pk %}">{% csrf_token %}<input type="hidden" name="next" value="{% url 'accounts:saved_items' %}"><button type="submit">Remove from saved</button></form></li>{% endfor %}</ul>{% else %}<p>No saved resources yet.</p>{% endif %}
+</main></body></html>
