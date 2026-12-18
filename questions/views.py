@@ -81,6 +81,8 @@ def topic_quiz(request, track_slug, subject_slug, topic_slug):
             saved_session = active_session
     else:
         saved_answers = active_session.saved_answers if active_session else {}
+        for question in questions:
+            question.saved_selected = saved_answers.get(str(question.pk))
         return render(request, "questions/topic_quiz.html", {
             "topic": topic, "questions": questions, "results": None, "score": None,
             "saved_session": None, "active_session": active_session,
