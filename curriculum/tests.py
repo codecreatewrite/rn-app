@@ -100,6 +100,20 @@ class CurriculumBrowsingTests(TestCase):
         self.assertEqual(response.status_code, 404)
 
 
+    def test_subject_page_shows_private_practice_progress_for_member(self):
+        from django.contrib.auth import get_user_model
+        from practice.models import PracticeSession
+        user = get_user_model().objects.create_user(username="progress-member", password="safe-test-password")
+        PracticeSession.objects.create(user=user, topic=self.topic, status=PracticeSession.Status.COMPLETED, question_count=3, score=2)
+        self.client.login(username="progress-member", password="safe-test-password")
+        response = self.client.get(reverse("curriculum:subject_detail", args=[self.track.slug, self.subject.slug]))
+        self.assertContains(response, "Your practice progress: 1 of 1 published topics completed.")
+
+    def test_subject_progress_is_not_shown_to_anonymous_visitors(self):
+        response = self.client.get(reverse("curriculum:subject_detail", args=[self.track.slug, self.subject.slug]))
+        self.assertNotContains(response, "Your practice progress:")
+
+
 from .models import StudyResource
 
 
