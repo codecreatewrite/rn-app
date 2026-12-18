@@ -4,8 +4,8 @@
 <body><main>
 <p><a href="{% url 'curriculum:track_list' %}">All study tracks</a></p>
 <h1>{{ subject.name }}</h1>{% if subject.description %}<p>{{ subject.description }}</p>{% endif %}
-<h2>Published topics</h2>
+<h2>Published topics</h2><p>Save topics to your private revision list when logged in.</p>
 <ul>{% for topic in topics %}
-<li><a href="{% url 'curriculum:topic_detail' subject.track.slug subject.slug topic.slug %}">{{ topic.title }}</a> <small>{{ topic.estimated_minutes }} min</small></li>
+<li><a href="{% url 'curriculum:topic_detail' subject.track.slug subject.slug topic.slug %}">{{ topic.title }}</a> <small>{{ topic.estimated_minutes }} min</small>{% if user.is_authenticated %}<form method="post" action="{% url 'accounts:toggle_saved_topic' topic.pk %}" style="display:inline">{% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}"><button type="submit">Save topic</button></form>{% endif %}</li>
 {% empty %}<li>No topics have been published for this subject yet.</li>{% endfor %}</ul>
 </main></body></html>
