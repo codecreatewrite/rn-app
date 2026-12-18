@@ -1,0 +1,1 @@
+{% if resources %}<section><h2>Reviewed study resources</h2><ul>{% for resource in resources %}<li><a href="{{ resource.resource_url }}" target="_blank" rel="noopener noreferrer">{{ resource.title }}</a> <small>({{ resource.get_resource_type_display }})</small><p>{{ resource.description }}</p></li>{% endfor %}</ul></section>{% endif %}
