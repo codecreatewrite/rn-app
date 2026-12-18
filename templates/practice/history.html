@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Practice history · RN Collective</title></head>
+<body><main style="max-width:760px;margin:2rem auto;padding:0 1rem;font-family:system-ui,sans-serif">
+<a href="{% url 'dashboard' %}">← Dashboard</a><h1>Practice history</h1>
+<p>Your own attempts, kept for reflection—not streaks or rankings.</p>
+{% if sessions %}<ul style="padding:0;list-style:none">
+{% for session in sessions %}<li style="border:1px solid #ddd;border-radius:12px;padding:1rem;margin:1rem 0">
+<strong>{{ session.topic.title }}</strong><p>{{ session.started_at|date:"M j, Y · H:i" }}</p>
+<p>Score: {{ session.score }} / {{ session.question_count }} ({{ session.percentage }}%)</p>
+<p>Status: {{ session.get_status_display }}</p>
+</li>{% endfor %}</ul>
+{% else %}<p>No saved practice sessions yet. Complete a topic quiz while logged in and it will appear here.</p>{% endif %}
+</main></body></html>
