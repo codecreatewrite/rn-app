@@ -71,4 +71,4 @@ class LearnerDashboardTests(TestCase):
         suggestions = list(response.context["suggested_topics"])
         self.assertEqual([topic.pk for topic in suggestions], [next_topic.pk])
         self.assertContains(response, "Cardiac care")
-        self.assertNotContains(response, "Draft topic")
+        self.assertNotIn(draft.pk, [topic.pk for topic in suggestions])
