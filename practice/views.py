@@ -36,3 +36,16 @@ def dashboard_summary(request):
         "in_progress_sessions": in_progress,
         "topic_progress": topic_progress,
     }
+
+
+@login_required
+def session_review(request, session_id):
+    session = get_object_or_404(
+        PracticeSession.objects.select_related("topic", "topic__subject", "topic__subject__track"),
+        pk=session_id, user=request.user, status=PracticeSession.Status.COMPLETED,
+    )
+    attempts = session.attempts.select_related("question").all()
+    return render(request, "practice/session_review.html", {
+        "session": session,
+        "attempts": attempts,
+    })
