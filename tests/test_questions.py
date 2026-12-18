@@ -3,6 +3,8 @@ from django.urls import reverse
 
 from curriculum.models import Subject, Topic, Track
 from questions.models import Question
+from practice.models import PracticeSession, QuestionAttempt
+from accounts.models import User
 
 
 class TopicQuizTests(TestCase):
@@ -42,3 +44,27 @@ class TopicQuizTests(TestCase):
         self.topic.is_published = False
         self.topic.save()
         self.assertEqual(self.client.get(self.url).status_code, 404)
+
+
+class SavedPracticeHistoryTests(TopicQuizTests):
+    def setUp(self):
+        super().setUp()
+        self.user = User.objects.create_user(username='learner', password='safe-test-pass-123')
+        self.client.login(username='learner', password='safe-test-pass-123')
+
+    def test_logged_in_quiz_saves_session_and_attempt(self):
+        response = self.client.post(self.url, {f'question_{self.published.pk}': '1'})
+        self.assertEqual(response.status_code, 200)
+        session = PracticeSession.objects.get(user=self.user)
+        self.assertEqual(session.score, 1)
+        self.assertEqual(session.question_count, 1)
+        self.assertEqual(session.status, PracticeSession.Status.COMPLETED)
+        attempt = QuestionAttempt.objects.get(session=session, question=self.published)
+        self.assertTrue(attempt.is_correct)
+        self.assertEqual(attempt.selected_option, 1)
+
+    def test_history_requires_login(self):
+        self.client.logout()
+        self.assertEqual(self.client.get('/practice/history/').status_code, 302)
+        self.client.login(username='learner', password='safe-test-pass-123')
+        self.assertEqual(self.client.get('/practice/history/').status_code, 200)
