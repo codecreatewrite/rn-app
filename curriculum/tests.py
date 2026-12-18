@@ -161,3 +161,18 @@ class StudyLibraryTests(TestCase):
         response = self.client.get(reverse("curriculum:study_library"))
         self.assertNotContains(response, "Draft cardiac topic")
         self.assertNotContains(response, "Draft topic resource")
+
+    
+    def test_completed_practice_marks_topic_for_current_member_only(self):
+        from django.contrib.auth import get_user_model
+        from practice.models import PracticeSession
+        user = get_user_model().objects.create_user(username="topic-practicer", password="safe-test-password")
+        other = get_user_model().objects.create_user(username="other-practicer", password="safe-test-password")
+        PracticeSession.objects.create(user=user, topic=self.topic, status=PracticeSession.Status.COMPLETED, question_count=4, score=3)
+        PracticeSession.objects.create(user=other, topic=self.topic, status=PracticeSession.Status.COMPLETED, question_count=4, score=2)
+        PracticeSession.objects.create(user=user, topic=self.draft, status=PracticeSession.Status.COMPLETED, question_count=2, score=1)
+        self.client.login(username="topic-practicer", password="safe-test-password")
+        response = self.client.get(reverse("curriculum:subject_detail", args=[self.track.slug, self.subject.slug]))
+        self.assertContains(response, "Practiced")
+        self.assertContains(response, "Fluid balance")
+        self.assertNotContains(response, "Draft topic")
