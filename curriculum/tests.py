@@ -79,3 +79,66 @@ class CurriculumBrowsingTests(TestCase):
             ])
         )
         self.assertEqual(response.status_code, 404)
+
+
+from .models import StudyResource
+
+
+class StudyLibraryTests(TestCase):
+    def setUp(self):
+        self.track = Track.objects.create(name="Exam preparation", slug="exam-prep")
+        self.subject = Subject.objects.create(
+            track=self.track, name="Medical nursing", slug="medical-nursing"
+        )
+        self.topic = Topic.objects.create(
+            subject=self.subject, title="Fluid balance", slug="fluid-balance",
+            summary="Fluid and electrolyte management", is_published=True,
+        )
+        self.resource = StudyResource.objects.create(
+            topic=self.topic, title="Fluid balance revision notes",
+            description="A concise review of electrolytes",
+            resource_type=StudyResource.ResourceType.NOTES,
+            resource_url="https://example.com/fluid-notes",
+            status=StudyResource.Status.PUBLISHED,
+        )
+        self.pending = StudyResource.objects.create(
+            topic=self.topic, title="Unreviewed fluid guide",
+            description="Pending content",
+            resource_type=StudyResource.ResourceType.ARTICLE,
+            resource_url="https://example.com/pending",
+            status=StudyResource.Status.REVIEW,
+        )
+
+    def test_library_shows_published_topics_and_resources_only(self):
+        response = self.client.get(reverse("curriculum:study_library"))
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Fluid balance")
+        self.assertContains(response, "Fluid balance revision notes")
+        self.assertNotContains(response, "Unreviewed fluid guide")
+
+    def test_search_matches_topic_and_resource_content(self):
+        response = self.client.get(reverse("curriculum:study_library"), {"q": "electrolytes"})
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Fluid balance revision notes")
+        self.assertNotContains(response, "Unreviewed fluid guide")
+
+    def test_resource_type_filter(self):
+        response = self.client.get(
+            reverse("curriculum:study_library"), {"type": StudyResource.ResourceType.NOTES}
+        )
+        self.assertContains(response, "Fluid balance revision notes")
+        self.assertNotContains(response, "Unreviewed fluid guide")
+
+    def test_unpublished_topic_and_its_resources_are_not_listed(self):
+        hidden_topic = Topic.objects.create(
+            subject=self.subject, title="Draft cardiac topic", slug="draft-cardiac",
+            is_published=False,
+        )
+        StudyResource.objects.create(
+            topic=hidden_topic, title="Draft topic resource", description="Hidden",
+            resource_url="https://example.com/draft",
+            status=StudyResource.Status.PUBLISHED,
+        )
+        response = self.client.get(reverse("curriculum:study_library"))
+        self.assertNotContains(response, "Draft cardiac topic")
+        self.assertNotContains(response, "Draft topic resource")
