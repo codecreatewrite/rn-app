@@ -32,5 +32,6 @@ def dashboard_summary(request):
         "session_count": completed.count(),
         "question_count": sum(session.question_count for session in completed),
         "recent_sessions": recent,
+        "in_progress_sessions": in_progress,
         "topic_progress": topic_progress,
     }
