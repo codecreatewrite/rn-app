@@ -7,4 +7,6 @@
 {% if topic.summary %}<section><h2>Overview</h2><p>{{ topic.summary|linebreaks }}</p></section>{% endif %}
 {% if objectives %}<section><h2>Learning objectives</h2><ul>{% for objective in objectives %}<li>{{ objective }}</li>{% endfor %}</ul></section>{% endif %}
 <p><a href="{% url 'questions:topic_quiz' topic.subject.track.slug topic.subject.slug topic.slug %}">Practice reviewed questions for this topic →</a></p>
+{% include "curriculum/topic_resources.html" %}
+<p><a href="{% url 'curriculum:contribute_resource' %}">Share notes or a resource for this topic</a></p>
 </main></body></html>
