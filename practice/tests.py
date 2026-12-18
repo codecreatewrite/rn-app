@@ -1,0 +1,47 @@
+from django.contrib.auth import get_user_model
+from django.test import TestCase
+from django.urls import reverse
+
+from curriculum.models import Track, Subject, Topic
+from questions.models import Question
+from .models import PracticeSession, QuestionAttempt
+
+
+class PracticeReviewTests(TestCase):
+    def setUp(self):
+        self.user = get_user_model().objects.create_user(username="reviewer", password="safe-test-password")
+        track = Track.objects.create(name="RN Prep", slug="rn-prep")
+        subject = Subject.objects.create(track=track, name="Medical", slug="medical")
+        self.topic = Topic.objects.create(subject=subject, title="Fluids", slug="fluids", is_published=True)
+        self.question = Question.objects.create(
+            topic=self.topic, prompt="Best finding?", options=["A", "B"], correct_option=1,
+            explanation="B is the correct choice.", status=Question.Status.PUBLISHED,
+        )
+        self.session = PracticeSession.objects.create(
+            user=self.user, topic=self.topic, status=PracticeSession.Status.COMPLETED,
+            question_count=1, score=0,
+        )
+        QuestionAttempt.objects.create(
+            session=self.session, question=self.question, selected_option=0, is_correct=False,
+        )
+
+    def test_owner_can_review_completed_attempt(self):
+        self.client.login(username="reviewer", password="safe-test-password")
+        response = self.client.get(reverse("practice:session_review", args=[self.session.pk]))
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Best finding?")
+        self.assertContains(response, "Your answer:")
+        self.assertContains(response, "B is the correct choice.")
+
+    def test_other_user_cannot_review_session(self):
+        other = get_user_model().objects.create_user(username="other", password="safe-test-password")
+        self.client.login(username="other", password="safe-test-password")
+        response = self.client.get(reverse("practice:session_review", args=[self.session.pk]))
+        self.assertEqual(response.status_code, 404)
+
+    def test_in_progress_session_has_no_review_page(self):
+        self.client.login(username="reviewer", password="safe-test-password")
+        self.session.status = PracticeSession.Status.IN_PROGRESS
+        self.session.save(update_fields=["status"])
+        response = self.client.get(reverse("practice:session_review", args=[self.session.pk]))
+        self.assertEqual(response.status_code, 404)
