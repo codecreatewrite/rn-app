@@ -1,6 +1,6 @@
 from django.shortcuts import get_object_or_404, render
 
-from .models import Subject, Topic, Track
+from .models import Subject, Topic, Track, StudyResource
 
 
 def track_list(request):
@@ -31,4 +31,5 @@ def topic_detail(request, track_slug, subject_slug, topic_slug):
         is_published=True,
     )
     objectives = [line.strip() for line in topic.learning_objectives.splitlines() if line.strip()]
-    return render(request, "curriculum/topic_detail.html", {"topic": topic, "objectives": objectives})
+    resources = topic.study_resources.filter(status=StudyResource.Status.PUBLISHED)
+    return render(request, "curriculum/topic_detail.html", {"topic": topic, "objectives": objectives, "resources": resources})
