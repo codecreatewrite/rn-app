@@ -13,7 +13,18 @@ def topic_quiz(request, track_slug, subject_slug, topic_slug):
         subject__track__slug=track_slug, subject__slug=subject_slug, slug=topic_slug,
         subject__track__is_active=True, subject__is_active=True, is_published=True,
     )
-    questions = list(topic.questions.filter(status=Question.Status.PUBLISHED))
+    retry_session = None
+    retry_session_id = request.GET.get("retry_session") or request.POST.get("retry_session")
+    if request.user.is_authenticated and retry_session_id:
+        retry_session = get_object_or_404(
+            PracticeSession, pk=retry_session_id, user=request.user, topic=topic,
+            status=PracticeSession.Status.COMPLETED,
+        )
+        missed_ids = retry_session.attempts.filter(is_correct=False).values_list("question_id", flat=True)
+        questions = list(topic.questions.filter(status=Question.Status.PUBLISHED, pk__in=missed_ids))
+    else:
+        questions = list(topic.questions.filter(status=Question.Status.PUBLISHED))
+
     results = None
     saved_session = None
     active_session = None
@@ -26,6 +37,7 @@ def topic_quiz(request, track_slug, subject_slug, topic_slug):
                 status=PracticeSession.Status.IN_PROGRESS,
             )
             target_minutes = active_session.target_minutes
+
     if request.method == "POST":
         try:
             requested_minutes = int(request.POST.get("target_minutes", str(target_minutes)))
@@ -57,7 +69,7 @@ def topic_quiz(request, track_slug, subject_slug, topic_slug):
                     "topic": topic, "questions": questions, "results": None,
                     "score": None, "saved_session": None, "active_session": active_session,
                     "target_minutes": target_minutes, "saved_answers": answers,
-                    "saved_notice": True,
+                    "saved_notice": True, "retry_session": retry_session,
                 })
         results = []
         for question in questions:
@@ -86,13 +98,18 @@ def topic_quiz(request, track_slug, subject_slug, topic_slug):
         for question in questions:
             question.saved_selected = saved_answers.get(str(question.pk))
         return render(request, "questions/topic_quiz.html", {
-            "topic": topic, "questions": questions, "saved_question_ids": list(request.user.saved_questions.values_list("pk", flat=True)) if request.user.is_authenticated else [], "results": None, "score": None,
-            "saved_session": None, "active_session": active_session,
-            "target_minutes": target_minutes, "saved_answers": saved_answers,
+            "topic": topic, "questions": questions,
+            "saved_question_ids": list(request.user.saved_questions.values_list("pk", flat=True)) if request.user.is_authenticated else [],
+            "results": None, "score": None, "saved_session": None,
+            "active_session": active_session, "target_minutes": target_minutes,
+            "saved_answers": saved_answers, "retry_session": retry_session,
         })
     return render(request, "questions/topic_quiz.html", {
-        "topic": topic, "questions": questions, "saved_question_ids": list(request.user.saved_questions.values_list("pk", flat=True)) if request.user.is_authenticated else [], "results": results,
+        "topic": topic, "questions": questions,
+        "saved_question_ids": list(request.user.saved_questions.values_list("pk", flat=True)) if request.user.is_authenticated else [],
+        "results": results,
         "score": sum(item["correct"] for item in results) if results is not None else None,
         "saved_session": saved_session, "active_session": active_session,
         "target_minutes": target_minutes, "saved_answers": {},
+        "retry_session": retry_session,
     })
