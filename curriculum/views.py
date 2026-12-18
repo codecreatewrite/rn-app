@@ -32,4 +32,10 @@ def topic_detail(request, track_slug, subject_slug, topic_slug):
     )
     objectives = [line.strip() for line in topic.learning_objectives.splitlines() if line.strip()]
     resources = topic.study_resources.filter(status=StudyResource.Status.PUBLISHED)
-    return render(request, "curriculum/topic_detail.html", {"topic": topic, "objectives": objectives, "resources": resources})
+    published_topics = topic.subject.topics.filter(is_published=True)
+    previous_topic = published_topics.filter(display_order__lt=topic.display_order).order_by("-display_order", "-title").first()
+    next_topic = published_topics.filter(display_order__gt=topic.display_order).order_by("display_order", "title").first()
+    return render(request, "curriculum/topic_detail.html", {
+        "topic": topic, "objectives": objectives, "resources": resources,
+        "previous_topic": previous_topic, "next_topic": next_topic,
+    })
