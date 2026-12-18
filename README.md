@@ -28,3 +28,15 @@ Visit `/`, `/accounts/login/`, `/admin/`, and `/health/`. SQLite is used by defa
 `render.yaml` is an initial blueprint; configure the Supabase connection string and actual Render hostname in service environment variables.
 
 See `docs/PHASE1_PLAN.md` and `docs/CURRICULUM_MODEL.md`.
+
+## Question review workflow
+
+Learners can submit questions from a published topic page or visit `/practice/contribute/`. New submissions are saved as **Needs review** and are not shown in practice quizzes. Learners can see only their own submission statuses at `/practice/my-submissions/`.
+
+A staff user with Django admin access can review submissions under **Admin → Questions**:
+1. Filter the list to **Needs review** and inspect the prompt, options, answer, explanation, and source.
+2. Edit any errors or missing details before publication.
+3. Select the reviewed questions and choose **Approve selected questions for learner quizzes**. Only questions still awaiting review are published.
+4. If a submission is not ready, choose **Return selected questions to draft**. Draft questions stay hidden from learners and can be revised later.
+
+Review educational accuracy and source attribution before approving. Staff access is currently managed through Django's built-in admin permissions.
