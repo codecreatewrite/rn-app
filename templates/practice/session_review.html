@@ -7,7 +7,7 @@
 <section style="border:1px solid #ddd;border-radius:12px;padding:1rem"><h2>{{ session.score }} / {{ session.question_count }} ({{ session.percentage }}%)</h2><p>Review what you answered and the explanation. This is for learning, not ranking.</p></section>
 {% for attempt in attempts %}<article style="border:1px solid #ddd;border-radius:12px;padding:1rem;margin:1rem 0">
 <h2>{{ forloop.counter }}. {{ attempt.question.prompt }}</h2>
-<p><strong>Your answer:</strong> {% if attempt.selected_option < attempt.question.options|length %}{{ attempt.question.options|slice:attempt.selected_option|last }}{% else %}Recorded choice{% endif %}</p>
+<p><strong>Your answer:</strong> {{ attempt.selected_answer }}</p>
 <p><strong>Outcome:</strong> {% if attempt.is_correct %}Correct{% else %}Incorrect{% endif %}</p>
 <p><strong>Correct answer:</strong> {{ attempt.question.correct_answer }}</p>
 <p>{{ attempt.question.explanation }}</p>
