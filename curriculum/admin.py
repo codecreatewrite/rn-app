@@ -26,3 +26,13 @@ class TopicAdmin(admin.ModelAdmin):
     list_filter=("is_published","subject__track","subject")
     search_fields=("title","summary","learning_objectives")
     prepopulated_fields={"slug":("title",)}
+
+
+from .models import StudyResource
+
+@admin.register(StudyResource)
+class StudyResourceAdmin(admin.ModelAdmin):
+    list_display = ("title", "topic", "submitted_by", "resource_type", "status", "created_at")
+    list_filter = ("status", "resource_type", "topic__subject__track")
+    search_fields = ("title", "description", "submitted_by__username")
+    readonly_fields = ("submitted_by", "created_at", "updated_at")
