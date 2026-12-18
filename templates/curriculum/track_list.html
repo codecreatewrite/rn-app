@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Study tracks · RN Collective</title></head>
+<body>
+<main>
+<h1>Study tracks</h1>
+<p>Choose a learning track to explore its subjects and published topics.</p>
+{% for track in tracks %}
+<section>
+<h2>{{ track.name }}</h2>
+{% if track.description %}<p>{{ track.description }}</p>{% endif %}
+<ul>
+{% for subject in track.subjects.all %}
+{% if subject.is_active %}<li><a href="{% url 'curriculum:subject_detail' track.slug subject.slug %}">{{ subject.name }}</a></li>{% endif %}
+{% empty %}<li>Subjects will appear here as the curriculum is added.</li>{% endfor %}
+</ul>
+</section>
+{% empty %}<p>Study tracks are being prepared. Please check back soon.</p>{% endfor %}
+<p><a href="{% url 'dashboard' %}">Back to dashboard</a></p>
+</main>
+</body></html>
