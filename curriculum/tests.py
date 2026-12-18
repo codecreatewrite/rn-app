@@ -72,6 +72,16 @@ class CurriculumBrowsingTests(TestCase):
         self.assertContains(response, "Understand fluid balance.")
         self.assertContains(response, "Explain fluid balance")
 
+    def test_topic_page_links_to_adjacent_published_topics_only(self):
+        previous = Topic.objects.create(subject=self.subject, title="Previous", slug="previous", is_published=True, display_order=1)
+        self.topic.display_order = 2
+        self.topic.save()
+        following = Topic.objects.create(subject=self.subject, title="Next", slug="next", is_published=True, display_order=3)
+        response = self.client.get(reverse("curriculum:topic_detail", args=[self.track.slug, self.subject.slug, self.topic.slug]))
+        self.assertContains(response, reverse("curriculum:topic_detail", args=[self.track.slug, self.subject.slug, previous.slug]))
+        self.assertContains(response, reverse("curriculum:topic_detail", args=[self.track.slug, self.subject.slug, following.slug]))
+        self.assertNotContains(response, reverse("curriculum:topic_detail", args=[self.track.slug, self.subject.slug, self.draft.slug]))
+
     def test_unpublished_topic_returns_404(self):
         response = self.client.get(
             reverse("curriculum:topic_detail", args=[
