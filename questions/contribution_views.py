@@ -11,9 +11,7 @@ def contribute_question(request):
     if request.method == "POST":
         form = QuestionContributionForm(request.POST)
         if form.is_valid():
-            question = form.save(commit=False)
-            question.submitted_by = request.user
-            question.save()
+            form.save(request.user)
             messages.success(request, "Thanks! Your question has been sent for review and won't appear in quizzes until approved.")
             return redirect("questions:my_submissions")
     else:
