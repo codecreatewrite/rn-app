@@ -1,0 +1,73 @@
+from django.contrib.auth import get_user_model
+from django.test import TestCase
+from django.urls import reverse
+
+from curriculum.models import Track, Subject, Topic
+from .forms import QuestionContributionForm
+from .models import Question
+
+
+class QuestionContributionTests(TestCase):
+    def setUp(self):
+        self.user = get_user_model().objects.create_user(username="learner", password="safe-test-password")
+        track = Track.objects.create(name="RN Exam Prep", slug="rn-exam-prep")
+        subject = Subject.objects.create(track=track, name="Medical Nursing", slug="medical-nursing")
+        self.topic = Topic.objects.create(
+            subject=subject, title="Fluid balance", slug="fluid-balance", is_published=True,
+        )
+        self.client.login(username="learner", password="safe-test-password")
+
+    def valid_data(self):
+        return {
+            "topic": self.topic.pk,
+            "prompt": "Which finding may indicate fluid volume deficit?",
+            "options_text": "Dry mucous membranes\nPeripheral oedema\nBounding pulse",
+            "correct_answer_number": 1,
+            "explanation": "Dry mucous membranes can be a sign of dehydration.",
+            "source_title": "Class notes",
+            "source_url": "",
+        }
+
+    def test_valid_submission_is_saved_for_review_not_published(self):
+        form = QuestionContributionForm(data=self.valid_data())
+        self.assertTrue(form.is_valid(), form.errors)
+        question = form.save(self.user)
+        self.assertEqual(question.status, Question.Status.REVIEW)
+        self.assertEqual(question.correct_option, 0)
+        self.assertEqual(question.options[0], "Dry mucous membranes")
+
+    def test_form_rejects_correct_answer_number_outside_options(self):
+        data = self.valid_data()
+        data["correct_answer_number"] = 4
+        form = QuestionContributionForm(data=data)
+        self.assertFalse(form.is_valid())
+        self.assertIn("correct_answer_number", form.errors)
+
+    def test_contribution_page_requires_login(self):
+        self.client.logout()
+        response = self.client.get(reverse("questions:contribute_question"))
+        self.assertEqual(response.status_code, 302)
+        self.assertIn("/accounts/login/", response.url)
+
+    def test_post_contribution_redirects_and_records_review_status(self):
+        response = self.client.post(reverse("questions:contribute_question"), self.valid_data())
+        self.assertRedirects(response, reverse("questions:my_submissions"))
+        question = Question.objects.get(submitted_by=self.user)
+        self.assertEqual(question.status, Question.Status.REVIEW)
+
+    def test_my_submissions_shows_own_status_but_not_another_users(self):
+        own = Question.objects.create(
+            topic=self.topic, submitted_by=self.user, prompt="My question",
+            options=["A", "B"], correct_option=0, explanation="Because.",
+            status=Question.Status.REVIEW,
+        )
+        other = get_user_model().objects.create_user(username="other", password="safe-test-password")
+        Question.objects.create(
+            topic=self.topic, submitted_by=other, prompt="Someone else's question",
+            options=["A", "B"], correct_option=0, explanation="Because.",
+            status=Question.Status.REVIEW,
+        )
+        response = self.client.get(reverse("questions:my_submissions"))
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, own.prompt)
+        self.assertNotContains(response, "Someone else's question")
