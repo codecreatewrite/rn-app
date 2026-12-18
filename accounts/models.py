@@ -23,6 +23,9 @@ class User(AbstractUser):
     saved_study_resources = models.ManyToManyField(
         "curriculum.StudyResource", blank=True, related_name="saved_by_users"
     )
+    saved_topics = models.ManyToManyField(
+        "curriculum.Topic", blank=True, related_name="saved_by_users"
+    )
 
     def __str__(self):
         return self.display_name or self.username
