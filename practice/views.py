@@ -10,3 +10,27 @@ def practice_history(request):
         "topic", "topic__subject", "topic__subject__track"
     ).prefetch_related("attempts")
     return render(request, "practice/history.html", {"sessions": sessions})
+
+
+@login_required
+def dashboard_summary(request):
+    sessions = PracticeSession.objects.filter(user=request.user).select_related(
+        "topic", "topic__subject", "topic__subject__track"
+    )
+    completed = sessions.filter(status=PracticeSession.Status.COMPLETED)
+    recent = sessions[:5]
+    topic_progress = []
+    for topic in sessions.values("topic_id", "topic__title", "topic__subject__name").distinct():
+        topic_sessions = completed.filter(topic_id=topic["topic_id"])
+        topic_progress.append({
+            "title": topic["topic__title"],
+            "subject": topic["topic__subject__name"],
+            "attempts": topic_sessions.count(),
+            "latest": topic_sessions.first(),
+        })
+    return {
+        "session_count": completed.count(),
+        "question_count": sum(session.question_count for session in completed),
+        "recent_sessions": recent,
+        "topic_progress": topic_progress,
+    }
