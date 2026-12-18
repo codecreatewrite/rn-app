@@ -51,6 +51,8 @@ def topic_quiz(request, track_slug, subject_slug, topic_slug):
             active_session.target_minutes = target_minutes
             if action == "save":
                 active_session.save(update_fields=["saved_answers", "target_minutes"])
+                for question in questions:
+                    question.saved_selected = answers.get(str(question.pk))
                 return render(request, "questions/topic_quiz.html", {
                     "topic": topic, "questions": questions, "results": None,
                     "score": None, "saved_session": None, "active_session": active_session,
