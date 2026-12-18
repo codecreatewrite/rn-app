@@ -29,9 +29,12 @@ def subject_detail(request, track_slug, subject_slug):
                 topic__subject=subject,
             ).values_list("topic_id", flat=True).distinct()
         )
+    practiced_topic_count = len(practiced_topic_ids.intersection(topics.values_list("pk", flat=True)))
     return render(request, "curriculum/subject_detail.html", {
         "subject": subject, "topics": topics, "saved_topic_ids": saved_topic_ids,
         "practiced_topic_ids": practiced_topic_ids,
+        "published_topic_count": topics.count(),
+        "practiced_topic_count": practiced_topic_count,
     })
 
 
