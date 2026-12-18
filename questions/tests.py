@@ -71,3 +71,24 @@ class QuestionContributionTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, own.prompt)
         self.assertNotContains(response, "Someone else's question")
+
+    def test_save_answers_renders_selection_and_preserves_time_target(self):
+        question = Question.objects.create(
+            topic=self.topic, prompt="Choose the finding", options=["A", "B", "C"],
+            correct_option=1, explanation="Explanation.", status=Question.Status.PUBLISHED,
+        )
+        response = self.client.post(
+            reverse("questions:topic_quiz", args=["rn-exam-prep", "medical-nursing", "fluid-balance"]),
+            {f"question_{question.pk}": "2", "target_minutes": "15", "action": "save"},
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'value="2" checked')
+        self.assertContains(response, '<option value="15" selected>15 minutes</option>')
+        session = response.context["active_session"]
+        self.assertEqual(session.saved_answers, {str(question.pk): 2})
+        resumed = self.client.get(
+            reverse("questions:topic_quiz", args=["rn-exam-prep", "medical-nursing", "fluid-balance"]),
+            {"session": session.pk},
+        )
+        self.assertContains(resumed, 'value="2" checked')
+        self.assertContains(resumed, '<option value="15" selected>15 minutes</option>')
