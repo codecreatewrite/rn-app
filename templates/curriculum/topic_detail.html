@@ -6,5 +6,5 @@
 <h1>{{ topic.title }}</h1><p><small>Estimated study time: {{ topic.estimated_minutes }} minutes</small></p>
 {% if topic.summary %}<section><h2>Overview</h2><p>{{ topic.summary|linebreaks }}</p></section>{% endif %}
 {% if objectives %}<section><h2>Learning objectives</h2><ul>{% for objective in objectives %}<li>{{ objective }}</li>{% endfor %}</ul></section>{% endif %}
-<p>Practice reviewed questions for this topic →</p>
+<p><a href="{% url 'questions:topic_quiz' topic.subject.track.slug topic.subject.slug topic.slug %}">Practice reviewed questions for this topic →</a></p>
 </main></body></html>
