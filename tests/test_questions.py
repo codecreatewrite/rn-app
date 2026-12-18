@@ -69,3 +69,30 @@ class SavedPracticeHistoryTests(TopicQuizTests):
         self.assertEqual(self.client.get('/practice/history/').status_code, 302)
         self.client.login(username='learner', password='safe-test-pass-123')
         self.assertEqual(self.client.get('/practice/history/').status_code, 200)
+
+
+class ResumablePracticeTests(TopicQuizTests):
+    def setUp(self):
+        super().setUp()
+        self.user = User.objects.create_user(username="resumer", password="safe-test-pass-123")
+        self.client.login(username="resumer", password="safe-test-pass-123")
+
+    def test_save_answers_and_resume_quiz(self):
+        response = self.client.post(self.url, {
+            f"question_{self.published.pk}": "1", "target_minutes": "15", "action": "save",
+        })
+        self.assertEqual(response.status_code, 200)
+        session = PracticeSession.objects.get(user=self.user, status=PracticeSession.Status.IN_PROGRESS)
+        self.assertEqual(session.saved_answers[str(self.published.pk)], 1)
+        resume = self.client.get(self.url, {"session": session.pk})
+        self.assertEqual(resume.status_code, 200)
+        self.assertContains(resume, "Save and resume later")
+        self.assertContains(resume, 'value="1" checked')
+        finished = self.client.post(self.url, {
+            "session_id": session.pk, f"question_{self.published.pk}": "1", "action": "finish",
+        })
+        session.refresh_from_db()
+        self.assertEqual(finished.status_code, 200)
+        self.assertEqual(session.status, PracticeSession.Status.COMPLETED)
+        self.assertEqual(session.score, 1)
+        self.assertEqual(session.saved_answers, {})
