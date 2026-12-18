@@ -60,6 +60,15 @@ class CurriculumBrowsingTests(TestCase):
         self.assertContains(response, "Fluid balance")
         self.assertNotContains(response, "Draft topic")
 
+    def test_logged_in_subject_page_labels_saved_topics_for_removal(self):
+        from django.contrib.auth import get_user_model
+        user = get_user_model().objects.create_user(username="topic-saver", password="safe-test-password")
+        user.saved_topics.add(self.topic)
+        self.client.login(username="topic-saver", password="safe-test-password")
+        response = self.client.get(reverse("curriculum:subject_detail", args=[self.track.slug, self.subject.slug]))
+        self.assertContains(response, "Remove saved topic")
+        self.assertNotContains(response, ">Save topic</button>")
+
     def test_topic_page_shows_learning_content(self):
         self.topic.learning_objectives = "Explain fluid balance\\nIdentify imbalance"
         self.topic.save()
