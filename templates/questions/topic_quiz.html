@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block content %}
+<main class="mx-auto max-w-3xl px-4 py-8">
+  <a href="{% url 'curriculum:topic_detail' topic.subject.track.slug topic.subject.slug topic.slug %}" class="text-sm underline">← Back to topic</a>
+  <h1 class="mt-4 text-2xl font-bold">Practice questions</h1>
+  <p class="mt-1 text-slate-600">{{ topic.title }}</p>
+  {% if results %}
+    <section class="mt-5 rounded-xl border p-4" aria-live="polite">
+      <h2 class="text-xl font-semibold">Your result: {{ score }} / {{ questions|length }}</h2>
+      <p>Review the explanations below, then try again whenever you like.</p>
+    </section>
+  {% endif %}
+  {% if questions %}
+    <form method="post" class="mt-6 space-y-6">
+      {% csrf_token %}
+      {% for question in questions %}
+        <fieldset class="rounded-xl border p-4">
+          <legend class="px-1 font-semibold">{{ forloop.counter }}. {{ question.prompt }}</legend>
+          <div class="mt-3 space-y-2">
+            {% for option in question.options %}
+              <label class="flex gap-3 rounded-lg p-2 hover:bg-slate-50">
+                <input type="radio" name="question_{{ question.pk }}" value="{{ forloop.counter0 }}" required>
+                <span>{{ option }}</span>
+              </label>
+            {% endfor %}
+          </div>
+          {% if results %}
+            {% for result in results %}
+              {% if result.question.pk == question.pk %}
+                <div class="mt-4 border-t pt-3">
+                  <p class="font-medium {% if result.correct %}text-green-700{% else %}text-amber-700{% endif %}">
+                    {% if result.correct %}Correct{% else %}Not quite. Correct answer: {{ question.options|slice:result.correct_option|last }}{% endif %}
+                  </p>
+                  <p class="mt-1 text-sm">{{ question.explanation }}</p>
+                  {% if question.source_title %}<p class="mt-2 text-xs text-slate-500">Source: {{ question.source_title }}{% if question.source_url %} — <a class="underline" href="{{ question.source_url }}" target="_blank" rel="noopener">Reference</a>{% endif %}</p>{% endif %}
+                </div>
+              {% endif %}
+            {% endfor %}
+          {% endif %}
+        </fieldset>
+      {% endfor %}
+      <button class="rounded-lg bg-blue-700 px-5 py-3 font-semibold text-white" type="submit">Check answers</button>
+    </form>
+  {% else %}
+    <p class="mt-6 rounded-xl border p-5">No reviewed questions are available for this topic yet. Check back later.</p>
+  {% endif %}
+</main>
+{% endblock %}
