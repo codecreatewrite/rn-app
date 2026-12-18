@@ -17,7 +17,12 @@ def subject_detail(request, track_slug, subject_slug):
         is_active=True,
     )
     topics = subject.topics.filter(is_published=True)
-    return render(request, "curriculum/subject_detail.html", {"subject": subject, "topics": topics})
+    saved_topic_ids = set()
+    if request.user.is_authenticated:
+        saved_topic_ids = set(request.user.saved_topics.filter(is_published=True).values_list("pk", flat=True))
+    return render(request, "curriculum/subject_detail.html", {
+        "subject": subject, "topics": topics, "saved_topic_ids": saved_topic_ids,
+    })
 
 
 def topic_detail(request, track_slug, subject_slug, topic_slug):
