@@ -4,7 +4,7 @@
 <body><main style="max-width:760px;margin:2rem auto;padding:0 1rem;font-family:system-ui,sans-serif">
 <a href="{% url 'curriculum:topic_detail' topic.subject.track.slug topic.subject.slug topic.slug %}">← Back to topic</a>
 <h1>Practice questions</h1><p>{{ topic.title }}</p>
-{% if results %}<section style="border:1px solid #ddd;border-radius:12px;padding:1rem"><h2>Your result: {{ score }} / {{ questions|length }}</h2><p>Review explanations below. You can retry anytime.</p></section>{% endif %}
+{% if results %}<section style="border:1px solid #ddd;border-radius:12px;padding:1rem"><h2>Your result: {{ score }} / {{ questions|length }}</h2><p>Review explanations below. You can retry anytime.</p>{% if saved_session %}<p><a href="{% url 'practice:history' %}">View your saved practice history</a></p>{% else %}<p>Log in to save this attempt to your private practice history.</p>{% endif %}</section>{% endif %}
 {% if questions %}<form method="post" style="margin-top:1.5rem">{% csrf_token %}
 {% for question in questions %}<fieldset style="margin:1rem 0;padding:1rem;border:1px solid #ddd;border-radius:12px"><legend><strong>{{ forloop.counter }}. {{ question.prompt }}</strong></legend>
 {% for option in question.options %}<label style="display:block;padding:.5rem"><input type="radio" name="question_{{ question.pk }}" value="{{ forloop.counter0 }}" required> {{ option }}</label>{% endfor %}
