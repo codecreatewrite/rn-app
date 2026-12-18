@@ -9,6 +9,7 @@ class Question(models.Model):
         DRAFT = "draft", "Draft"
         REVIEW = "review", "Needs review"
         PUBLISHED = "published", "Published"
+        REJECTED = "rejected", "Not approved"
 
     topic = models.ForeignKey(Topic, on_delete=models.CASCADE, related_name="questions")
     submitted_by = models.ForeignKey(
