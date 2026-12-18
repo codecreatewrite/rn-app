@@ -41,3 +41,21 @@ class StudyResourceContributionTests(TestCase):
         response = self.client.get(self.list_url)
         self.assertEqual(response.status_code, 200)
         self.assertNotContains(response, "Other person's resource")
+
+    def test_only_published_resources_appear_on_topic_page(self):
+        StudyResource.objects.create(
+            topic=self.topic, title="Approved study guide", description="Reviewed resource",
+            resource_url="https://example.com/approved", status=StudyResource.Status.PUBLISHED,
+        )
+        StudyResource.objects.create(
+            topic=self.topic, title="Unreviewed resource", description="Waiting for review",
+            resource_url="https://example.com/pending", status=StudyResource.Status.REVIEW,
+        )
+        response = self.client.get(reverse("curriculum:topic_detail", kwargs={
+            "track_slug": self.topic.subject.track.slug,
+            "subject_slug": self.topic.subject.slug,
+            "topic_slug": self.topic.slug,
+        }))
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Approved study guide")
+        self.assertNotContains(response, "Unreviewed resource")
