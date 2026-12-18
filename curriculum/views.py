@@ -18,10 +18,20 @@ def subject_detail(request, track_slug, subject_slug):
     )
     topics = subject.topics.filter(is_published=True)
     saved_topic_ids = set()
+    practiced_topic_ids = set()
     if request.user.is_authenticated:
         saved_topic_ids = set(request.user.saved_topics.filter(is_published=True).values_list("pk", flat=True))
+        from practice.models import PracticeSession
+        practiced_topic_ids = set(
+            PracticeSession.objects.filter(
+                user=request.user,
+                status=PracticeSession.Status.COMPLETED,
+                topic__subject=subject,
+            ).values_list("topic_id", flat=True).distinct()
+        )
     return render(request, "curriculum/subject_detail.html", {
         "subject": subject, "topics": topics, "saved_topic_ids": saved_topic_ids,
+        "practiced_topic_ids": practiced_topic_ids,
     })
 
 
