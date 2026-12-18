@@ -1,10 +1,19 @@
 from django.contrib import messages
-from django.contrib.auth.decorators import user_passes_test
+from django.contrib.auth.decorators import login_required
+from django.core.exceptions import PermissionDenied
+from functools import wraps
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
 from curriculum.models import StudyResource
 from questions.models import Question
-staff_only = user_passes_test(lambda user: user.is_staff)
+def staff_only(view):
+    @login_required
+    @wraps(view)
+    def wrapped(request, *args, **kwargs):
+        if not request.user.is_staff:
+            raise PermissionDenied
+        return view(request, *args, **kwargs)
+    return wrapped
 @staff_only
 def review_dashboard(request):
     questions = Question.objects.filter(status=Question.Status.REVIEW).select_related("topic", "topic__subject", "submitted_by")
