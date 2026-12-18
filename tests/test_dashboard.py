@@ -29,3 +29,11 @@ class LearnerDashboardTests(TestCase):
         self.assertEqual(response.context["question_count"], 5)
         self.assertContains(response, "3/5")
         self.assertNotContains(response, "7/8")
+
+    def test_dashboard_shows_only_my_resumable_sessions(self):
+        PracticeSession.objects.create(user=self.user, topic=self.topic, status=PracticeSession.Status.IN_PROGRESS, question_count=2, saved_answers={"12": 1})
+        other = User.objects.create_user(username="other-resume", password="safe-test-pass-123")
+        PracticeSession.objects.create(user=other, topic=self.topic, status=PracticeSession.Status.IN_PROGRESS, question_count=2, saved_answers={"12": 0})
+        response = self.client.get(reverse("dashboard"))
+        self.assertContains(response, "Resume")
+        self.assertEqual(len(response.context["in_progress_sessions"]), 1)
