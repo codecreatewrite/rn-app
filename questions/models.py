@@ -23,6 +23,10 @@ class Question(models.Model):
     class Meta:
         ordering = ["id"]
 
+    @property
+    def correct_answer(self):
+        return self.options[self.correct_option] if isinstance(self.options, list) and self.correct_option < len(self.options) else ""
+
     def __str__(self):
         return self.prompt[:80]
 
