@@ -3,7 +3,7 @@ from django.contrib import messages
 from django.shortcuts import get_object_or_404, redirect, render
 
 from curriculum.models import StudyResource
-from .models import Question
+from questions.models import Question
 
 
 @login_required
