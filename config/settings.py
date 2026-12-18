@@ -23,6 +23,7 @@ INSTALLED_APPS = [
     "curriculum",
     "questions",
     "practice",
+    "review",
 ]
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
