@@ -1,7 +1,7 @@
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import get_object_or_404, render
 
-from curriculum.models import Subject, Topic
+from curriculum.models import Subject, Topic, StudyFocus
 from .models import PracticeSession
 
 
@@ -47,9 +47,7 @@ def dashboard_summary(request):
             "progress_percent": round(len(practiced_topic_ids.intersection(published_topic_ids)) * 100 / len(published_topic_ids)) if published_topic_ids else 0,
         })
 
-    suggested_topics = Topic.objects.filter(
-        is_published=True, subject__is_active=True, subject__track__is_active=True
-    ).exclude(pk__in=practiced_topic_ids).select_related("subject", "subject__track")[:5]
+    focus = StudyFocus.current()\n    suggested_topics = Topic.objects.filter(\n        is_published=True, subject__is_active=True, subject__track__is_active=True\n    ).exclude(pk__in=practiced_topic_ids).select_related("subject", "subject__track")[:5]\n    if focus.mode == StudyFocus.Mode.PAUSED:\n        suggested_topics = Topic.objects.none()
 
     return {
         "session_count": completed.count(),
@@ -58,7 +56,7 @@ def dashboard_summary(request):
         "in_progress_sessions": in_progress,
         "topic_progress": topic_progress,
         "subject_progress": subject_progress,
-        "suggested_topics": suggested_topics,
+        "suggested_topics": suggested_topics,\n        "study_focus": focus,
     }
 
 
