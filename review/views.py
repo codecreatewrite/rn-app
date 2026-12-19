@@ -1,25 +1,51 @@
+from functools import wraps
+
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
-from functools import wraps
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
+
 from curriculum.models import StudyResource
 from questions.models import Question
-def staff_only(view):
+
+REVIEWER_GROUP_NAME = "Content Reviewers"
+
+
+def can_review_content(user):
+    """Allow site admins and explicitly assigned reviewers, not all staff by default."""
+    return user.is_authenticated and (
+        user.is_superuser or user.groups.filter(name=REVIEWER_GROUP_NAME).exists()
+    )
+
+
+def reviewer_only(view):
     @login_required
     @wraps(view)
     def wrapped(request, *args, **kwargs):
-        if not request.user.is_staff:
+        if not can_review_content(request.user):
             raise PermissionDenied
         return view(request, *args, **kwargs)
     return wrapped
-@staff_only
+
+
+@reviewer_only
 def review_dashboard(request):
-    questions = Question.objects.filter(status=Question.Status.REVIEW).select_related("topic", "topic__subject", "submitted_by")
-    resources = StudyResource.objects.filter(status=StudyResource.Status.REVIEW).select_related("topic", "topic__subject", "submitted_by")
-    return render(request, "review/dashboard.html", {"questions": questions, "resources": resources, "question_count": questions.count(), "resource_count": resources.count()})
-@staff_only
+    questions = Question.objects.filter(status=Question.Status.REVIEW).select_related(
+        "topic", "topic__subject", "submitted_by"
+    )
+    resources = StudyResource.objects.filter(status=StudyResource.Status.REVIEW).select_related(
+        "topic", "topic__subject", "submitted_by"
+    )
+    return render(request, "review/dashboard.html", {
+        "questions": questions,
+        "resources": resources,
+        "question_count": questions.count(),
+        "resource_count": resources.count(),
+    })
+
+
+@reviewer_only
 @require_POST
 def review_submission(request, item_type, item_id, decision):
     if decision not in {"approve", "reject"} or item_type not in {"question", "resource"}:
