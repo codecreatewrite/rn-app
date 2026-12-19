@@ -129,6 +129,7 @@ Test in an actual Android browser and browser responsive viewport around 360–3
 | Question moderation | | | | Not run | |
 | Resource rights review | | | | Not run | |
 | Discussion Q&A | | | | Not run | |
-| Learner feedback / owner triage | | | | Not run | |\n| Password recovery | | | | Not run | |
+| Learner feedback / owner triage | | | | Not run | |
+| Password recovery | | | | Not run | |
 | Mobile usability | | | | Not run | |
 | Backup / restore | | | | Not run | |
