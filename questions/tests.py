@@ -29,6 +29,9 @@ class QuestionContributionTests(TestCase):
             "explanation": "Dry mucous membranes can be a sign of dehydration.",
             "source_title": "Class notes",
             "source_url": "",
+            "origin": Question.Origin.STUDENT_SUBMITTED,
+            "origin_details": "Original student-created study item",
+            "exam_year": "", "exam_session": "", "source_page": "",
         }
 
     def test_valid_submission_is_saved_for_review_not_published(self):
