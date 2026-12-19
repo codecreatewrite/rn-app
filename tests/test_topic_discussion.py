@@ -34,6 +34,17 @@ class TopicDiscussionWorkflowTests(TestCase):
             args=["class", "nursing", "fluid"],
         )
 
+    def test_discussion_direct_url_honors_inactive_subject_and_track(self):
+        self.client.force_login(self.member)
+        self.topic.subject.is_active = False
+        self.topic.subject.save(update_fields=["is_active"])
+        self.assertEqual(self.client.get(self.url).status_code, 404)
+        self.topic.subject.is_active = True
+        self.topic.subject.save(update_fields=["is_active"])
+        self.topic.subject.track.is_active = False
+        self.topic.subject.track.save(update_fields=["is_active"])
+        self.assertEqual(self.client.get(self.url).status_code, 404)
+
     def test_new_question_is_private_pending_review_until_approved(self):
         self.client.force_login(self.member)
         response = self.client.post(
