@@ -12,8 +12,25 @@ class QuestionAdmin(admin.ModelAdmin):
     list_filter = ("status", "topic__subject__track")
     search_fields = ("prompt", "explanation", "source_title", "submitted_by__username")
     list_select_related = ("topic", "topic__subject", "submitted_by", "reviewed_by")
-    readonly_fields = ("reviewed_by", "reviewed_at")
-    actions = ("approve_questions", "return_questions_to_draft")
+    readonly_fields = ("status", "reviewed_by", "reviewed_at")
+    actions = ("submit_questions_for_review", "approve_questions", "return_questions_to_draft")
+
+    @admin.action(description="Send selected draft questions to the reviewer queue")
+    def submit_questions_for_review(self, request, queryset):
+        eligible = queryset.filter(status=Question.Status.DRAFT)
+        count = eligible.update(status=Question.Status.REVIEW)
+        self.message_user(
+            request,
+            f"{count} draft question(s) sent to the reviewer queue; they remain hidden from learners.",
+            messages.SUCCESS,
+        )
+        skipped = queryset.count() - count
+        if skipped:
+            self.message_user(
+                request,
+                f"{skipped} selected question(s) were skipped because they were not drafts.",
+                messages.WARNING,
+            )
 
     @admin.action(description="Approve selected questions for learner quizzes (record audit)")
     def approve_questions(self, request, queryset):
