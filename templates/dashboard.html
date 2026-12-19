@@ -12,6 +12,12 @@
       <a class="button secondary" href="{% url 'curriculum:study_library' %}">Search the library</a>
       <a class="button secondary" href="{% url 'practice:history' %}">Practice history</a>
     </div>
+    <nav class="dashboard-shortcuts" aria-label="Jump to dashboard sections">
+      <a href="#subject-progress">My progress</a>
+      <a href="#continue-study">Resume practice</a>
+      <a href="#recent-practice">Recent practice</a>
+      <a href="#contribute-connect">Contribute and connect</a>
+    </nav>
     {% user_can_review user as can_review %}
     {% if can_review %}
       <p><a href="{% url 'review:dashboard' %}">Open content review queue</a></p>
