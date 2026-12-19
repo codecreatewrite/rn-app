@@ -10,7 +10,7 @@
 <p><strong>Your answer:</strong> {{ attempt.selected_answer }}</p>
 <p><strong>Outcome:</strong> {% if attempt.is_correct %}Correct{% else %}Incorrect{% endif %}</p>
 <p><strong>Correct answer:</strong> {{ attempt.review_correct_answer }}</p>
-<p>{{ attempt.review_explanation }}</p>
+<p>{{ attempt.review_explanation }}</p><p><strong>Question origin:</strong> {{ attempt.review_origin }}{% if attempt.review_exam_year %} · Year {{ attempt.review_exam_year }}{% endif %}{% if attempt.review_exam_session %} · {{ attempt.review_exam_session }}{% endif %}{% if attempt.review_source_page %} · {{ attempt.review_source_page }}{% endif %}</p>{% if attempt.review_origin_details %}<p><strong>Provenance:</strong> {{ attempt.review_origin_details }}</p>{% endif %}
 {% if attempt.question.source_title %}<small>Source: {{ attempt.review_source_title }}{% if attempt.question.source_url %} — <a href="{{ attempt.review_source_url }}" target="_blank" rel="noopener">Reference</a>{% endif %}</small>{% endif %}
 </article>{% empty %}<p>No answered questions were recorded for this session.</p>{% endfor %}
 </main></body></html>
