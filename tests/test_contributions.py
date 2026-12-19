@@ -12,7 +12,7 @@ class QuestionContributionTests(TestCase):
         self.subject = Subject.objects.create(track=self.track, name="Adult Nursing", slug="adult-nursing")
         self.topic = Topic.objects.create(subject=self.subject, title="Fluid balance", slug="fluid-balance", is_published=True)
         cohort = Cohort.objects.create(name="RN Collective 400L", is_active=True)
-        self.user = User.objects.create_user(username="contributor", password="safe-test-pass-123", cohort=cohort)
+        self.user = User.objects.create_user(username="contributor", password="safe-test-pass-123", cohort=self.cohort)
         self.client.login(username="contributor", password="safe-test-pass-123")
         self.submit_url = reverse("questions:contribute_question")
         self.list_url = reverse("questions:my_submissions")
