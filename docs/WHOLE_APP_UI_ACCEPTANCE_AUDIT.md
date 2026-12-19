@@ -1,0 +1,66 @@
+# RN Collective — Whole-App UI and Accessibility Acceptance Audit
+
+Status: audit plan and evidence checklist; not a claim of completed real-device acceptance.
+Source basis: handoff `ACCEPTANCE_TESTS.md`, `MVP_SPEC.md`, and `BUILD_PLAN.md`; current repo template inventory and shared design layer.
+
+## Non-negotiable acceptance
+- Android-first narrow-screen layout; no horizontal page overflow (intentional nav/table scrollers are acceptable).
+- A learner can identify class focus, NMCN preparation, a useful optional action, saved/resumable practice and progress without a crowded or coercive dashboard.
+- Clear loading, empty, success, validation-error and unavailable-content states.
+- Readable body text, headings and controls; touch targets comfortably usable; keyboard/focus order visible and logical.
+- Labels and help text are associated with inputs; errors are understandable and announced; links/buttons have distinct purposes.
+- Learner private data stays private; reviewer-only controls are not exposed to learners; Admin remains owner-only.
+- No unreviewed question/resource/contribution is styled or described as authoritative.
+- Reduced-motion preference is respected; color alone does not convey correctness/status.
+- Real content length, long titles, translated/large text and small Android viewport do not break layouts.
+
+## Screen inventory — mark only after hands-on test
+### Public and account
+- [ ] Home/landing: purpose, cohort restriction and login/register actions are clear.
+- [ ] Registration: invite/eligibility, validation and error recovery are understandable.
+- [ ] Login: keyboard/mobile usability, throttling message and successful route.
+- [ ] Password reset request, email delivery, token confirmation and completion.
+- [ ] Eligibility-required / closed invite / suspended account screens are clear and non-leaky.
+
+### Learner
+- [ ] Dashboard: visually prioritized, concise, useful empty states; optional workload message never shames.
+- [ ] Track list: two track identities and navigation clear; no invented official syllabus claims.
+- [ ] Subject/topic details: objectives, resources and published questions easy to find.
+- [ ] Practice: readable stem/options, radio selection, submit/next/resume controls, rationale timing, progress and exit behavior.
+- [ ] Session review/history: snapshot, score, rationale and unfinished/completed state understandable.
+- [ ] Progress: own data only; sample-size caveat and no mastery overclaim.
+- [ ] Library/search/saved items: filters, no results, rights/access status and link behavior clear.
+- [ ] Question/resource contribution and “my submissions”: pending/revision/rejected/approved status visible without suggesting pending content is published.
+- [ ] Quality feedback: rating/report/correction/source fields usable; privacy and non-verdict warning visible.
+- [ ] Discussion, replies, revision, report and my discussions: clear academic disagreement vs misconduct; safe empty/error states.
+- [ ] Announcements, member directory and profile: opt-in/privacy settings and cohort boundary clear.
+- [ ] Feedback form and feedback history: privacy, sensitive-data warning, status and validation.
+- [ ] Logout and saved-state behavior.
+
+### Reviewer and owner
+- [ ] Reviewer queue: question/source/rights context readable; decision forms distinct and reason capture clear.
+- [ ] Paused editorial re-review queue: why item is paused, return-to-review action and unpublished status clear.
+- [ ] Resource/contribution/discussion review and audit trail: pending vs approved distinction consistent.
+- [ ] Reviewer cannot reach owner-only user, cohort, invite or sensitive Admin records.
+- [ ] Owner bootstrap, user suspension/reactivation, cohort code rotate/disable and content management are usable.
+- [ ] Admin tables/forms and private feedback inbox usable at narrow widths; owner-only access verified.
+
+## Device and journey evidence
+Record candidate commit, browser/device, viewport, test account role, screenshots or issue links, observed result, severity and retest result.
+- [ ] 320–360 CSS px narrow viewport; 390–430 px common Android viewport; landscape.
+- [ ] Android Chrome with touch, soft keyboard, back navigation and slow network.
+- [ ] Keyboard-only and visible focus; screen reader spot-check on key forms and quiz controls.
+- [ ] Full eligible learner journey: register → login → dashboard → track/topic → practice → rationale/review → progress → contribute/report → logout.
+- [ ] Full reviewer journey: login → submission/report → inspect source → request correction/resolve/pause → audit → learner-visible status.
+- [ ] Owner journey: bootstrap/sign-in → invite configuration → reviewer/user management → publish reviewed content → suspend/reactivate → verify audit and access.
+- [ ] Verify private data by attempting direct URL access as another learner, reviewer and suspended account.
+- [ ] Confirm every error/empty/success state and long-content layout.
+
+## Defect severity
+- P0: access/privacy/security breach, data loss, impossible core journey, misleading answer/correctness.
+- P1: key journey blocked, mobile layout prevents action, reviewer/admin workflow can strand or publish content incorrectly, major accessibility barrier.
+- P2: confusing hierarchy, awkward responsive behavior, inconsistent styling, minor accessibility/usability friction.
+- P3: cosmetic refinement that does not obstruct use.
+
+## Current evidence boundary
+Shared CSS and a dashboard section/card redesign exist, with template-level automated checks. This is not equivalent to a complete screen-by-screen audit or real Android, assistive-technology, production or cross-role acceptance. Keep those release gates open until evidence above is recorded.
