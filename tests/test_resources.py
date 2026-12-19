@@ -8,7 +8,7 @@ from curriculum.resources import StudyResource
 
 class StudyResourceContributionTests(TestCase):
     def setUp(self):
-        cohort = Cohort.objects.create(name="RN Collective 400L", is_active=True)
+        self.cohort = Cohort.objects.create(name="RN Collective 400L", is_active=True)
         self.user = User.objects.create_user(username="resourcecontributor", password="safe-test-pass-123", cohort=self.cohort)
         self.client.login(username="resourcecontributor", password="safe-test-pass-123")
         track = Track.objects.create(name="RN Exam Prep", slug="rn-exam-prep")
