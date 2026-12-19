@@ -35,7 +35,7 @@ This is **not yet a completed pilot-ready release**. The build is continuing aga
 - Django + Python modular monolith; Django templates, with HTMX/Tailwind introduced incrementally.
 - PostgreSQL via Supabase Free; SQLite for local development.
 - Render Free web service; UptimeRobot monitoring.
-- Django authentication and server-side permissions, plus persistent lockout after repeated failed login attempts (Django Axes; five failures trigger a one-hour username-only lockout).
+- Django authentication and server-side permissions, plus persistent lockout after repeated failed login attempts (Django Axes; five failures trigger a one-hour username-only lockout; forwarded client IP headers are not trusted or stored for throttling, avoiding spoofing and shared-network collateral).
 - Security headers include clickjacking/content-type protection, same-origin referrer/opener policy, and configurable HSTS. Render Blueprint enables HTTPS redirect, secure cookies and one-year HSTS; subdomain/preload flags remain off pending domain verification.
 - GitHub CodeQL security-extended analysis runs on pushes/PRs and weekly; Dependabot opens weekly dependency and GitHub Actions update PRs for review (updates are not auto-merged).
 - WhatsApp group for class coordination; **no Telegram integration**.
