@@ -4,7 +4,7 @@
 <body><main style="max-width:760px;margin:2rem auto;padding:0 1rem;font-family:system-ui,sans-serif">
 <p><a href="{% url 'questions:my_submissions' %}">My submissions</a></p>
 <h1>Contribute a study question</h1>
-<p>Share a question with your classmates. Every contribution is reviewed before it enters the practice bank.</p>
+<p>Share a question with your classmates. Every contribution is reviewed before it enters the practice bank.</p><p><strong>Content integrity:</strong> Select the true origin and record only documented source details. Do not label a question as an actual past RN exam question unless you can provide verifiable evidence. AI-assisted drafts are not approved or authoritative by default; reviewers must independently verify them.</p>
 {% if messages %}{% for message in messages %}<p role="status">{{ message }}</p>{% endfor %}{% endif %}
 <form method="post">{% csrf_token %}{{ form.as_p }}<button type="submit" style="padding:.8rem 1.2rem">Send for review</button></form>
 <p><a href="{% url 'home' %}">Back to RN Collective</a></p>
