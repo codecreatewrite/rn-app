@@ -89,6 +89,18 @@ Use one eligible test learner and a topic containing several published sample qu
 - [ ] Ordinary staff and Content Reviewers cannot access feedback records through Django Admin.
 - [ ] Feedback form reminds learners not to include patient-identifiable information, passwords or private medical details.
 
+## 8. Learner question-quality feedback and editorial re-review
+
+- [ ] Learner completes a published question and opens its quality-feedback screen.
+- [ ] Rating is clearly described as clarity/usefulness, not correctness or a popularity score.
+- [ ] Learner can report wording, answer-choice, possible answer-key, rationale, source or outdated-content concerns and add details, optional correction and supporting source.
+- [ ] Sensitive-data reminder is visible; report is private to the learner and authorized reviewers.
+- [ ] Learner can view and update only their own report/status; another learner cannot discover it or see reviewer notes.
+- [ ] Reviewer sees the report, investigates it, and either resolves with a reason or pauses the question for editorial re-review.
+- [ ] Paused question is removed from practice and appears in the dedicated re-review queue; reviewer can return it to the standard review queue for final decision.
+- [ ] Review action records reviewer, time and note. No report automatically changes the answer key or publishes a correction.
+- [ ] Previously saved attempt/session snapshots remain unchanged when the question is paused or later edited.
+
 ## 9. Password recovery and account operations
 
 - [ ] Password reset form responds neutrally for known and unknown email addresses.
