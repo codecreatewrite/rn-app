@@ -133,6 +133,21 @@ class CurriculumBrowsingTests(TestCase):
         self.assertRedirects(response, reverse("login") + "?next=" + reverse("curriculum:subject_detail", args=[self.track.slug, self.subject.slug]))
 
 
+
+    def test_published_discussion_attribution_uses_display_name_not_login_identifier(self):
+        from .models import TopicDiscussionPost
+        self.member.username = "private-login-id"
+        self.member.display_name = "Classmate Display"
+        self.member.save(update_fields=["username", "display_name"])
+        TopicDiscussionPost.objects.create(
+            topic=self.topic, submitted_by=self.member, title="Study question",
+            body="A useful educational question.", status=TopicDiscussionPost.Status.PUBLISHED,
+        )
+        response = self.client.get(reverse("curriculum:topic_discussion", args=[self.track.slug, self.subject.slug, self.topic.slug]))
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Classmate Display")
+        self.assertNotContains(response, "private-login-id")
+
 from .models import StudyResource
 
 
