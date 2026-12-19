@@ -85,6 +85,10 @@ Promotion preserves the password and will not reactivate an inactive account. Ne
 
 Reviewers do not need Django staff or superuser access. As site admin, create the exact Django group `Content Reviewers` under **Authentication and Authorization → Groups**, then add trusted reviewer accounts to it. They can sign in and use `/review/` to approve/reject learner question/resource submissions. Remove group membership to revoke this role. See `docs/REVIEWER_SETUP.md`.
 
+### Account suspension and restoration
+
+Site admins can suspend a member from **Admin → Users** by clearing the user's **Active** flag. This blocks sign-in while preserving their account and study history. Re-check **Active** to restore access; see `docs/ACCOUNT_SUSPENSION.md`. Automated regression tests cover inactive-account sign-in denial and restoration.
+
 ### Learner password recovery
 
 The login page links to `/accounts/password-reset/`. Reset email uses the console backend locally. For production delivery, configure SMTP variables in Render: `DJANGO_EMAIL_HOST`, `DJANGO_EMAIL_PORT`, `DJANGO_EMAIL_HOST_USER`, `DJANGO_EMAIL_HOST_PASSWORD`, `DJANGO_EMAIL_USE_TLS`, and a verified `DJANGO_DEFAULT_FROM_EMAIL`. Without SMTP credentials, reset messages are logged to the console and will not reach learners. Verify the provider's free tier and delivery before pilot. See `docs/PASSWORD_RECOVERY_SETUP.md`.
