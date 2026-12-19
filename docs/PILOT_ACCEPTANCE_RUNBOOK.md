@@ -5,7 +5,7 @@ This manual runbook supplements automated Django tests and the acceptance criter
 ## 0. Preconditions and safety
 
 - Deploy a staging instance first where possible; do not use real student data in staging.
-- Confirm Render environment includes a unique DJANGO_SECRET_KEY, DJANGO_DEBUG=False, correct DJANGO_ALLOWED_HOSTS, Supabase DATABASE_URL, private RN_CLASS_INVITE_CODE, DJANGO_SECURE_SSL_REDIRECT=True and DJANGO_SECURE_COOKIES=True.
+- Confirm Render environment includes a unique DJANGO_SECRET_KEY, DJANGO_DEBUG=False, correct DJANGO_ALLOWED_HOSTS, Supabase DATABASE_URL, private RN_CLASS_INVITE_CODE, DJANGO_SECURE_SSL_REDIRECT=True, DJANGO_SECURE_COOKIES=True and DJANGO_SECURE_HSTS_SECONDS=31536000 (one year; include-subdomains/preload stay off until domain configuration is verified).
 - Verify migrations complete and /health/ returns healthy.
 - Create exactly one active Cohort for the intended class.
 - Use approved, non-copyright-infringing sample questions and resources only.
