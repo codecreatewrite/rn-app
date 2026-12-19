@@ -9,13 +9,15 @@ This register reconciles the handoff package v0.1 with the current main branch. 
 - Django CI and Django checks both passed for that commit.
 - Implemented learner features include curriculum browsing, published-question practice, saved/resumable sessions, personal review/progress, moderated question/resource submissions, announcements, profiles, opt-in directory, saved revision items, missed-question retry and topic progress markers.
 - README was refreshed to accurately reflect this baseline and the handoff scope.
+- Admin account provisioning now has a documented `bootstrap_admin` management command with hidden password entry, Django password validation, explicit existing-account promotion and tests. Latest commits' CI status must be confirmed before treating this as verified.
 
 ## High-priority gaps to close before pilot
 
 | Requirement from handoff | Current finding | Next action / gate |
 |---|---|---|
 | Eligible-member registration and class access restriction | User model supports an optional cohort, but current URL surface has login/logout and no self-registration or eligibility verification flow. Content access is not yet shown to be cohort-gated. | Owner must choose the eligibility policy; then implement and test server-side enforcement. |
-| Password recovery | Django auth validators are configured; password-reset route/email flow is not currently wired in project URLs. | Configure safe reset flow and email provider/limits, or explicitly decide pilot fallback. |
+| Password recovery | Django auth validators are configured; password-reset route/email flow is not currently wired in project URLs. Local/deployment admin password reset is documented through `changepassword`, but this is not a learner self-service recovery flow. | Configure safe reset flow and email provider/limits, or explicitly decide pilot fallback. |
+| Admin account creation/recovery | Stock `createsuperuser` is supported; the project now includes a secure bootstrap command and setup/recovery instructions. | Verify command tests in CI and demonstrate provisioning against the intended production database before pilot. Never elevate an account without verifying ownership. |
 | Student / reviewer / admin separation | Review tools use Django staff/admin access; dedicated reviewer permissions/assignment workflow is not established in the reviewed surface. | Implement least-privilege reviewer role and tests; keep admin-only operations separate. |
 | Current Class focus and NMCN preparation tracks | Track/subject/topic browsing exists, but owner-approved live class-focus controls and syllabus-backed NMCN content need end-to-end confirmation. | Do not populate official topics/weights without approved sources; implement focus controls after content/role model is settled. |
 | Weekly activity reduction/pause during school exams | No weekly-focus model or pause/reduce controls found in the reviewed curriculum model/views. | Add configurable activity guidance and admin controls without quotas or guilt mechanics. |
