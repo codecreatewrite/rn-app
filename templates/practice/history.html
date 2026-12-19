@@ -1,20 +1,20 @@
 {% extends "base.html" %}
 {% block title %}Practice history · RN Collective{% endblock %}
 {% block content %}
-<main class="page">
-  <nav class="page-links" aria-label="Learning navigation">
+<main class="page practice-history-page">
+  <nav class="page-links history-navigation" aria-label="Learning navigation">
     <a href="{% url 'dashboard' %}">← Dashboard</a>
     <a href="{% url 'curriculum:track_list' %}">Browse study tracks</a>
   </nav>
-  <section class="intro">
+  <section class="intro history-intro">
     <p class="eyebrow">Your personal learning record</p>
     <h1>Practice history</h1>
     <p>Review your saved attempts, revisit explanations and resume unfinished sessions. This is a private reflection tool—not a ranking, streak or measure of clinical competence.</p>
   </section>
   {% if sessions %}
-    <div class="grid">
+    <div class="grid history-grid">
       {% for session in sessions %}
-        <article class="card history-session">
+        <article class="card history-session history-session-card">
           <p class="eyebrow">{{ session.topic.subject.name }} · {{ session.topic.subject.track.name }}</p>
           <h2>{{ session.topic.title }}</h2>
           <p class="muted">{{ session.started_at|date:"M j, Y · H:i" }}</p>
@@ -30,7 +30,7 @@
       {% endfor %}
     </div>
   {% else %}
-    <section class="panel" aria-label="No practice history yet">
+    <section class="panel history-empty" aria-label="No practice history yet">
       <h2>Your learning record starts when you do</h2>
       <p>No saved practice sessions yet. Complete or save a topic quiz while signed in, and it will appear here. You can begin with a short activity and return whenever convenient.</p>
       <a class="button" href="{% url 'curriculum:track_list' %}">Choose a study topic</a>
