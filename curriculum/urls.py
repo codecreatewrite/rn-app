@@ -1,10 +1,11 @@
 from django.urls import path
 
-from . import views, resource_views, announcement_views, library_views, discussion_views
+from . import views, resource_views, announcement_views, library_views, discussion_views, feedback_views
 
 app_name = "curriculum"
 urlpatterns = [
     path("announcements/", announcement_views.announcement_list, name="announcements"),
+    path("feedback/", feedback_views.learner_feedback, name="feedback"),
     path("library/", library_views.study_library, name="study_library"),
     path("resources/contribute/", resource_views.contribute_resource, name="contribute_resource"),
     path("resources/mine/", resource_views.my_resources, name="my_resources"),
