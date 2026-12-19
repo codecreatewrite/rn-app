@@ -44,6 +44,7 @@ def dashboard_summary(request):
             "subject": subject,
             "completed_topics": len(practiced_topic_ids.intersection(published_topic_ids)),
             "published_topics": len(published_topic_ids),
+            "progress_percent": round(len(practiced_topic_ids.intersection(published_topic_ids)) * 100 / len(published_topic_ids)) if published_topic_ids else 0,
         })
 
     suggested_topics = Topic.objects.filter(
