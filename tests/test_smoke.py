@@ -11,7 +11,7 @@ class SmokeTests(TestCase):
         for phrase in (
             "Current Class Learning", "NMCN Exam Preparation",
             "Join with class invite code", "Log in to your account",
-            "not an official NMCN portal", "not a guarantee of examination success",
+            "not an official NMCN portal", "or a guarantee of examination success",
             "No public scoreboards", "Student contributions go through academic review",
         ):
             self.assertContains(response, phrase)
