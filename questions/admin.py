@@ -2,12 +2,12 @@ from django.contrib import admin, messages
 from django.db import transaction
 from django.utils import timezone
 
-from review.models import ContentReviewDecision
+from accounts.admin_permissions import SuperuserOnlyAdminMixin\nfrom review.models import ContentReviewDecision
 from .models import Question
 
 
 @admin.register(Question)
-class QuestionAdmin(admin.ModelAdmin):
+class QuestionAdmin(SuperuserOnlyAdminMixin, admin.ModelAdmin):
     list_display = ("id", "topic", "submitted_by", "status", "reviewed_by", "reviewed_at", "updated_at")
     list_filter = ("status", "topic__subject__track")
     search_fields = ("prompt", "explanation", "source_title", "submitted_by__username")
