@@ -44,3 +44,26 @@ class AnnouncementAdmin(admin.ModelAdmin):
     list_filter = ("is_published", "created_at")
     search_fields = ("title", "body")
     readonly_fields = ("created_by", "created_at", "updated_at")
+
+from .models import StudyFocus
+
+
+@admin.register(StudyFocus)
+class StudyFocusAdmin(admin.ModelAdmin):
+    list_display = ("title", "mode", "updated_at")
+    readonly_fields = ("updated_at",)
+
+    def has_module_permission(self, request):
+        return request.user.is_superuser
+
+    def has_view_permission(self, request, obj=None):
+        return request.user.is_superuser
+
+    def has_add_permission(self, request):
+        return request.user.is_superuser and not StudyFocus.objects.exists()
+
+    def has_change_permission(self, request, obj=None):
+        return request.user.is_superuser
+
+    def has_delete_permission(self, request, obj=None):
+        return False
