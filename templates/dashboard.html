@@ -1,11 +1,9 @@
-<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Dashboard · RN Collective</title></head>
-<body><main style="max-width:900px;margin:2rem auto;padding:0 1rem;font-family:system-ui,sans-serif">
-<h1>Welcome to RN Collective{% if user.display_name %}, {{ user.display_name }}{% endif %}</h1>
+{% extends 'base.html' %}{% block title %}Dashboard · RN Collective{% endblock %}{% block content %}<main class="page">
+<p class="eyebrow">Your personal learning space</p><h1>Welcome to RN Collective{% if user.display_name %}, {{ user.display_name }}{% endif %}</h1>
 <p>{% if user.is_staff %}<a href="{% url 'review:dashboard' %}">Review submissions</a> · {% endif %}<a href="{% url 'accounts:saved_items' %}">My saved revision items</a> · <a href="{% url 'accounts:profile' %}">My profile</a> · <a href="{% url 'accounts:member_directory' %}">Class members</a> · <a href="{% url 'curriculum:announcements' %}">Class noticeboard</a> · <a href="{% url 'curriculum:study_library' %}">Search study library</a> · <a href="{% url 'curriculum:track_list' %}">Browse study tracks</a> · <a href="{% url 'practice:history' %}">Practice history</a> · <a href="{% url 'questions:contribute_question' %}">Contribute a question</a> · <a href="{% url 'questions:my_submissions' %}">My question submissions</a> · <a href="{% url 'curriculum:contribute_resource' %}">Share study resources</a> · <a href="{% url 'curriculum:my_resources' %}">My resources</a></p>
-<p>Learn at your own pace. Your activity is private and there are no streaks or compulsory targets.</p>\n<section aria-label="Current study workload guidance" style="border:1px solid #ddd;border-radius:12px;padding:1rem;margin:1rem 0">\n<h2>{{ study_focus.title }}</h2>\n<p>{{ study_focus.message }}</p>\n{% if study_focus.mode == "light" %}<p><strong>Light study period:</strong> quick activities are emphasized. Longer study is optional.</p>{% elif study_focus.mode == "paused" %}<p><strong>Extra study activities are paused:</strong> prioritize your current class workload. You can still access the library or practice whenever you choose.</p>{% else %}<p><strong>Normal study period:</strong> quick, standard and deep activities are available when useful.</p>{% endif %}\n</section>
-<section style="display:flex;gap:1rem;flex-wrap:wrap;margin:1.5rem 0">
-<div style="border:1px solid #ddd;border-radius:12px;padding:1rem;min-width:150px"><strong>{{ session_count }}</strong><p>Completed sessions</p></div>
+<p class="muted">Learn at your own pace. Your activity is private and there are no streaks or compulsory targets.</p>\n<section aria-label="Current study workload guidance" class="panel">\n<h2>{{ study_focus.title }}</h2>\n<p>{{ study_focus.message }}</p>\n{% if study_focus.mode == "light" %}<p><strong>Light study period:</strong> quick activities are emphasized. Longer study is optional.</p>{% elif study_focus.mode == "paused" %}<p><strong>Extra study activities are paused:</strong> prioritize your current class workload. You can still access the library or practice whenever you choose.</p>{% else %}<p><strong>Normal study period:</strong> quick, standard and deep activities are available when useful.</p>{% endif %}\n</section>
+<section class="stats">
+<div class="stat"><strong>{{ session_count }}</strong><p>Completed sessions</p></div>
 <div style="border:1px solid #ddd;border-radius:12px;padding:1rem;min-width:150px"><strong>{{ question_count }}</strong><p>Questions practiced</p></div>
 </section>
 <h2>Subject progress</h2>
@@ -22,4 +20,4 @@
 {% if topic_progress %}<ul>{% for topic in topic_progress %}<li><strong>{{ topic.title }}</strong> — {{ topic.subject }} · {{ topic.attempts }} completed session{{ topic.attempts|pluralize }}</li>{% endfor %}</ul>
 {% else %}<p>No topic activity yet.</p>{% endif %}
 <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button type="submit">Log out</button></form>
-</main></body></html>
+</main>{% endblock %}
