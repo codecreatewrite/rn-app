@@ -149,7 +149,7 @@ class ClosedEnrollmentTests(TestCase):
         user.save(update_fields=["is_active"])
 
         response = self.client.get(reverse("dashboard"))
-        self.assertRedirects(response, reverse("login"))
+        self.assertRedirects(response, f"{reverse('login')}?next=/dashboard/")
         self.assertNotIn("_auth_user_id", self.client.session)
         self.assertEqual(
             self.client.get(reverse("curriculum:track_list")).status_code,
