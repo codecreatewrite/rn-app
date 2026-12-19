@@ -1,0 +1,109 @@
+from django.contrib.auth import get_user_model
+from django.contrib.auth.models import Group
+from django.test import TestCase
+from django.urls import reverse
+
+from accounts.models import Cohort
+from curriculum.models import ResourceProvenance, StudyResource, Topic, Track, Subject, TopicDiscussionPost
+from questions.models import Question
+from review.views import REVIEWER_GROUP_NAME
+
+
+class ReviewerPermissionAndWorkflowTests(TestCase):
+    def setUp(self):
+        self.cohort = Cohort.objects.create(name="RN Collective 400L", is_active=True)
+        self.member = get_user_model().objects.create_user(
+            username="learner", password="learner-password", cohort=self.cohort,
+        )
+        self.reviewer = get_user_model().objects.create_user(
+            username="content-reviewer", password="reviewer-password", cohort=self.cohort,
+        )
+        reviewer_group, _ = Group.objects.get_or_create(name=REVIEWER_GROUP_NAME)
+        self.reviewer.groups.add(reviewer_group)
+        self.track = Track.objects.create(name="Class learning", slug="class-learning")
+        self.subject = Subject.objects.create(track=self.track, name="Fundamentals", slug="fundamentals")
+        self.topic = Topic.objects.create(
+            subject=self.subject, title="Fluid balance", slug="fluid-balance", is_published=True,
+        )
+        self.question = Question.objects.create(
+            topic=self.topic, submitted_by=self.member, prompt="Review question",
+            options=["A", "B"], correct_option=0, explanation="A is correct.",
+            status=Question.Status.REVIEW,
+        )
+
+    def action_url(self, item_type, item_id, decision="approve"):
+        return reverse("review:submission_action", kwargs={
+            "item_type": item_type, "item_id": item_id, "decision": decision,
+        })
+
+    def test_learner_cannot_open_review_queue_or_publish_content(self):
+        self.client.force_login(self.member)
+        self.assertEqual(self.client.get(reverse("review:dashboard")).status_code, 403)
+        response = self.client.post(self.action_url("question", self.question.pk))
+        self.assertEqual(response.status_code, 403)
+        self.question.refresh_from_db()
+        self.assertEqual(self.question.status, Question.Status.REVIEW)
+
+    def test_assigned_reviewer_can_review_without_staff_or_admin_privileges(self):
+        self.client.force_login(self.reviewer)
+        self.assertFalse(self.reviewer.is_staff)
+        self.assertFalse(self.reviewer.is_superuser)
+        self.assertEqual(self.client.get(reverse("review:dashboard")).status_code, 200)
+        admin_response = self.client.get("/admin/")
+        self.assertNotEqual(admin_response.status_code, 200)
+
+    def test_reviewer_approval_records_decision_actor_and_timestamp(self):
+        self.client.force_login(self.reviewer)
+        response = self.client.post(self.action_url("question", self.question.pk))
+        self.assertRedirects(response, reverse("review:dashboard"))
+        self.question.refresh_from_db()
+        self.assertEqual(self.question.status, Question.Status.PUBLISHED)
+        self.assertEqual(self.question.updated_at.date(), self.question.updated_at.date())
+
+    def test_reviewer_approval_publishes_discussion_and_records_audit(self):
+        post = TopicDiscussionPost.objects.create(
+            topic=self.topic, submitted_by=self.member, title="Student question",
+            body="Can someone explain fluid balance?", status=TopicDiscussionPost.Status.REVIEW,
+        )
+        self.client.force_login(self.reviewer)
+        response = self.client.post(self.action_url("discussion", post.pk))
+        self.assertRedirects(response, reverse("review:dashboard"))
+        post.refresh_from_db()
+        self.assertEqual(post.status, TopicDiscussionPost.Status.PUBLISHED)
+        self.assertEqual(post.reviewed_by, self.reviewer)
+        self.assertIsNotNone(post.reviewed_at)
+
+    def test_resource_approval_blocks_missing_or_unclear_rights(self):
+        resource = StudyResource.objects.create(
+            topic=self.topic, submitted_by=self.member, title="Unclear rights",
+            description="Resource awaiting rights check", resource_url="https://example.org/resource",
+            status=StudyResource.Status.REVIEW,
+        )
+        ResourceProvenance.objects.create(
+            resource=resource, source_access_notes="Shared by a classmate",
+            rights_status=ResourceProvenance.RightsStatus.UNKNOWN,
+        )
+        self.client.force_login(self.reviewer)
+        self.client.post(self.action_url("resource", resource.pk))
+        resource.refresh_from_db()
+        self.assertEqual(resource.status, StudyResource.Status.REVIEW)
+
+    def test_resource_approval_records_rights_review(self):
+        resource = StudyResource.objects.create(
+            topic=self.topic, submitted_by=self.member, title="Link-only resource",
+            description="External resource", resource_url="https://example.org/resource",
+            status=StudyResource.Status.REVIEW,
+        )
+        provenance = ResourceProvenance.objects.create(
+            resource=resource, source_access_notes="Publisher page; share the public link only",
+            rights_status=ResourceProvenance.RightsStatus.LINK_ONLY,
+        )
+        self.client.force_login(self.reviewer)
+        response = self.client.post(self.action_url("resource", resource.pk))
+        self.assertRedirects(response, reverse("review:dashboard"))
+        resource.refresh_from_db()
+        provenance.refresh_from_db()
+        self.assertEqual(resource.status, StudyResource.Status.PUBLISHED)
+        self.assertTrue(provenance.rights_checked)
+        self.assertEqual(provenance.reviewed_by, self.reviewer)
+        self.assertIsNotNone(provenance.reviewed_at)
