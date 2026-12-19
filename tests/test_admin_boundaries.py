@@ -76,7 +76,7 @@ class OwnerOnlyAdminBoundaryTests(TestCase):
         from curriculum.models import LearnerFeedback
 
         model_admin = admin.site._registry[LearnerFeedback]
-        self.assertIn("status", model_admin.get_fields(self.client.request().wsgi_request) if False else model_admin.fields or ())
+        self.assertIn("status", model_admin.list_display)
         self.assertEqual(
             set(model_admin.readonly_fields),
             {"submitted_by", "category", "message", "created_at", "updated_at"},
