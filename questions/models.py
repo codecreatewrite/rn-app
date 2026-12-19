@@ -62,3 +62,7 @@ class Question(models.Model):
             raise ValidationError({"options": "Each option must be a non-empty string."})
         if not isinstance(self.correct_option, int) or not 0 <= self.correct_option < len(self.options):
             raise ValidationError({"correct_option": "Correct option index must match an available option."})
+
+
+# Import quality-feedback model so Django registers it with the app model registry.
+from .quality_models import QuestionQualityFeedback  # noqa: E402,F401
