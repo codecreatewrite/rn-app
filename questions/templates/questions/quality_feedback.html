@@ -13,7 +13,16 @@
     {% if existing_feedback.reviewer_note %}<p><strong>Reviewer update:</strong> {{ existing_feedback.reviewer_note }}</p>{% endif %}
     <p>Update your report below if needed. Updates return it to the review queue.</p></section>{% endif %}
   <section class="panel"><h2>{% if existing_feedback %}Update feedback{% else %}Share feedback{% endif %}</h2>
-    <form method="post">{% csrf_token %}{{ form.as_p }}
+    <form method="post">{% csrf_token %}
+      <fieldset>
+        <legend>{{ form.rating.label }}</legend>
+        {{ form.rating.errors }}
+        {{ form.rating }}
+        {% if form.rating.help_text %}<p class="helptext" id="id_rating_helptext">{{ form.rating.help_text }}</p>{% endif %}
+      </fieldset>
+      {% for field in form %}
+        {% if field.name != "rating" %}{{ field.as_field_group }}{% endif %}
+      {% endfor %}
       <p class="muted">Your report is visible to authorized reviewers, not classmates. Do not include patient-identifiable details, private records, passwords, or confidential information.</p>
       <button type="submit">Send for academic review</button></form></section>
 </main>
