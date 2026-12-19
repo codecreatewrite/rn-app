@@ -1,6 +1,6 @@
 from django.test import SimpleTestCase
 
-from config.settings import email_backend_for_configuration
+from config.email_config import email_backend_for_configuration
 
 
 class EmailBackendConfigurationTests(SimpleTestCase):
