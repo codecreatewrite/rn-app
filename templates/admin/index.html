@@ -1,0 +1,21 @@
+{% extends "admin/index.html" %}
+{% block content %}
+<div class="module rn-admin-guide">
+  <h2>RN Collective · Owner operations</h2>
+  <div class="description">
+    <p>Use these owner-only controls to manage class access, learning focus, reviewed content and private feedback. Content Reviewers should work from the dedicated review queue, not Django Admin.</p>
+  </div>
+  <table>
+    <tbody>
+      <tr><th scope="row"><a href="/admin/accounts/cohort/">Class cohort and enrollment</a></th><td>Manage the target class record and eligibility settings. Keep invite secrets in environment configuration.</td></tr>
+      <tr><th scope="row"><a href="/admin/curriculum/studyfocus/">Current study focus</a></th><td>Set Normal, Light or Pause Extras guidance for busy school periods.</td></tr>
+      <tr><th scope="row"><a href="/admin/curriculum/track/">Learning tracks</a></th><td>Maintain Current Class Learning and NMCN preparation structure; avoid unverified official sequencing or weighting.</td></tr>
+      <tr><th scope="row"><a href="/review/">Academic review queue</a></th><td>Review student questions, resources, discussions and learner quality reports using audited decisions.</td></tr>
+      <tr><th scope="row"><a href="/admin/curriculum/learnerfeedback/">Private feedback inbox</a></th><td>Read learner feedback and update its triage status. Submission content is read-only.</td></tr>
+      <tr><th scope="row"><a href="/health/">Service health</a></th><td>Check the app and database health endpoint; this is not a backup or uptime guarantee.</td></tr>
+    </tbody>
+  </table>
+  <p><strong>Owner safety:</strong> create or promote an administrator only through the documented <code>bootstrap_admin</code> command on the intended database. Do not grant superuser access to reviewers or learners.</p>
+</div>
+{{ block.super }}
+{% endblock %}
