@@ -1,7 +1,9 @@
+from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import redirect, render
-from django.contrib import messages
+
 from .models import User
+
 
 @login_required
 def profile(request):
@@ -16,7 +18,14 @@ def profile(request):
         return redirect("accounts:profile")
     return render(request, "accounts/profile.html")
 
+
 @login_required
 def member_directory(request):
-    members = User.objects.filter(show_in_directory=True).exclude(display_name="").select_related("cohort")
+    # Directory visibility is limited to the signed-in learner's cohort and
+    # active accounts. Opt-in is not permission to expose a profile to other classes.
+    members = User.objects.filter(
+        show_in_directory=True,
+        is_active=True,
+        cohort=request.user.cohort,
+    ).exclude(display_name="").select_related("cohort")
     return render(request, "accounts/member_directory.html", {"members": members})
