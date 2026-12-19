@@ -1,1 +1,41 @@
-{% extends "base.html" %}{% block title %}My profile · RN Collective{% endblock %}{% block content %}<main class="page narrow"><section class="card"><p class="eyebrow">Member settings</p><h1>My profile</h1><p>Only your display name and short bio are shown, and only if you opt in to the class directory. Your username, email and study progress stay private.</p><form method="post">{% csrf_token %}<p><label for="display_name">Display name</label><input id="display_name" name="display_name" maxlength="120" value="{{ user.display_name }}"></p><p><label for="profile_bio">Short bio (240 characters max)</label><textarea id="profile_bio" name="profile_bio" maxlength="240" rows="4">{{ user.profile_bio }}</textarea></p><p><label><input type="checkbox" name="show_in_directory" {% if user.show_in_directory %}checked{% endif %} style="width:auto"> Show my display name and bio in the class member directory</label></p><button type="submit">Save profile</button></form><p><a href="{% url 'accounts:member_directory' %}">View class directory</a> · <a href="{% url 'dashboard' %}">Dashboard</a></p></section></main>{% endblock %}
+{% extends "base.html" %}
+{% block title %}My profile · RN Collective{% endblock %}
+{% block content %}
+<main class="page narrow">
+  <nav class="page-links" aria-label="Profile navigation">
+    <a href="{% url 'dashboard' %}">← Dashboard</a>
+    <a href="{% url 'accounts:member_directory' %}">Class directory</a>
+  </nav>
+  <section class="intro">
+    <p class="eyebrow">Member settings</p>
+    <h1>My profile</h1>
+    <p>Choose what, if anything, you want classmates to see. Your username, email address and study progress are never shown in the directory.</p>
+  </section>
+  <section class="panel">
+    <h2>Class directory profile</h2>
+    <p class="muted">Your display name and short bio appear only when you turn on directory visibility. You can opt out again at any time.</p>
+    <form method="post">
+      {% csrf_token %}
+      <div class="form-field">
+        <label for="display_name">Display name</label>
+        <input id="display_name" name="display_name" maxlength="120" value="{{ user.display_name }}" autocomplete="nickname">
+        <p class="muted">Use a name classmates can recognize. Keep personal contact details out of your profile.</p>
+      </div>
+      <div class="form-field">
+        <label for="profile_bio">Short bio <span class="muted">(up to 240 characters)</span></label>
+        <textarea id="profile_bio" name="profile_bio" maxlength="240" rows="4">{{ user.profile_bio }}</textarea>
+      </div>
+      <div class="form-field">
+        <label class="checkbox-label" for="show_in_directory">
+          <input id="show_in_directory" type="checkbox" name="show_in_directory" {% if user.show_in_directory %}checked{% endif %}>
+          <span><strong>Show my profile in the class directory</strong><small class="muted">Share my display name and bio with eligible classmates.</small></span>
+        </label>
+      </div>
+      <div class="actions">
+        <button type="submit">Save profile</button>
+        <a class="button secondary" href="{% url 'accounts:member_directory' %}">Preview class directory</a>
+      </div>
+    </form>
+  </section>
+</main>
+{% endblock %}
