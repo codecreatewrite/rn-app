@@ -23,7 +23,7 @@ class LearnerDashboardTests(TestCase):
 
     def test_dashboard_counts_only_current_users_sessions(self):
         PracticeSession.objects.create(user=self.user, topic=self.topic, status=PracticeSession.Status.COMPLETED, question_count=5, score=3)
-        other = User.objects.create_user(username="other", password="safe-test-pass-123", cohort=cohort)
+        other = User.objects.create_user(username="other", password="safe-test-pass-123", cohort=self.cohort)
         PracticeSession.objects.create(user=other, topic=self.topic, status=PracticeSession.Status.COMPLETED, question_count=8, score=7)
         response = self.client.get(reverse("dashboard"))
         self.assertEqual(response.context["session_count"], 1)
