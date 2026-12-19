@@ -4,7 +4,7 @@ from django.urls import reverse
 from accounts.models import User
 
 
-@override_settings(AXES_FAILURE_LIMIT=3, AXES_COOLOFF_TIME=1)
+@override_settings(AXES_ENABLED=True, AXES_FAILURE_LIMIT=3, AXES_COOLOFF_TIME=1)
 class LoginBruteForceProtectionTests(TestCase):
     def setUp(self):
         self.user = User.objects.create_user(
