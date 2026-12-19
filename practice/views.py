@@ -47,7 +47,12 @@ def dashboard_summary(request):
             "progress_percent": round(len(practiced_topic_ids.intersection(published_topic_ids)) * 100 / len(published_topic_ids)) if published_topic_ids else 0,
         })
 
-    focus = StudyFocus.current()\n    suggested_topics = Topic.objects.filter(\n        is_published=True, subject__is_active=True, subject__track__is_active=True\n    ).exclude(pk__in=practiced_topic_ids).select_related("subject", "subject__track")[:5]\n    if focus.mode == StudyFocus.Mode.PAUSED:\n        suggested_topics = Topic.objects.none()
+    focus = StudyFocus.current()
+    suggested_topics = Topic.objects.filter(
+        is_published=True, subject__is_active=True, subject__track__is_active=True
+    ).exclude(pk__in=practiced_topic_ids).select_related("subject", "subject__track")[:5]
+    if focus.mode == StudyFocus.Mode.PAUSED:
+        suggested_topics = Topic.objects.none()
 
     return {
         "session_count": completed.count(),
@@ -56,7 +61,8 @@ def dashboard_summary(request):
         "in_progress_sessions": in_progress,
         "topic_progress": topic_progress,
         "subject_progress": subject_progress,
-        "suggested_topics": suggested_topics,\n        "study_focus": focus,
+        "suggested_topics": suggested_topics,
+        "study_focus": focus,
     }
 
 
