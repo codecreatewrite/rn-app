@@ -5,7 +5,7 @@ This manual runbook supplements automated Django tests and the acceptance criter
 ## 0. Preconditions and safety
 
 - Deploy a staging instance first where possible; do not use real student data in staging.
-- Confirm Render environment includes a unique DJANGO_SECRET_KEY, DJANGO_DEBUG=False, correct DJANGO_ALLOWED_HOSTS, Supabase DATABASE_URL, and private RN_CLASS_INVITE_CODE.
+- Confirm Render environment includes a unique DJANGO_SECRET_KEY, DJANGO_DEBUG=False, correct DJANGO_ALLOWED_HOSTS, Supabase DATABASE_URL, private RN_CLASS_INVITE_CODE, DJANGO_SECURE_SSL_REDIRECT=True and DJANGO_SECURE_COOKIES=True.
 - Verify migrations complete and /health/ returns healthy.
 - Create exactly one active Cohort for the intended class.
 - Use approved, non-copyright-infringing sample questions and resources only.
@@ -102,7 +102,7 @@ Test in an actual Android browser and browser responsive viewport around 360–3
 - [ ] Confirm Supabase project is free-tier suitable, connection string is private and database is reachable from Render.
 - [ ] Document and test a database backup and restore to a non-production environment before collecting real learner data.
 - [ ] Confirm restore preserves users, cohort assignments, content, attempts, saved items and review history.
-- [ ] Confirm static assets load, HTTPS is active, admin is not publicly shared, and secrets are not present in repository or logs.
+- [ ] Confirm static assets load, HTTPS redirect and secure session/CSRF cookies are active, admin is not publicly shared, and secrets are not present in repository or logs.
 - [ ] Set up UptimeRobot for the health endpoint, understanding monitoring does not prevent free-tier sleep or guarantee availability.
 - [ ] Run all GitHub Actions checks against the final candidate commit and record the SHA.
 - [ ] Owner signs off only after the student, reviewer and owner journeys all pass on the deployed candidate.
