@@ -98,18 +98,26 @@ class MemberRegistrationTests(TestCase):
         member = get_user_model().objects.get(username="newmember")
         self.assertEqual(member.cohort, self.cohort)
 
-    def test_owner_can_close_new_enrollment_without_disabling_existing_member_access(self):
-        existing = get_user_model().objects.create_user(
-            username="already-enrolled",
-            password="student-pass",
-            cohort=self.cohort,
-        )
-        self.client.force_login(existing)
-        self.assertEqual(self.client.get(reverse("dashboard")).status_code, 200)
 
-        with override_settings(RN_CLASS_INVITE_CODE=""):
-            response = self.client.post(self.url, self.valid_payload())
+
+@override_settings(RN_CLASS_INVITE_CODE="")
+class ClosedEnrollmentTests(TestCase):
+    def setUp(self):
+        self.cohort = Cohort.objects.create(name="RN Collective 400L", year_label="400L", is_active=True)
+        self.url = reverse("register")
+        self.existing = get_user_model().objects.create_user(
+            username="already-enrolled", password="student-pass", cohort=self.cohort,
+        )
+
+    def test_closed_registration_preserves_existing_member_access(self):
+        self.client.force_login(self.existing)
+        self.assertEqual(self.client.get(reverse("dashboard")).status_code, 200)
+        response = self.client.post(self.url, {
+            "username": "newmember", "email": "member@example.com",
+            "display_name": "New Member", "class_invite_code": "some-code",
+            "password1": "Strong-Password!2026", "password2": "Strong-Password!2026",
+        })
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "class invite code is not valid")
-        self.assertTrue(get_user_model().objects.filter(pk=existing.pk).exists())
+        self.assertTrue(get_user_model().objects.filter(pk=self.existing.pk).exists())
         self.assertFalse(get_user_model().objects.filter(username="newmember").exists())
