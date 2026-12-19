@@ -5,7 +5,7 @@ This register reconciles the handoff package v0.1 with the current main branch. 
 ## Current implementation baseline
 
 - Repository: `codecreatewrite/rn-app`, branch `main`.
-- Review audit changes are implemented at `c7d4822` and confirmed green in GitHub Actions. Initial migrations were generated and committed in the follow-up; fresh-database migration/check steps are green in runs for the migration commit, while full tests for the newest main commits are still running at this register update. Confirm the newest run before calling the build green.
+- Review audit changes are implemented at `c7d4822`; tracked initial migrations and fresh-database migration checks are in place. Immutable question snapshots were added in `3955a03` with regression coverage and full CI green; current main `ca1aa0a` has both Django checks and full test suite green.
 - Learner flows include tracks/subjects/topics, published-question practice, saved/resumable sessions, answer review, personal progress, missed-question retry, saved revision items and topic progress markers.
 - Question/resource/student-discussion submissions are review-gated; reviewer group is least privilege, superusers retain review access. Resource publication blocks missing, unclear or restricted rights status. Moderation records reviewer identity, decision and timestamp; reviewer notes are optional.
 - Account setup includes safe `bootstrap_admin`, invite-code/cohort enrollment, owner-only cohort administration, learner password reset routes, and account suspension through Django Admin Active status.
@@ -49,7 +49,7 @@ Class invite code and cohort gating were approved by the owner; production secre
 
 ## Working order
 
-1. Confirm latest CI and close any reviewer/auth/access regressions.
+1. Latest main CI confirmed green at `ca1aa0a`; continue cross-role acceptance and close any reviewer/auth/access regressions.
 2. Complete cross-role acceptance from registration through practice, contribution, moderation and admin.
 3. Confirm official content sources and resource rights; populate a small reviewed starter library.
 4. Verify production configuration, backup/restore, email, Android usability and pilot onboarding.
