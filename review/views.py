@@ -38,13 +38,14 @@ def reviewer_only(view):
 @reviewer_only
 def review_dashboard(request):
     questions = Question.objects.filter(status=Question.Status.REVIEW).select_related("topic", "topic__subject", "submitted_by")
+    correction_questions = Question.objects.filter(status=Question.Status.CORRECTION).select_related("topic", "topic__subject", "submitted_by")
     resources = StudyResource.objects.filter(status=StudyResource.Status.REVIEW).select_related("topic", "topic__subject", "submitted_by", "provenance")
     discussions = TopicDiscussionPost.objects.filter(status=TopicDiscussionPost.Status.REVIEW).select_related("topic", "submitted_by", "parent")
     quality_feedback = QuestionQualityFeedback.objects.filter(
         review_status__in=[QuestionQualityFeedback.ReviewStatus.OPEN, QuestionQualityFeedback.ReviewStatus.INVESTIGATING]
     ).select_related("question", "question__topic", "question__topic__subject", "learner")
     return render(request, "review/dashboard.html", {
-        "questions": questions, "resources": resources, "question_count": questions.count(),
+        "questions": questions, "correction_questions": correction_questions, "resources": resources, "question_count": questions.count(),
         "resource_count": resources.count(), "discussions": discussions, "discussion_count": discussions.count(),
         "quality_feedback": quality_feedback, "quality_feedback_count": quality_feedback.count(),
     })
