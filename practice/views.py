@@ -74,8 +74,20 @@ def session_review(request, session_id):
     )
     attempts = list(session.attempts.select_related("question").all())
     for attempt in attempts:
-        options = attempt.question.options
-        attempt.selected_answer = options[attempt.selected_option] if 0 <= attempt.selected_option < len(options) else "Unavailable choice"
+        snapshot = attempt.question_snapshot or {}
+        options = snapshot.get("options", attempt.question.options)
+        attempt.review_prompt = snapshot.get("prompt", attempt.question.prompt)
+        attempt.review_correct_answer = (
+            options[snapshot.get("correct_option", attempt.question.correct_option)]
+            if isinstance(options, list)
+            and isinstance(snapshot.get("correct_option", attempt.question.correct_option), int)
+            and 0 <= snapshot.get("correct_option", attempt.question.correct_option) < len(options)
+            else "Unavailable choice"
+        )
+        attempt.review_explanation = snapshot.get("explanation", attempt.question.explanation)
+        attempt.review_source_title = snapshot.get("source_title", attempt.question.source_title)
+        attempt.review_source_url = snapshot.get("source_url", attempt.question.source_url)
+        attempt.selected_answer = options[attempt.selected_option] if isinstance(options, list) and 0 <= attempt.selected_option < len(options) else "Unavailable choice"
     return render(request, "practice/session_review.html", {
         "session": session,
         "attempts": attempts,
