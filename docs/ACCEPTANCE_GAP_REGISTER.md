@@ -33,7 +33,7 @@ This register reconciles the handoff ZIP v0.1 with the current `main` branch. It
 - Its parent implementation commit `ff94a05` also passed all three workflows: Django checks run `50520723015`, CodeQL run `50520722650`, Django CI run `50520722572`. The reviewer status-transition fix and question/resource/discussion self-review regression tests are validated.
 - Green CI confirms automated checks on this commit only. It does not replace deployment, real Android, SMTP delivery, backup/restore, content-rights verification or cross-role manual acceptance. Do not call the app pilot-ready yet.
 
-## Acceptance gaps before pilot
+## Login throttling and proxy-IP trust note (2026-12-19)\n\n- The current Axes username-only lockout deliberately avoids retaining/trusting forwarded client IPs. This protects against repeated guessing per account and reduces IP retention, but creates a potential account-specific lockout/availability abuse path. Axes emits W006 because username-only attempts can be evaded by rotating request identifiers.\n- Do not blindly switch to the first `X-Forwarded-For` value: the proxy trust chain must be verified first. Render's current guidance and MDN's forwarded-header security warning are captured in `docs/LOGIN_THROTTLING_AND_TRUSTED_CLIENT_IP_REVIEW.md`.\n- This is a documented risk/tradeoff, not a claim of mitigation. Pilot gate remains open until trusted-IP/edge/application rate limiting and account lockout abuse are tested and the owner accepts or mitigates the residual risk.\n\n## Acceptance gaps before pilot
 
 | Area | Current state | Required evidence / owner input |
 |---|---|---|
