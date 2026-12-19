@@ -118,3 +118,13 @@ Self-registration is now restricted by a shared class invite code. Set a strong 
 Learner dashboard, study tracks/library, practice, profile, saved items and member directory require authentication and active cohort membership. Public landing and health pages remain accessible. Existing users without a cohort should be assigned only after the owner confirms eligibility. Rotate the code by changing the Render environment value and restarting/redeploying; existing members remain enrolled. Deactivate the Cohort to pause its members' class access.
 
 See `docs/CLASS_ELIGIBILITY.md` for owner setup, rotation and limitations. The shared code is an enrollment gate, not identity proof; share it privately and rotate it if it leaks. Registration does not yet include email verification.
+
+## Study workload and focus controls
+
+The owner can configure the single **Study Focus and Workload Guidance** record in Django Admin (superuser only) with one of three modes:
+
+- **Normal:** quick (~5m), standard (~10–15m) and deep (~20–30m) study activities remain optional.
+- **Light:** emphasizes quick activities and explicitly makes longer study optional; useful during school assessment periods.
+- **Pause extras:** prioritizes current class workload and hides optional dashboard topic suggestions. It does not lock the library or prevent a learner from choosing to practice.
+
+The owner can edit the title and supportive learner-facing message. Keep it non-judgmental: no quotas, streaks, guilt, penalties or forced backlog. Only one global focus record is supported for this single-cohort pilot.
