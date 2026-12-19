@@ -1,0 +1,122 @@
+# RN Collective Pilot Acceptance Runbook
+
+This manual runbook supplements automated Django tests and the acceptance criteria in the v0.1 project handoff. It is an execution checklist, not a claim that production has been accepted. Record environment, date, tester role, result and evidence for each journey.
+
+## 0. Preconditions and safety
+
+- Deploy a staging instance first where possible; do not use real student data in staging.
+- Confirm Render environment includes a unique DJANGO_SECRET_KEY, DJANGO_DEBUG=False, correct DJANGO_ALLOWED_HOSTS, Supabase DATABASE_URL, and private RN_CLASS_INVITE_CODE.
+- Verify migrations complete and /health/ returns healthy.
+- Create exactly one active Cohort for the intended class.
+- Use approved, non-copyright-infringing sample questions and resources only.
+- Create one owner superuser and one named Content Reviewer account. Reviewers should not receive staff/superuser privileges unless separately justified.
+- Keep invite secrets, SMTP passwords, database credentials and reset links out of screenshots, chat logs and public issue reports.
+
+## 1. Owner / superuser setup
+
+- [ ] Owner can sign in at Django Admin.
+- [ ] Owner can create/edit the pilot Cohort and Study Focus setting.
+- [ ] Owner can set Normal, Light and Pause Extras guidance and see it reflected on learner dashboard.
+- [ ] Owner can create tracks, subjects, topics, announcements and approved learning content.
+- [ ] Owner can suspend a test account by disabling Active, and reactivate it without changing its password.
+- [ ] Confirm owner-only admin functions are unavailable to an ordinary staff account and a Content Reviewer.
+
+## 2. Invite registration and eligibility
+
+- [ ] Public landing page and health endpoint are available without login.
+- [ ] Registration with the current private invite code creates an account, assigns the active Cohort and logs the learner in.
+- [ ] Registration with an invalid code does not create an account and does not echo the code.
+- [ ] Registration fails closed if the invite secret is blank or there is not exactly one active Cohort.
+- [ ] Change RN_CLASS_INVITE_CODE in Render and redeploy/restart; confirm old code fails and new code works for new registration.
+- [ ] Existing enrolled members remain assigned and retain access after invite-code rotation or enrollment closure.
+- [ ] Unassigned, inactive-cohort and suspended accounts cannot access dashboard, study, practice, saved items, profile, directory or discussion actions.
+- [ ] Confirm access restriction on direct URLs, not only by hiding navigation links.
+- [ ] Document the limitation: a shared code is an enrollment gate, not identity verification; no email verification is implemented.
+
+## 3. Student learning journey
+
+Use one eligible test learner and a topic containing several published sample questions.
+
+- [ ] Learner signs in and opens the class learning track, subject and topic.
+- [ ] Unpublished topics/questions/resources are not exposed to learner routes.
+- [ ] Learner starts a practice session, answers some questions and leaves before completion.
+- [ ] Learner returns from dashboard/history and resumes the same in-progress session with answers retained.
+- [ ] Learner completes the session and sees score and explanations.
+- [ ] Learner opens review from completion/history/dashboard and can retry missed questions.
+- [ ] Saved questions and progress markers persist for that learner only.
+- [ ] A second learner cannot see the first learner's sessions, attempts, saved items or personal dashboard statistics.
+- [ ] Progress language reflects actual sample size and avoids implying mastery from a small number of attempts.
+- [ ] Pause Extras hides optional suggestions only; it must not prevent self-directed access to topics or create penalty language.
+
+## 4. Question contribution and moderation
+
+- [ ] Learner submits a question with source/provenance details; it remains pending and is not visible in practice.
+- [ ] Learner can see their own submission status privately.
+- [ ] Reviewer sees it in the review queue and can approve or reject via POST action.
+- [ ] Approved question appears in the appropriate learner practice flow; rejected/pending question does not.
+- [ ] Non-reviewer learner and ordinary staff account cannot access the review dashboard or moderation action.
+- [ ] Reviewer identity/time is recorded where the model supports it.
+
+## 5. Resource provenance and rights review
+
+- [ ] Learner submits a resource link with author/organisation, source/access notes and declared rights status.
+- [ ] Missing provenance, unknown/unclear rights and restricted status cannot be approved.
+- [ ] Reviewer verifies the original source and actual license/permission; a contributor declaration alone is not treated as proof.
+- [ ] Link-only resource remains an external link; no copyrighted content is copied or reuploaded.
+- [ ] Approved resource shows provenance/access details in the learner library.
+- [ ] Review action records reviewer and time.
+- [ ] Audit any legacy resource records and add provenance before approving them.
+
+## 6. Topic discussion / Q&A
+
+- [ ] Eligible learner submits a topic question; it is pending and invisible to classmates.
+- [ ] Reviewer approves it; published question is visible on that topic only.
+- [ ] Learner submits a reply; reply remains pending until reviewed.
+- [ ] A reply cannot be attached to an unpublished, rejected or cross-topic parent.
+- [ ] Member report uses POST, hides the post and returns it to the review queue.
+- [ ] Reviewer can re-approve after correction or reject; review metadata is updated correctly.
+- [ ] Confirm the visible notice says student discussion is not official clinical guidance.
+- [ ] Owner confirms attribution, moderation and escalation policy before inviting the full class.
+
+## 7. Password recovery and account operations
+
+- [ ] Password reset form responds neutrally for known and unknown email addresses.
+- [ ] In staging with configured email delivery, reset message arrives at the account's address and token expires/invalidates as expected.
+- [ ] Learner resets password and signs in with the new password; old password fails.
+- [ ] Confirm sender domain, SMTP credentials, deliverability and free-tier limits before relying on production email.
+- [ ] Suspend test account; it cannot login or use protected learner pages. Reactivate; existing password and account data still work.
+
+## 8. Mobile and accessibility acceptance
+
+Test in an actual Android browser and browser responsive viewport around 360–390 CSS px wide.
+
+- [ ] Registration/login/reset forms fit screen, labels and errors are readable, and keyboard does not obscure submit controls.
+- [ ] Dashboard, track → subject → topic → practice → review flow works without horizontal scrolling.
+- [ ] Discussion and resource forms are usable on mobile; long content wraps safely.
+- [ ] Buttons/links are easy to tap; keyboard focus is visible; headings and form labels are meaningful.
+- [ ] Empty states, invalid form submissions, success messages and 403/404/405 responses are understandable.
+- [ ] Test slow mobile connection and a sleeping Render free instance; first-load delay is communicated/accepted for the pilot.
+
+## 9. Production resilience and go-live gate
+
+- [ ] Confirm Supabase project is free-tier suitable, connection string is private and database is reachable from Render.
+- [ ] Document and test a database backup and restore to a non-production environment before collecting real learner data.
+- [ ] Confirm restore preserves users, cohort assignments, content, attempts, saved items and review history.
+- [ ] Confirm static assets load, HTTPS is active, admin is not publicly shared, and secrets are not present in repository or logs.
+- [ ] Set up UptimeRobot for the health endpoint, understanding monitoring does not prevent free-tier sleep or guarantee availability.
+- [ ] Run all GitHub Actions checks against the final candidate commit and record the SHA.
+- [ ] Owner signs off only after the student, reviewer and owner journeys all pass on the deployed candidate.
+
+## Acceptance record
+
+| Journey | Tester / role | Environment | Commit SHA | Result | Evidence / notes |
+|---|---|---|---|---|---|
+| Owner setup | | | | Not run | |
+| Invite / eligibility | | | | Not run | |
+| Student practice / review | | | | Not run | |
+| Question moderation | | | | Not run | |
+| Resource rights review | | | | Not run | |
+| Discussion Q&A | | | | Not run | |
+| Password recovery | | | | Not run | |
+| Mobile usability | | | | Not run | |
+| Backup / restore | | | | Not run | |
