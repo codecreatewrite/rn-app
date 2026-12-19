@@ -76,3 +76,9 @@ class MemberRegistrationTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "exactly one active cohort")
         self.assertFalse(get_user_model().objects.filter(username="newmember").exists())
+
+    def test_staff_without_superuser_role_cannot_manage_cohorts(self):
+        staff = get_user_model().objects.create_user(username="staff-only", password="staff-pass", is_staff=True)
+        self.client.force_login(staff)
+        response = self.client.get("/admin/accounts/cohort/")
+        self.assertEqual(response.status_code, 403)
