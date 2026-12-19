@@ -41,5 +41,8 @@ class QuestionContributionForm(forms.Form):
         question.source_title = self.cleaned_data["source_title"]
         question.source_url = self.cleaned_data["source_url"]
         question.status = Question.Status.REVIEW
+        if instance is not None:
+            question.reviewed_by = None
+            question.reviewed_at = None
         question.save()
         return question
