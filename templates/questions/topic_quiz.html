@@ -39,7 +39,7 @@
         <p class="muted">A gentle guide, not a countdown, limit or deadline. Save your work and come back whenever you need.</p>
       </section>
       {% for question in questions %}
-        <fieldset class="panel question-card practice-question">
+        <fieldset class="panel question-card">
           <legend><strong>{{ forloop.counter }}. {{ question.prompt }}</strong></legend>
           <p class="muted"><small>Origin: {{ question.get_origin_display }}{% if question.exam_year %} · Year {{ question.exam_year }}{% endif %}{% if question.exam_session %} · {{ question.exam_session }}{% endif %}{% if question.source_page %} · {{ question.source_page }}{% endif %}</small></p>
           <div class="question-options">{% for option in question.options %}
