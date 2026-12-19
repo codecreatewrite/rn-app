@@ -48,3 +48,23 @@ class OwnerOnlyAdminBoundaryTests(TestCase):
         for url in self.admin_urls:
             with self.subTest(url=url):
                 self.assertEqual(self.client.get(url).status_code, 200)
+
+    def test_every_registered_app_model_admin_is_owner_only(self):
+        from django.contrib import admin
+        from types import SimpleNamespace
+
+        request = SimpleNamespace(user=self.staff)
+        protected_apps = {"accounts", "curriculum", "questions", "practice"}
+        registered = [
+            (model, model_admin)
+            for model, model_admin in admin.site._registry.items()
+            if model._meta.app_label in protected_apps
+        ]
+        self.assertTrue(registered, "Expected app models to be registered in Django Admin")
+        for model, model_admin in registered:
+            with self.subTest(model=model._meta.label):
+                self.assertFalse(model_admin.has_module_permission(request))
+                self.assertFalse(model_admin.has_view_permission(request))
+                self.assertFalse(model_admin.has_add_permission(request))
+                self.assertFalse(model_admin.has_change_permission(request))
+                self.assertFalse(model_admin.has_delete_permission(request))
