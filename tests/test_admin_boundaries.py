@@ -28,7 +28,6 @@ class OwnerOnlyAdminBoundaryTests(TestCase):
             reverse("admin:curriculum_announcement_changelist"),
             reverse("admin:curriculum_studyfocus_changelist"),
             reverse("admin:curriculum_learnerfeedback_changelist"),
-            reverse("admin:curriculum_learnerfeedback_changelist"),
             reverse("admin:questions_question_changelist"),
             reverse("admin:practice_practicesession_changelist"),
         ]
@@ -81,3 +80,17 @@ class OwnerOnlyAdminBoundaryTests(TestCase):
             set(model_admin.readonly_fields),
             {"submitted_by", "category", "message", "created_at", "updated_at"},
         )
+
+    def test_owner_can_read_feedback_and_manage_status_in_inbox(self):
+        from curriculum.models import LearnerFeedback
+
+        feedback = LearnerFeedback.objects.create(
+            submitted_by=self.staff,
+            category=LearnerFeedback.Category.BUG,
+            message="Topic page is not loading on mobile.",
+        )
+        self.client.force_login(self.owner)
+        response = self.client.get(reverse("admin:curriculum_learnerfeedback_change", args=[feedback.pk]))
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Topic page is not loading on mobile.")
+        self.assertContains(response, 'name="status"')
