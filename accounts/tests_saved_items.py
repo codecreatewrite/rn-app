@@ -3,16 +3,18 @@ from django.test import TestCase
 from django.urls import reverse
 
 from curriculum.models import StudyResource, Track, Subject, Topic
+from accounts.models import Cohort
 from questions.models import Question
 
 
 class SavedRevisionItemsTests(TestCase):
     def setUp(self):
+        cohort = Cohort.objects.create(name="RN Collective 400L", is_active=True)
         self.user = get_user_model().objects.create_user(
-            username="saved-learner", password="safe-test-password"
+            username="saved-learner", password="safe-test-password", cohort=cohort
         )
         self.other_user = get_user_model().objects.create_user(
-            username="other-learner", password="safe-test-password"
+            username="other-learner", password="safe-test-password", cohort=cohort
         )
         track = Track.objects.create(name="RN prep", slug="rn-prep")
         subject = Subject.objects.create(track=track, name="Medical", slug="medical")
