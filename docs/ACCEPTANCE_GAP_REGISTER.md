@@ -25,12 +25,10 @@ This register reconciles the handoff ZIP v0.1 with the current `main` branch. It
 
 ## Latest CI evidence
 
-- Previously recorded green baseline: commit `cea9487` (full CI and Django checks), before the newest security and UI changes.
-- Commit `673a20e` passed CodeQL but Django CI and Django checks failed at startup because the production secret-key guard referenced `DEBUG` before defining it.
-- Commit `684e939` attempted to correct the settings order but CI exposed a syntax error in the template context-processor list; this was fixed in commit `eb31e85`.
-- Commit `c3d7553` added subprocess regression tests for fail-closed production startup when the key is missing or is the unsafe development fallback. Its workflows were cancelled by subsequent commits before certification.
-- Latest candidate is `a921fcb`: corrected settings syntax, production-secret startup tests, and responsive shared navigation/card shadow styling. Django CI, Django checks and CodeQL are queued/in progress; do not mark this candidate green until results complete.
-- CI churn/cancellation during rapid fixes means only the final candidate's completed checks count as evidence. CodeQL had passed on `673a20e`, but latest candidate still needs its own completed result.
+- Latest certified main-branch candidate: commit `8709010` (Record stylesheet regression test in acceptance register).
+- GitHub Actions completed successfully for this exact SHA: Django CI run `50469909313`, Django checks run `50469909327`, and CodeQL Security Analysis run `50469909424`.
+- Earlier rapid-fix commits had cancelled runs; those do not count as evidence. The three successful checks above are the current verified green baseline.
+- Green CI confirms automated checks on this commit; it does not replace deployment, real Android, SMTP, backup/restore, content-rights or cross-role manual acceptance.
 
 ## Acceptance gaps before pilot
 
