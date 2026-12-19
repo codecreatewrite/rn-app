@@ -113,6 +113,10 @@ def review_submission(request, item_type, item_id, decision):
     with transaction.atomic():
         if item_type == "discussion":
             model = TopicDiscussionPost
+            pending_item = get_object_or_404(model, pk=item_id, status=TopicDiscussionPost.Status.REVIEW)
+            if pending_item.submitted_by_id == request.user.pk:
+                messages.error(request, "Reviewers cannot make a decision on their own submission. Ask another reviewer to handle it.")
+                return redirect("review:dashboard")
             status_map = {
                 "approve": TopicDiscussionPost.Status.PUBLISHED,
                 "reject": TopicDiscussionPost.Status.REJECTED,
@@ -126,6 +130,10 @@ def review_submission(request, item_type, item_id, decision):
             )
         elif item_type == "question":
             model = Question
+            pending_item = get_object_or_404(model, pk=item_id, status=Question.Status.REVIEW)
+            if pending_item.submitted_by_id == request.user.pk:
+                messages.error(request, "Reviewers cannot make a decision on their own submission. Ask another reviewer to handle it.")
+                return redirect("review:dashboard")
             status_map = {
                 "approve": Question.Status.PUBLISHED,
                 "reject": Question.Status.REJECTED,
@@ -143,6 +151,9 @@ def review_submission(request, item_type, item_id, decision):
                 model.objects.select_related("provenance"),
                 pk=item_id, status=StudyResource.Status.REVIEW,
             )
+            if item.submitted_by_id == request.user.pk:
+                messages.error(request, "Reviewers cannot make a decision on their own submission. Ask another reviewer to handle it.")
+                return redirect("review:dashboard")
             if decision == "approve":
                 provenance = getattr(item, "provenance", None)
                 if provenance is None or not provenance.can_be_published():
