@@ -22,7 +22,7 @@
     {% if my_feedback %}
       <div class="stack">
         {% for item in my_feedback %}
-          <article class="card">
+          <article class="card feedback-history-card">
             <div class="row-between">
               <strong>{{ item.get_category_display }}</strong>
               <span class="status">{{ item.get_status_display }}</span>
