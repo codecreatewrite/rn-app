@@ -1,1 +1,33 @@
-{% extends "base.html" %}{% block title %}{{ topic.title }} · RN Collective{% endblock %}{% block content %}<main class="page"><p class="eyebrow"><a href="{% url 'curriculum:subject_detail' topic.subject.track.slug topic.subject.slug %}">{{ topic.subject.name }}</a> / Topic</p><section class="intro"><h1>{{ topic.title }}</h1><p class="muted">Estimated study time: {{ topic.estimated_minutes }} minutes · A guide, not a limit</p><div class="actions"><a class="button" href="{% url 'questions:topic_quiz' topic.subject.track.slug topic.subject.slug topic.slug %}">Practice reviewed questions</a><a class="button secondary" href="{% url 'curriculum:topic_discussion' topic.subject.track.slug topic.subject.slug topic.slug %}">Topic discussion</a></div></section>{% if topic.summary %}<section class="panel"><h2>Overview</h2><p>{{ topic.summary|linebreaks }}</p></section>{% endif %}{% if objectives %}<section class="panel"><h2>Learning objectives</h2><ul>{% for objective in objectives %}<li>{{ objective }}</li>{% endfor %}</ul></section>{% endif %}<section class="panel"><h2>Contribute to class learning</h2><p>Help improve the study bank. Contributions remain unpublished until reviewed.</p><div class="actions"><a class="button secondary" href="{% url 'questions:contribute_question' %}">Contribute a practice question</a><a class="button secondary" href="{% url 'curriculum:contribute_resource' %}">Share notes or a resource</a></div></section>{% include "curriculum/topic_resources.html" %}<nav aria-label="Topic navigation" class="actions">{% if previous_topic %}<a class="button secondary" href="{% url 'curriculum:topic_detail' topic.subject.track.slug topic.subject.slug previous_topic.slug %}">← Previous: {{ previous_topic.title }}</a>{% else %}<span>First topic in this subject</span>{% endif %}{% if next_topic %}<a class="button secondary" href="{% url 'curriculum:topic_detail' topic.subject.track.slug topic.subject.slug next_topic.slug %}">Next: {{ next_topic.title }} →</a>{% else %}<span>End of published topics</span>{% endif %}</nav></main>{% endblock %}
+{% extends "base.html" %}
+{% block title %}{{ topic.title }} · RN Collective{% endblock %}
+{% block content %}
+<main class="page">
+  <p class="eyebrow breadcrumb"><a href="{% url 'curriculum:track_list' %}">Study tracks</a> / <a href="{% url 'curriculum:subject_detail' topic.subject.track.slug topic.subject.slug %}">{{ topic.subject.name }}</a></p>
+  <section class="intro topic-intro">
+    <p class="eyebrow">Topic study guide</p>
+    <h1>{{ topic.title }}</h1>
+    <p class="muted">Estimated study time: {{ topic.estimated_minutes }} minutes · Flexible guide, not a limit</p>
+    <p>Start with the overview and objectives, then use the reviewed practice questions and resources available for this topic.</p>
+    <div class="actions topic-primary-actions">
+      <a class="button" href="{% url 'questions:topic_quiz' topic.subject.track.slug topic.subject.slug topic.slug %}">Practice reviewed questions</a>
+      <a class="button secondary" href="{% url 'curriculum:topic_discussion' topic.subject.track.slug topic.subject.slug topic.slug %}">Open topic discussion</a>
+    </div>
+  </section>
+  {% if topic.summary %}
+    <section class="panel topic-content-panel"><p class="eyebrow">Start here</p><h2>Overview</h2><div class="topic-summary">{{ topic.summary|linebreaks }}</div></section>
+  {% endif %}
+  {% if objectives %}
+    <section class="panel topic-content-panel"><p class="eyebrow">What you should work toward</p><h2>Learning objectives</h2><ul class="objective-list">{% for objective in objectives %}<li>{{ objective }}</li>{% endfor %}</ul></section>
+  {% endif %}
+  {% include "curriculum/topic_resources.html" %}
+  <section class="panel contribution-panel">
+    <p class="eyebrow">Learn together</p><h2>Contribute to class learning</h2>
+    <p>Share a question, explanation or resource that may help classmates. Contributions stay unpublished until reviewed.</p>
+    <div class="actions"><a class="button secondary" href="{% url 'questions:contribute_question' %}">Contribute a practice question</a><a class="button secondary" href="{% url 'curriculum:contribute_resource' %}">Share notes or a resource</a></div>
+  </section>
+  <nav aria-label="Topic navigation" class="topic-navigation">
+    {% if previous_topic %}<a class="topic-nav-link" href="{% url 'curriculum:topic_detail' topic.subject.track.slug topic.subject.slug previous_topic.slug %}><span class="muted">Previous topic</span><strong>← {{ previous_topic.title }}</strong></a>{% else %}<span class="topic-nav-link muted">This is the first published topic in this subject.</span>{% endif %}
+    {% if next_topic %}<a class="topic-nav-link next-topic" href="{% url 'curriculum:topic_detail' topic.subject.track.slug topic.subject.slug next_topic.slug %}><span class="muted">Next topic</span><strong>{{ next_topic.title }} →</strong></a>{% else %}<span class="topic-nav-link muted">You have reached the end of the published topics.</span>{% endif %}
+  </nav>
+</main>
+{% endblock %}
