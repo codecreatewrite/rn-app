@@ -1,7 +1,7 @@
 from django.test import TestCase, override_settings
 from django.urls import reverse
 
-from accounts.models import Cohort, User
+from accounts.models import User
 
 
 @override_settings(AXES_FAILURE_LIMIT=3, AXES_COOLOFF_TIME=1)
