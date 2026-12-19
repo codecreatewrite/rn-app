@@ -82,5 +82,27 @@ Record candidate commit, browser/device, viewport, test account role, screenshot
 - PR branch: `ui-dashboard-acceptance-pass-2026-12-19`; CI at commit `0e40896176462c9163923d7318a61bc84b87d6a2`: Django CI **success**, Django checks **success**, CodeQL Security Analysis **success**. PR remains draft/unmerged pending rendered and hands-on inspection.
 - Automated workflow evidence validates repository checks/security analysis only. It does not prove rendered-template visual quality, actual mobile usability, accessibility, or full learner/reviewer/owner journeys.
 
+
+## UI implementation review stack — 19 Dec 2026
+
+These are separate draft PRs, intentionally kept unmerged and undeployed while CI and review proceed. Automated checks are evidence for the branch commit only; none substitutes for hands-on visual, Android, accessibility or end-to-end acceptance.
+
+| Pass | Scope | PR | Latest evidence | Status boundary |
+|---|---|---:|---|---|
+| Dashboard hierarchy and learning focus | Dashboard hero, key track/library/history actions, workload guidance, progress and private activity cards | [#6](https://github.com/codecreatewrite/rn-app/pull/6) | Django CI, Django checks and CodeQL were green on the recorded implementation commit | Draft; actual visual inspection still required |
+| Practice quiz | Question readability, choice touch targets, optional time guide, result/empty/saved states and mobile submit actions | [#7](https://github.com/codecreatewrite/rn-app/pull/7) | Latest corrected head `b98eee820c54d35cba28b17dee4d0fd82c8968e0`: Django CI, Django checks and CodeQL green | Draft; real quiz/save/resume/review and Android acceptance still required |
+| Account entry/profile | Login, class invite registration, recovery and profile form hierarchy | [#8](https://github.com/codecreatewrite/rn-app/pull/8) | Earlier Django CI failure was the inherited exact question-card markup assertion. Template contract corrected and regression coverage added at head `4bb3cf89926fd90e2c50cf4cb6005cba9a18c9ef`; fresh CI pending | Draft; latest branch needs all checks green and first-use journey inspection |
+| Reviewer queue | Queue hierarchy, source/rights context, separated decision forms and empty states | [#9](https://github.com/codecreatewrite/rn-app/pull/9) | Corrected head `0bf2b8e01c176cacb7039acf6e46d4e026da58eb`: Django CI, Django checks and CodeQL green | Draft; reviewer workflow, stale actions, audit trail and narrow-screen review still required |
+| Practice history, session review and saved revision | Private history cards, immutable answer/source review, saved topic/question/resource shelf | [#10](https://github.com/codecreatewrite/rn-app/pull/10) | Head `f8c27cddfa4e8fc8d2eed6fe6fc96760f6601cb4`: Django CI, Django checks and CodeQL green; added private-history regression test | Draft; long content, large saved lists, privacy and mobile acceptance still required |
+| Contribution, reviewed library and feedback | Question/resource forms, correction/published/pending states, library search/filter/source disclosures, private feedback history | [#11](https://github.com/codecreatewrite/rn-app/pull/11) | Latest head `fdc8011c78a791de043069743e5896e6d7282137`; CI queued at audit time | Draft; no claim of passing until every workflow completes |
+
+### Shared follow-up for every UI pass
+- Review the full diff for accidental behavior changes, malformed markup, unsafe external-link behavior and class-hook/test coupling.
+- Verify success, validation, empty, unavailable, denied and failure states.
+- Inspect real Android Chrome at 320–360, 390–430 CSS px and landscape; test keyboard, back navigation, long content and slow network.
+- Spot-check keyboard focus and screen-reader labels, errors, fieldsets, status and live feedback.
+- Run learner, reviewer and owner/admin journeys with role-specific accounts; attempt private URL access across roles.
+- Keep each PR draft and do not deploy until code review, CI, owner approval and relevant acceptance evidence are satisfied.
+
 ## Current evidence boundary
 Shared CSS and dashboard section/card redesign exist, with CI and template-level automated checks. This is not equivalent to a complete screen-by-screen audit or real Android, assistive-technology, production or cross-role acceptance. Keep those release gates open until evidence above is recorded.
