@@ -230,6 +230,61 @@ button:disabled:hover{background:#edf1ee;color:#68736d}
 .saved-resource-card .button{overflow-wrap:anywhere}
 @media(min-width:720px){.saved-item-actions{grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr))}.saved-item-actions form{min-width:0}}
 @media(max-width:560px){.saved-items-section-heading{align-items:flex-start}.history-session-card .button,.saved-item-actions .button,.saved-item-actions button{width:100%}.session-review-summary .actions{display:grid}.session-review-summary .actions .button{width:100%}}
+/* Contribution, resource rights, library and private feedback journeys. */
+.contribution-page,.submissions-page,.study-library-page,.feedback-page{max-width:1080px}
+.contribution-intro,.submissions-intro,.library-intro,.feedback-intro{margin-bottom:1.25rem}
+.contribution-intro>p:not(.eyebrow),.library-intro>p:not(.eyebrow),.feedback-intro>p:not(.eyebrow){max-width:820px}
+.contribution-guidance{font-size:1.02rem;max-width:820px}
+.contribution-integrity{border-left:4px solid #d6b66a;background:#fffaf0}
+.contribution-integrity h2{margin:.25rem 0 .7rem}
+.contribution-integrity p:last-child{margin-bottom:.25rem}
+.contribution-form{display:grid;gap:1rem;margin-top:1.2rem}
+.contribution-field{display:grid;gap:.35rem;margin:0}
+.contribution-field label{line-height:1.45}
+.contribution-field input,.contribution-field select,.contribution-field textarea{width:100%;min-height:48px}
+.contribution-field textarea{min-height:140px;resize:vertical}
+.contribution-field small{line-height:1.5}
+.contribution-form button{min-height:48px}
+.contribution-footer-link{margin-top:1.25rem}
+.submission-list{list-style:none;padding:0;margin:1.25rem 0;display:grid;gap:1rem}
+.submission-card{padding:clamp(1rem,3vw,1.5rem);min-width:0}
+.submission-card h2,.submission-card h3,.submission-card p strong{overflow-wrap:anywhere}
+.submission-card .status{white-space:normal}
+.submission-feedback{margin:.8rem 0;padding:1rem;border-left:4px solid #d6b66a;background:#fffaf0}
+.correction-feedback{border-color:#d6b66a}
+.rejected-feedback{border-color:#d5a3a0;background:#fff7f5}
+.submissions-empty{border-style:dashed;background:#fbfdfb}
+.resource-submission-card{display:flex;flex-direction:column}
+.resource-source-details{margin:1rem 0;padding:.85rem 1rem;background:#f7faf8}
+.resource-source-details h3{margin:.2rem 0 .6rem}
+.submission-published{margin-top:1rem}
+.study-library-page .library-filters{border-color:#cfe3d6;background:#fbfefc}
+.library-filter-form{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(180px,.7fr);gap:.85rem 1rem;align-items:end}
+.library-filter-form p{display:grid;gap:.35rem;margin:0}
+.library-filter-form input,.library-filter-form select{min-height:48px}
+.library-filter-form .actions{grid-column:1/-1;margin:.2rem 0 0}
+.library-results{margin:2rem 0}
+.library-results>h2{margin:.2rem 0 .7rem}
+.library-item-card{display:flex;flex-direction:column;min-width:0}
+.library-item-card h3{overflow-wrap:anywhere}
+.library-item-card details{margin:.75rem 0}
+.library-item-card dl{display:grid;grid-template-columns:minmax(130px,.4fr) minmax(0,1fr);gap:.4rem .75rem;margin:.7rem 0}
+.library-item-card dt{font-weight:750}
+.library-item-card dd{margin:0;overflow-wrap:anywhere}
+.library-item-card form{margin-top:auto;padding-top:.8rem}
+.library-item-card button{width:100%}
+.library-empty{border-style:dashed;background:#fbfdfb}
+.library-contribution-cta{margin-top:2rem;border-color:#cfe3d6;background:linear-gradient(135deg,#f0faf4,#fff 78%)}
+.feedback-form{display:grid;gap:1rem}
+.feedback-form p{display:grid;gap:.35rem;margin:0}
+.feedback-form input,.feedback-form select,.feedback-form textarea{width:100%;min-height:48px}
+.feedback-form textarea{min-height:130px}
+.feedback-form button{margin-top:.4rem}
+.feedback-history-panel{margin-top:2rem}
+.feedback-history-card{padding:1rem 1.15rem}
+.feedback-history-card .row-between{display:flex;align-items:center;justify-content:space-between;gap:.7rem;flex-wrap:wrap}
+.feedback-history-card p{overflow-wrap:anywhere}
+@media(max-width:620px){.library-filter-form{grid-template-columns:1fr}.library-filter-form .actions{grid-column:auto;display:grid}.library-filter-form .actions>*{width:100%}.library-item-card dl{grid-template-columns:1fr;gap:.1rem}.library-item-card dd{margin-bottom:.6rem}.contribution-footer-link .button{width:100%}}
 </style>
 {% block extra_head %}{% endblock %}
 </head>
