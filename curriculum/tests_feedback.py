@@ -1,0 +1,39 @@
+from django.test import TestCase
+from django.urls import reverse
+
+from accounts.models import Cohort, User
+from curriculum.models import LearnerFeedback
+
+
+class LearnerFeedbackTests(TestCase):
+    def setUp(self):
+        cohort = Cohort.objects.create(name="RN Collective 400L", is_active=True)
+        self.member = User.objects.create_user(username="feedback-member", password="safe-test-password", cohort=cohort)
+        self.other = User.objects.create_user(username="feedback-other", password="safe-test-password", cohort=cohort)
+
+    def test_feedback_page_requires_login(self):
+        response = self.client.get(reverse("curriculum:feedback"))
+        self.assertRedirects(response, reverse("login") + "?next=" + reverse("curriculum:feedback"))
+
+    def test_member_can_send_private_feedback(self):
+        self.client.force_login(self.member)
+        response = self.client.post(reverse("curriculum:feedback"), {
+            "category": "bug", "message": "The topic page does not load on my phone.",
+        })
+        self.assertRedirects(response, reverse("curriculum:feedback"))
+        feedback = LearnerFeedback.objects.get()
+        self.assertEqual(feedback.submitted_by, self.member)
+        self.assertEqual(feedback.status, LearnerFeedback.Status.OPEN)
+        self.assertContains(self.client.get(reverse("curriculum:feedback")), "Feedback is private")
+
+    def test_invalid_feedback_is_not_saved(self):
+        self.client.force_login(self.member)
+        self.client.post(reverse("curriculum:feedback"), {"category": "invalid", "message": ""})
+        self.assertEqual(LearnerFeedback.objects.count(), 0)
+
+    def test_feedback_is_not_visible_to_another_learner(self):
+        feedback = LearnerFeedback.objects.create(submitted_by=self.member, category="bug", message="Private report")
+        self.client.force_login(self.other)
+        response = self.client.get(reverse("curriculum:feedback"))
+        self.assertEqual(response.status_code, 200)
+        self.assertNotContains(response, feedback.message)
