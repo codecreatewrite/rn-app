@@ -44,6 +44,26 @@
   </section>
 
   <section>
+    <h2>Questions paused for editorial re-review</h2>
+    <p class="muted">These questions were taken out of practice after a concern was escalated. Re-check the source, key and explanation, then return them to the standard review queue. They stay unpublished until final approval.</p>
+    {% for question in correction_questions %}
+      <article class="card">
+        <p class="muted">{{ question.topic.title }} · Question #{{ question.pk }} · Submitted by {{ question.submitted_by|default:"Former member" }}</p>
+        <h3>{{ question.prompt }}</h3>
+        <p><strong>Editorial note:</strong> {{ question.review_note }}</p>
+        <ol>{% for option in question.options %}<li>{{ option }}</li>{% endfor %}</ol>
+        <p><strong>Answer key:</strong> {{ question.correct_answer }}</p>
+        <p><strong>Explanation:</strong> {{ question.explanation|linebreaks }}</p>
+        {% if question.source_title %}<p><strong>Source:</strong> {{ question.source_title }}{% if question.source_url %} · <a href="{{ question.source_url }}" target="_blank" rel="noopener noreferrer">Open source</a>{% endif %}</p>{% endif %}
+        <form method="post" action="{% url 'review:queue_question_for_re_review' question.pk %}">
+          {% csrf_token %}
+          <button type="submit">Return to standard review queue</button>
+        </form>
+      </article>
+    {% empty %}<div class="card"><p>No questions are currently paused for editorial re-review.</p></div>{% endfor %}
+  </section>
+
+  <section>
     <h2>Questions awaiting review</h2>
     <p class="muted">Confirm the answer and rationale are academically sound. Treat past-paper claims as unverified until the source details can be checked.</p>
     {% for question in questions %}
