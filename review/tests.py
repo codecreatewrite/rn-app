@@ -6,6 +6,7 @@ from django.urls import reverse
 from accounts.models import Cohort
 from curriculum.models import ResourceProvenance, StudyResource, Topic, Track, Subject, TopicDiscussionPost
 from questions.models import Question
+from review.models import QuestionReviewDecision
 from review.views import REVIEWER_GROUP_NAME
 
 
@@ -58,7 +59,10 @@ class ReviewerPermissionAndWorkflowTests(TestCase):
         self.assertRedirects(response, reverse("review:dashboard"))
         self.question.refresh_from_db()
         self.assertEqual(self.question.status, Question.Status.PUBLISHED)
-        self.assertEqual(self.question.updated_at.date(), self.question.updated_at.date())
+        audit = QuestionReviewDecision.objects.get(question=self.question)
+        self.assertEqual(audit.reviewer, self.reviewer)
+        self.assertEqual(audit.decision, QuestionReviewDecision.Decision.APPROVED)
+        self.assertIsNotNone(audit.created_at)
 
     def test_reviewer_approval_publishes_discussion_and_records_audit(self):
         post = TopicDiscussionPost.objects.create(
