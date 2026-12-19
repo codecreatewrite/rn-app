@@ -20,11 +20,9 @@ This register reconciles the handoff ZIP v0.1 with the current `main` branch. It
 
 ## Latest CI evidence
 
-- Commit under current validation: `1ee44b8` (“Replace escaped newline with real import separator”).
-- Django configuration check: passed.
-- Migration consistency check: passed.
-- Fresh database migrations: passed.
-- Full Django test suite: running at the time this register was updated. Do not call the latest change fully green until this workflow completes successfully.
+- Commit `1ee44b8` (“Replace escaped newline with real import separator”): Django configuration checks, migration consistency, fresh database migrations and full Django test suite all passed.
+- Owner/reviewer Admin boundary coverage expanded in `ef6524c`: verifies reviewer denial and superuser access for curriculum, user and cohort Admin sections. Django checks and full suite are queued/running for this newest test commit; do not claim it green until completed.
+- Two intermediate commits briefly failed CI due to literal escaped `\\n` in Admin imports; this was corrected and the preceding commit is green. No failing code is being treated as accepted.
 
 ## Acceptance gaps before pilot
 
@@ -62,7 +60,7 @@ The owner approved the cohort invite-code approach, no Telegram integration (Wha
 
 ## Working order
 
-1. Confirm current Admin boundary/publication tests and CI green; fix any failures.
+1. Confirm expanded owner/reviewer Admin boundary tests and CI green; fix any failures.
 2. Continue cross-role acceptance and audit private-data access and moderation paths.
 3. Complete whole-app mobile/accessibility audit and real Android journey.
 4. Obtain owner-approved content and rights; publish a small reviewed starter library.
