@@ -3,7 +3,7 @@ from django.test import TestCase
 from django.urls import reverse
 
 from accounts.models import User
-from curriculum.models import ResourceProvenance, Track, Subject, Topic, StudyResource
+from curriculum.models import ResourceProvenance, Track, Subject, Topic, StudyResource, TopicDiscussionPost
 from questions.models import Question
 from review.views import REVIEWER_GROUP_NAME
 
@@ -138,3 +138,16 @@ class SubmissionReviewTests(TestCase):
         self.client.logout()
         self.client.login(username="learner", password="safe-test-pass-123")
         self.assertContains(self.client.get(reverse("curriculum:my_resources")), "Please clarify licence/access restrictions.")
+
+    def test_discussion_correction_feedback_is_private_and_audited(self):
+        post = TopicDiscussionPost.objects.create(topic=self.topic, submitted_by=self.learner, title="My question", body="Question body", status=TopicDiscussionPost.Status.REVIEW)
+        self.client.login(username="reviewer", password="safe-test-pass-123")
+        self.client.post(reverse("review:submission_action", args=["discussion", post.pk, "correction"]), {"review_note": "Please add context and a source reference."})
+        post.refresh_from_db()
+        self.assertEqual(post.status, TopicDiscussionPost.Status.CORRECTION)
+        self.assertEqual(post.review_note, "Please add context and a source reference.")
+        self.assertEqual(post.reviewed_by, self.reviewer)
+        self.assertIsNotNone(post.reviewed_at)
+        self.client.logout()
+        self.client.login(username="learner", password="safe-test-pass-123")
+        self.assertContains(self.client.get(reverse("curriculum:my_discussions")), "Please add context and a source reference.")
