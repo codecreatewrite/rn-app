@@ -13,6 +13,14 @@ class Question(models.Model):
         PUBLISHED = "published", "Published"
         REJECTED = "rejected", "Not approved"
 
+    class Origin(models.TextChoices):
+        ACTUAL_PAST_QUESTION = "actual_past_question", "Actual past RN question (documented source required)"
+        LECTURER_MOCK = "lecturer_or_school_mock", "Lecturer / school mock"
+        REVIEWER_AUTHORED = "reviewer_authored", "Reviewer-authored"
+        STUDENT_SUBMITTED = "student_submitted", "Student-submitted"
+        AI_ASSISTED_DRAFT = "ai_assisted_draft", "AI-assisted draft (must be independently verified)"
+        OTHER_VERIFIED_SOURCE = "other_verified_source", "Other verified source"
+
     topic = models.ForeignKey(Topic, on_delete=models.CASCADE, related_name="questions")
     submitted_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True, related_name="question_submissions")
     prompt = models.TextField()
@@ -21,6 +29,11 @@ class Question(models.Model):
     explanation = models.TextField()
     source_title = models.CharField(max_length=250, blank=True)
     source_url = models.URLField(blank=True)
+    origin = models.CharField(max_length=32, choices=Origin.choices, default=Origin.STUDENT_SUBMITTED)
+    origin_details = models.CharField(max_length=250, blank=True, help_text="Where/how this question originated; do not invent provenance.")
+    exam_year = models.PositiveSmallIntegerField(null=True, blank=True, help_text="Only enter a documented year.")
+    exam_session = models.CharField(max_length=100, blank=True, help_text="Only enter a documented session.")
+    source_page = models.CharField(max_length=100, blank=True, help_text="Page, question number or location, if documented.")
     status = models.CharField(max_length=12, choices=Status.choices, default=Status.DRAFT)
     review_note = models.CharField(max_length=500, blank=True)
     reviewed_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True, related_name="question_submission_reviews")
@@ -41,6 +54,8 @@ class Question(models.Model):
         return self.prompt[:80]
 
     def clean(self):
+        if self.origin == self.Origin.ACTUAL_PAST_QUESTION and not (self.source_title.strip() and self.origin_details.strip()):
+            raise ValidationError({"origin": "An actual past RN question requires documented source title and provenance details.", "origin_details": "Record the verifiable source, not an assumed or unverified claim."})
         if not isinstance(self.options, list) or len(self.options) < 2:
             raise ValidationError({"options": "Provide at least two answer options."})
         if any(not isinstance(option, str) or not option.strip() for option in self.options):
