@@ -1,27 +1,27 @@
 {% extends "base.html" %}
 {% block title %}Study library · RN Collective{% endblock %}
 {% block content %}
-<main class="page">
-  <nav class="page-links" aria-label="Learning navigation"><a href="{% url 'dashboard' %}">← Dashboard</a><a href="{% url 'curriculum:track_list' %}">Study tracks</a></nav>
-  <section class="intro">
+<main class="page study-library-page">
+  <nav class="page-links library-navigation" aria-label="Learning navigation"><a href="{% url 'dashboard' %}">← Dashboard</a><a href="{% url 'curriculum:track_list' %}">Study tracks</a></nav>
+  <section class="intro library-intro">
     <p class="eyebrow">Reviewed learning materials</p>
     <h1>Study library</h1>
     <p>Search published topics and reviewed resources across both study tracks. Check the source and access notes before opening material; RN Collective links to resources rather than reproducing restricted content.</p>
   </section>
-  <section class="panel" aria-label="Library filters">
-    <form method="get">
+  <section class="panel library-filters" aria-label="Library filters">
+    <form method="get" class="library-filter-form">
       <p><label for="search-q">Search topics and resources</label><input id="search-q" type="search" name="q" value="{{ query }}" placeholder="e.g. fluid balance, pharmacology"></p>
       <p><label for="resource-type">Resource type</label><select id="resource-type" name="type"><option value="">All types</option>{% for value,label in resource_types %}<option value="{{ value }}" {% if resource_type == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></p>
       <div class="actions"><button type="submit">Search library</button>{% if query or resource_type %}<a class="button secondary" href="{% url 'curriculum:study_library' %}">Clear filters</a>{% endif %}</div>
     </form>
   </section>
-  <section aria-label="Published topics">
+  <section class="library-results library-topic-results" aria-label="Published topics">
     <h2>Topics</h2>
     {% if topics %}<div class="grid">{% for topic in topics %}
-      <article class="card"><p class="eyebrow">{{ topic.subject.track.name }} · {{ topic.subject.name }}</p><h3>{{ topic.title }}</h3>{% if topic.summary %}<p>{{ topic.summary }}</p>{% endif %}<a class="button secondary" href="{% url 'curriculum:topic_detail' topic.subject.track.slug topic.subject.slug topic.slug %}">Open topic</a></article>
-    {% endfor %}</div>{% else %}<div class="card" role="status"><p>No published topics match these filters. Try a broader search or clear the filters.</p></div>{% endif %}
+      <article class="card library-item-card"><p class="eyebrow">{{ topic.subject.track.name }} · {{ topic.subject.name }}</p><h3>{{ topic.title }}</h3>{% if topic.summary %}<p>{{ topic.summary }}</p>{% endif %}<a class="button secondary" href="{% url 'curriculum:topic_detail' topic.subject.track.slug topic.subject.slug topic.slug %}">Open topic</a></article>
+    {% endfor %}</div>{% else %}<div class="card library-empty" role="status"><p>No published topics match these filters. Try a broader search or clear the filters.</p></div>{% endif %}
   </section>
-  <section aria-label="Reviewed resources">
+  <section class="library-results library-resource-results" aria-label="Reviewed resources">
     <h2>Reviewed resources</h2>
     {% if resources %}<div class="grid">{% for resource in resources %}
       <article class="card">
@@ -42,6 +42,6 @@
       </article>
     {% endfor %}</div>{% else %}<div class="card" role="status"><p>No reviewed resources match these filters. Topics may still be available above, or contributors may submit resources for academic and rights review.</p></div>{% endif %}
   </section>
-  <section class="panel"><h2>Have a useful source?</h2><p>Share a link with its attribution and rights details. A reviewer checks it before it appears in the library.</p><a class="button secondary" href="{% url 'curriculum:contribute_resource' %}">Share a study resource for review</a></section>
+  <section class="panel library-contribution-cta"><h2>Have a useful source?</h2><p>Share a link with its attribution and rights details. A reviewer checks it before it appears in the library.</p><a class="button secondary" href="{% url 'curriculum:contribute_resource' %}">Share a study resource for review</a></section>
 </main>
 {% endblock %}
