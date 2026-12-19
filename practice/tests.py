@@ -77,3 +77,9 @@ class PracticeReviewTests(TestCase):
         )
         response = self.client.get(url, {"retry_session": self.session.pk})
         self.assertEqual(response.status_code, 404)
+    def test_review_page_has_dashboard_and_history_navigation(self):
+        self.client.login(username="reviewer", password="safe-test-password")
+        response = self.client.get(reverse("practice:session_review", args=[self.session.pk]))
+        self.assertContains(response, reverse("dashboard"))
+        self.assertContains(response, reverse("practice:history"))
+
