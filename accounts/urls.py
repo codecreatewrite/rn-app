@@ -1,9 +1,11 @@
 from django.urls import path
 
-from . import profile_views, saved_views
+from . import profile_views, saved_views, registration_views
 
 app_name = "accounts"
 urlpatterns = [
+    path("register/", registration_views.register, name="register"),
+    path("eligibility-required/", registration_views.eligibility_required, name="eligibility_required"),
     path("profile/", profile_views.profile, name="profile"),
     path("members/", profile_views.member_directory, name="member_directory"),
     path("saved/", saved_views.saved_items, name="saved_items"),
