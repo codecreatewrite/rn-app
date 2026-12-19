@@ -1,6 +1,7 @@
 from functools import wraps
 
 from django.contrib import messages
+from django.contrib.auth import logout
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
 from django.shortcuts import get_object_or_404, redirect, render
@@ -23,6 +24,9 @@ def reviewer_only(view):
     @login_required
     @wraps(view)
     def wrapped(request, *args, **kwargs):
+        if request.user.is_authenticated and not request.user.is_active:
+            logout(request)
+            return redirect('login')
         if not can_review_content(request.user):
             raise PermissionDenied
         return view(request, *args, **kwargs)
