@@ -1,5 +1,6 @@
 from django.contrib.auth import get_user_model
 from django.contrib.auth.models import Group
+from django.contrib.contenttypes.models import ContentType
 from django.test import TestCase
 from django.urls import reverse
 
@@ -32,6 +33,12 @@ class ReviewerPermissionAndWorkflowTests(TestCase):
             status=Question.Status.REVIEW,
         )
 
+    def decision_record(self, item):
+        return ContentReviewDecision.objects.get(
+            content_type=ContentType.objects.get_for_model(item),
+            object_id=item.pk,
+        )
+
     def action_url(self, item_type, item_id, decision="approve"):
         return reverse("review:submission_action", kwargs={
             "item_type": item_type, "item_id": item_id, "decision": decision,
@@ -61,7 +68,7 @@ class ReviewerPermissionAndWorkflowTests(TestCase):
         self.assertRedirects(response, reverse("review:dashboard"))
         self.question.refresh_from_db()
         self.assertEqual(self.question.status, Question.Status.PUBLISHED)
-        audit = ContentReviewDecision.objects.get(content_object=self.question)
+        audit = self.decision_record(self.question)
         self.assertEqual(audit.reviewer, self.reviewer)
         self.assertEqual(audit.decision, ContentReviewDecision.Decision.APPROVED)
         self.assertEqual(audit.review_note, "Verified against the approved class source.")
@@ -82,7 +89,7 @@ class ReviewerPermissionAndWorkflowTests(TestCase):
         self.assertEqual(post.reviewed_by, self.reviewer)
         self.assertIsNotNone(post.reviewed_at)
         self.assertEqual(post.review_note, "Clarified and appropriate for class discussion.")
-        audit = ContentReviewDecision.objects.get(content_object=post)
+        audit = self.decision_record(post)
         self.assertEqual(audit.reviewer, self.reviewer)
         self.assertEqual(audit.review_note, post.review_note)
 
@@ -100,7 +107,9 @@ class ReviewerPermissionAndWorkflowTests(TestCase):
         self.client.post(self.action_url("resource", resource.pk))
         resource.refresh_from_db()
         self.assertEqual(resource.status, StudyResource.Status.REVIEW)
-        self.assertFalse(ContentReviewDecision.objects.filter(content_object=resource).exists())
+        self.assertFalse(ContentReviewDecision.objects.filter(
+            content_type=ContentType.objects.get_for_model(resource), object_id=resource.pk,
+        ).exists())
 
     def test_resource_approval_records_rights_review_and_decision_note(self):
         resource = StudyResource.objects.create(
@@ -123,6 +132,6 @@ class ReviewerPermissionAndWorkflowTests(TestCase):
         self.assertTrue(provenance.rights_checked)
         self.assertEqual(provenance.reviewed_by, self.reviewer)
         self.assertIsNotNone(provenance.reviewed_at)
-        audit = ContentReviewDecision.objects.get(content_object=resource)
+        audit = self.decision_record(resource)
         self.assertEqual(audit.reviewer, self.reviewer)
         self.assertEqual(audit.review_note, "Publisher link checked; do not copy or upload.")
