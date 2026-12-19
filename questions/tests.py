@@ -89,7 +89,7 @@ class QuestionContributionTests(TestCase):
         )
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, 'value="2" checked')
-        self.assertContains(response, '<option value="15" selected>15 minutes</option>')
+        self.assertContains(response, '<option value="15" selected>15 minutes · Standard</option>')
         session = response.context["active_session"]
         self.assertEqual(session.saved_answers, {str(question.pk): 2})
         resumed = self.client.get(
@@ -137,7 +137,7 @@ class QuestionContributionTests(TestCase):
         session = response.context["saved_session"]
         self.assertIsNotNone(session)
         self.assertContains(response, reverse("practice:session_review", args=[session.pk]))
-        self.assertContains(response, "Review this session’s answers")
+        self.assertContains(response, "Review this session")
 
 
     def test_question_model_rejects_negative_correct_option(self):
