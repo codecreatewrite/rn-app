@@ -18,6 +18,26 @@
     {% endif %}
   </section>
 
+  <section class="panel next-step" aria-label="Suggested next study step">
+    <p class="eyebrow">A useful next step · optional</p>
+    {% if suggested_topics and study_focus.mode != "paused" %}
+      {% with topic=suggested_topics.0 %}
+        <h2>{{ topic.title }}</h2>
+        <p>{{ topic.subject.name }} · about {{ topic.estimated_minutes }} minutes (a flexible guide)</p>
+        <p>{{ topic.summary|default:"Start with a short practice session, then review the explanations at your own pace." }}</p>
+        <div class="actions"><a class="button" href="{% url 'questions:topic_quiz' topic.subject.track.slug topic.subject.slug topic.slug %}">Start this practice</a><a class="button secondary" href="{% url 'curriculum:track_list' %}">Choose another topic</a></div>
+      {% endwith %}
+    {% elif study_focus.mode == "paused" %}
+      <h2>Focus on your current class work</h2>
+      <p>Extra study suggestions are paused. You can still choose to browse or practise whenever it suits you.</p>
+      <a class="button secondary" href="{% url 'curriculum:track_list' %}">Browse study tracks</a>
+    {% else %}
+      <h2>Choose what feels useful today</h2>
+      <p>There isn't a suggested topic right now. Explore the published library or choose a track yourself.</p>
+      <div class="actions"><a class="button" href="{% url 'curriculum:track_list' %}">Browse study tracks</a><a class="button secondary" href="{% url 'curriculum:study_library' %}">Search the library</a></div>
+    {% endif %}
+  </section>
+
   <section aria-label="Current study workload guidance" class="panel">
     <p class="eyebrow">Class workload guidance</p>
     <h2>{{ study_focus.title }}</h2>
