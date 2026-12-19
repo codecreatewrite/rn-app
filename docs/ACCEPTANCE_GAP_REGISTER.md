@@ -79,3 +79,9 @@ The owner approved the cohort invite-code approach, no Telegram integration (Wha
 3. Complete whole-app mobile/accessibility audit and real Android journey.
 4. Obtain owner-approved content and rights; publish a small reviewed starter library.
 5. Verify production email, Render deployment, HTTPS, backup/restore and pilot onboarding.
+
+## Learner question-quality feedback workflow (2026-12-19)
+
+- Learners can submit a 1–5 clarity/usefulness rating and a structured concern (wording, options, possible answer-key issue, rationale, source, currency or other), detail, optional suggested correction and supporting source for published questions. They can update one report per question; updates reopen the review queue. Reports are private to the learner and authorized reviewers.
+- Reports do not automatically alter answer keys, publish edits, affect other learners' scores, or change past attempts. Reviewers can mark investigating, resolve with a reason (question remains as-is), or take the question out of practice for editorial re-review. That explicit action records reviewer/time/note and a ContentReviewDecision; historic attempt snapshots remain intact.
+- Automated learner and reviewer tests are added. Awaiting latest CI validation and cross-role manual acceptance. Aggregate ratings are not presented as correctness or popularity rankings.
