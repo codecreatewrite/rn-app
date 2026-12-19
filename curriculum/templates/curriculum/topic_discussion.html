@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Topic discussion · RN Collective</title></head>
 <body><main style="max-width:850px;margin:1rem auto;padding:0 1rem;font-family:system-ui,sans-serif">
-<p><a href="{% url 'curriculum:topic_detail' topic.subject.track.slug topic.subject.slug topic.slug %}">← Back to topic</a></p><h1>Class discussion: {{ topic.title }}</h1>
+<p><a href="{% url 'curriculum:topic_detail' topic.subject.track.slug topic.subject.slug topic.slug %}">← Back to topic</a></p><h1>Class discussion: {{ topic.title }}</h1><p><a href="{% url 'curriculum:my_discussions' %}">View my discussion submissions and reviewer feedback</a></p>
 <p>Topic-specific questions and explanations for this cohort. New posts and replies are private to their author until reviewed; shared posts are student contributions, not official clinical guidance. Use approved learning sources and flag errors.</p>
 {% if messages %}{% for message in messages %}<p role="status">{{ message }}</p>{% endfor %}{% endif %}
 <h2>Ask a question</h2><form method="post">{% csrf_token %}<label for="title">Question title</label><input id="title" name="title" maxlength="180" required style="display:block;width:100%;box-sizing:border-box"><label for="body">Your question or explanation</label><textarea id="body" name="body" maxlength="5000" rows="5" required style="display:block;width:100%;box-sizing:border-box"></textarea><button type="submit">Submit for review</button></form>
