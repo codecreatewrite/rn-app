@@ -20,12 +20,14 @@ This manual runbook supplements automated Django tests and the acceptance criter
 - [ ] Owner can create tracks, subjects, topics, announcements and approved learning content.
 - [ ] Owner can suspend a test account by disabling Active, and reactivate it without changing its password.
 - [ ] Confirm owner-only admin functions are unavailable to an ordinary staff account and a Content Reviewer.
+- [ ] Confirm failed-login audit data is visible only to the site superuser.
 
 ## 2. Invite registration and eligibility
 
 - [ ] Public landing page and health endpoint are available without login.
 - [ ] Registration with the current private invite code creates an account, assigns the active Cohort and logs the learner in.
 - [ ] Registration with an invalid code does not create an account and does not echo the code.
+- [ ] Duplicate email addresses are rejected case-insensitively, with no duplicate account created.
 - [ ] Registration fails closed if the invite secret is blank or there is not exactly one active Cohort.
 - [ ] Change RN_CLASS_INVITE_CODE in Render and redeploy/restart; confirm old code fails and new code works for new registration.
 - [ ] Existing enrolled members remain assigned and retain access after invite-code rotation or enrollment closure.
