@@ -38,3 +38,20 @@ class MemberDirectoryPrivacyTests(TestCase):
         self.assertNotContains(response, "Different class")
         self.assertNotContains(response, "Suspended Classmate")
         self.assertNotContains(response, "Private Classmate")
+
+    def test_directory_template_explains_opt_in_and_privacy_and_has_empty_state(self):
+        self.client.force_login(self.viewer)
+        response = self.client.get(reverse("accounts:member_directory"))
+        self.assertContains(response, "Directory participation is optional")
+        self.assertContains(response, "Contact details, account information and study progress")
+        self.assertContains(response, "The directory is quiet for now")
+        self.assertContains(response, "Manage my profile")
+
+    def test_profile_template_explains_visibility_and_has_labeled_opt_in_control(self):
+        self.client.force_login(self.viewer)
+        response = self.client.get(reverse("accounts:profile"))
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Your username, email address and study progress are never shown")
+        self.assertContains(response, 'id="show_in_directory"')
+        self.assertContains(response, "Show my profile in the class directory")
+        self.assertContains(response, "Preview class directory")
