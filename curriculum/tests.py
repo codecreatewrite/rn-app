@@ -55,6 +55,18 @@ class CurriculumBrowsingTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "RN Exam Prep")
         self.assertContains(response, "Medical Nursing")
+        self.assertContains(response, "Two connected ways to learn")
+        self.assertContains(response, "Learning track")
+
+    def test_track_list_omits_inactive_subjects_and_shows_empty_state(self):
+        Subject.objects.create(track=self.track, name="Hidden subject", slug="hidden-subject", is_active=False)
+        empty_track = Track.objects.create(name="Current class learning", slug="current-class")
+        Subject.objects.create(track=empty_track, name="Inactive only", slug="inactive-only", is_active=False)
+        response = self.client.get(reverse("curriculum:track_list"))
+        self.assertContains(response, "RN Exam Prep")
+        self.assertNotContains(response, "Hidden subject")
+        self.assertNotContains(response, "Inactive only")
+        self.assertContains(response, "Subjects will appear here as the curriculum is prepared and reviewed.")
 
     def test_subject_page_only_shows_published_topics(self):
         response = self.client.get(
@@ -111,7 +123,8 @@ class CurriculumBrowsingTests(TestCase):
         PracticeSession.objects.create(user=user, topic=self.topic, status=PracticeSession.Status.COMPLETED, question_count=3, score=2)
         self.client.login(username="progress-member", password="safe-test-password")
         response = self.client.get(reverse("curriculum:subject_detail", args=[self.track.slug, self.subject.slug]))
-        self.assertContains(response, "Your practice progress: 1 of 1 published topics completed (100%).")
+        self.assertContains(response, "Practice activity: 1 of 1 published topics have at least one completed practice session.")
+        self.assertContains(response, "This is an activity indicator, not a mastery score.")
 
     def test_subject_page_requires_active_cohort_membership(self):
         self.client.logout()
