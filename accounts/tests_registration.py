@@ -139,3 +139,23 @@ class ClosedEnrollmentTests(TestCase):
         self.assertContains(response, "class invite code is not valid")
         self.assertTrue(get_user_model().objects.filter(pk=self.existing.pk).exists())
         self.assertFalse(get_user_model().objects.filter(username="newmember").exists())
+
+    def test_suspended_member_with_existing_session_is_logged_out_and_denied(self):
+        user = get_user_model().objects.create_user(
+            username="suspended-session", password="student-pass", cohort=self.cohort,
+        )
+        self.client.force_login(user)
+        user.is_active = False
+        user.save(update_fields=["is_active"])
+
+        response = self.client.get(reverse("dashboard"))
+        self.assertRedirects(response, reverse("login"))
+        self.assertNotIn("_auth_user_id", self.client.session)
+        self.assertEqual(
+            self.client.get(reverse("curriculum:track_list")).status_code,
+            302,
+        )
+        self.assertRedirects(
+            self.client.get(reverse("curriculum:track_list")),
+            f"{reverse('login')}?next=/study/",
+        )
