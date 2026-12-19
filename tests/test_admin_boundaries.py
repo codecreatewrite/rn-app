@@ -72,6 +72,21 @@ class OwnerOnlyAdminBoundaryTests(TestCase):
                 self.assertFalse(model_admin.has_change_permission(request))
                 self.assertFalse(model_admin.has_delete_permission(request))
 
+    def test_axes_login_records_are_owner_only_read_only_and_not_addable(self):
+        from django.contrib import admin
+        from axes.models import AccessAttempt, AccessLog
+
+        for model in (AccessAttempt, AccessLog):
+            model_admin = admin.site._registry[model]
+            with self.subTest(model=model.__name__):
+                self.assertEqual(
+                    set(model_admin.get_readonly_fields(None, None)),
+                    {field.name for field in model._meta.fields},
+                )
+                self.assertFalse(model_admin.has_add_permission(None))
+                self.assertIn("username", model_admin.list_display)
+                self.assertIn("ip_address", model_admin.list_display)
+
     def test_owner_feedback_inbox_can_update_status_but_not_submission_content(self):
         from django.contrib import admin
         from curriculum.models import LearnerFeedback
