@@ -1,0 +1,7 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Join RN Collective</title></head>
+<body><main style="max-width:620px;margin:2rem auto;padding:0 1rem;font-family:system-ui,sans-serif">
+<h1>Join RN Collective</h1><p>Registration is for members of the target nursing class. You need the current class invite code from the site owner.</p>
+<form method="post">{% csrf_token %}{{ form.as_p }}<button type="submit">Create class account</button></form>
+<p><a href="{% url 'login' %}">Already registered? Log in</a> · <a href="{% url 'home' %}">Back home</a></p>
+</main></body></html>
