@@ -112,7 +112,9 @@ Test in an actual Android browser and browser responsive viewport around 360–3
 - [ ] Confirm Supabase project is free-tier suitable, connection string is private and database is reachable from Render.
 - [ ] Document and test a database backup and restore to a non-production environment before collecting real learner data.
 - [ ] Confirm restore preserves users, cohort assignments, content, attempts, saved items and review history.
-- [ ] Confirm static assets load, HTTPS redirect and secure session/CSRF cookies are active, admin is not publicly shared, and secrets are not present in repository or logs.
+- [ ] Confirm static assets load, HTTPS redirect, secure session/CSRF cookies and one-year HSTS are active; inspect `Strict-Transport-Security`, `X-Content-Type-Options`, `X-Frame-Options`, Referrer-Policy and Cross-Origin-Opener-Policy headers.
+- [ ] In staging, submit five failed logins for one test username and confirm Axes blocks further login for one hour; test owner recovery with `python manage.py axes_reset_username <username>` from a trusted console only. Do not expose lockout reset as a learner-facing route.
+- [ ] Confirm login failure records are owner-only, successful login audit is disabled, client IP is not retained, admin is not publicly shared, and secrets are not present in repository or logs.
 - [ ] Set up UptimeRobot for the health endpoint, understanding monitoring does not prevent free-tier sleep or guarantee availability.
 - [ ] Run all GitHub Actions checks against the final candidate commit and record the SHA.
 - [ ] Owner signs off only after the student, reviewer and owner journeys all pass on the deployed candidate.
