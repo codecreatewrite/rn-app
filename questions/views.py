@@ -99,6 +99,11 @@ def topic_quiz(request, track_slug, subject_slug, topic_slug):
                             "explanation": question.explanation,
                             "source_title": question.source_title,
                             "source_url": question.source_url,
+                            "origin": question.origin,
+                            "origin_details": question.origin_details,
+                            "exam_year": question.exam_year,
+                            "exam_session": question.exam_session,
+                            "source_page": question.source_page,
                             "updated_at": question.updated_at.isoformat(),
                         },
                     )
