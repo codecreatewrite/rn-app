@@ -38,7 +38,7 @@ class PracticeReviewTests(TestCase):
         self.assertContains(response, practice_again)
 
     def test_other_user_cannot_review_session(self):
-        get_user_model().objects.create_user(username="other", password="safe-test-password", cohort=cohort)
+        get_user_model().objects.create_user(username="other", password="safe-test-password", cohort=self.cohort)
         self.client.login(username="other", password="safe-test-password")
         response = self.client.get(reverse("practice:session_review", args=[self.session.pk]))
         self.assertEqual(response.status_code, 404)
@@ -71,7 +71,7 @@ class PracticeReviewTests(TestCase):
         self.assertContains(response, "Focused revision")
 
     def test_retry_mode_rejects_another_users_session(self):
-        get_user_model().objects.create_user(username="other", password="safe-test-password", cohort=cohort)
+        get_user_model().objects.create_user(username="other", password="safe-test-password", cohort=self.cohort)
         self.client.login(username="other", password="safe-test-password")
         url = reverse(
             "questions:topic_quiz",
