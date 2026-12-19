@@ -107,7 +107,7 @@ class CurriculumBrowsingTests(TestCase):
         PracticeSession.objects.create(user=user, topic=self.topic, status=PracticeSession.Status.COMPLETED, question_count=3, score=2)
         self.client.login(username="progress-member", password="safe-test-password")
         response = self.client.get(reverse("curriculum:subject_detail", args=[self.track.slug, self.subject.slug]))
-        self.assertContains(response, "Your practice progress: 1 of 1 published topics completed.")
+        self.assertContains(response, "Your practice progress: 1 of 1 published topics completed (100%).")
 
     def test_subject_progress_is_not_shown_to_anonymous_visitors(self):
         response = self.client.get(reverse("curriculum:subject_detail", args=[self.track.slug, self.subject.slug]))
