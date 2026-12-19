@@ -9,7 +9,7 @@
     <p class="muted">Use an email address you can access for account recovery. Your study activity remains private to your account.</p>
   </section>
   <section class="panel">
-    <form method="post">
+    <form method="post" class="account-form">
       {% csrf_token %}
       {{ form.as_p }}
       <button type="submit">Create class account</button>
