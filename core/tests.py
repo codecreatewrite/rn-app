@@ -33,3 +33,16 @@ class LearnerDashboardRenderingTests(TestCase):
         self.client.force_login(self.reviewer)
         response = self.client.get(reverse("dashboard"))
         self.assertContains(response, "Open content review queue")
+
+    def test_login_and_registration_pages_render_account_entry_ui_and_invite_guidance(self):
+        login_response = self.client.get(reverse("login"))
+        register_response = self.client.get(reverse("register"))
+        self.assertEqual(login_response.status_code, 200)
+        self.assertEqual(register_response.status_code, 200)
+        self.assertContains(login_response, "account-page")
+        self.assertContains(login_response, "Welcome back")
+        self.assertContains(login_response, "Forgot your password?")
+        self.assertContains(register_response, "account-page")
+        self.assertContains(register_response, "Eligible class members")
+        self.assertContains(register_response, "current class invite code")
+        self.assertContains(register_response, "account-note")
