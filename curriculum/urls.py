@@ -8,6 +8,7 @@ urlpatterns = [
     path("library/", library_views.study_library, name="study_library"),
     path("resources/contribute/", resource_views.contribute_resource, name="contribute_resource"),
     path("resources/mine/", resource_views.my_resources, name="my_resources"),
+    path("discussion/mine/", discussion_views.my_discussions, name="my_discussions"),
     path("discussion/report/<int:post_id>/", discussion_views.report_discussion_post, name="report_discussion_post"),
     path("<slug:track_slug>/<slug:subject_slug>/<slug:topic_slug>/discussion/", discussion_views.topic_discussion, name="topic_discussion"),
     path("", views.track_list, name="track_list"),
