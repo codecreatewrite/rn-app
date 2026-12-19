@@ -10,7 +10,7 @@ from .models import PracticeSession, QuestionAttempt
 
 class PracticeReviewTests(TestCase):
     def setUp(self):
-        cohort = Cohort.objects.create(name="RN Collective 400L", is_active=True)
+        self.cohort = Cohort.objects.create(name="RN Collective 400L", is_active=True)
         self.user = get_user_model().objects.create_user(username="reviewer", password="safe-test-password", cohort=self.cohort)
         track = Track.objects.create(name="RN Prep", slug="rn-prep")
         subject = Subject.objects.create(track=track, name="Medical", slug="medical")
