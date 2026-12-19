@@ -4,7 +4,7 @@
 <body><main style="max-width:760px;margin:2rem auto;padding:0 1rem;font-family:system-ui,sans-serif">
 <a href="{% url 'practice:history' %}">← Practice history</a>
 <h1>Review your practice</h1><p>{{ session.topic.title }}</p>
-<section style="border:1px solid #ddd;border-radius:12px;padding:1rem"><h2>{{ session.score }} / {{ session.question_count }} ({{ session.percentage }}%)</h2><p>Review what you answered and the explanation. This is for learning, not ranking.</p><p><a href="{% url 'questions:topic_quiz' session.topic.subject.track.slug session.topic.subject.slug session.topic.slug %}?retry_session={{ session.pk }}">Retry only the questions you missed</a></p></section>
+<section style="border:1px solid #ddd;border-radius:12px;padding:1rem"><h2>{{ session.score }} / {{ session.question_count }} ({{ session.percentage }}%)</h2><p>Review what you answered and the explanation. This is for learning, not ranking.</p><p><a href="{% url 'questions:topic_quiz' session.topic.subject.track.slug session.topic.subject.slug session.topic.slug %}">Practice this topic again</a></p><p><a href="{% url 'questions:topic_quiz' session.topic.subject.track.slug session.topic.subject.slug session.topic.slug %}?retry_session={{ session.pk }}">Retry only the questions you missed</a></p></section>
 {% for attempt in attempts %}<article style="border:1px solid #ddd;border-radius:12px;padding:1rem;margin:1rem 0">
 <h2>{{ forloop.counter }}. {{ attempt.question.prompt }}</h2>
 <p><strong>Your answer:</strong> {{ attempt.selected_answer }}</p>
