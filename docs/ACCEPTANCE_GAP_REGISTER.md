@@ -110,3 +110,11 @@ The owner approved the cohort invite-code approach, no Telegram integration (Wha
 - Registration and login templates were redesigned from compressed one-line markup into clear mobile-first intro/panel hierarchy, explicit account recovery and invite-code routes, and privacy/recovery guidance. Shared account-form styles improve field spacing, help/error readability and mobile submit behavior.
 - Commits: `6fcc92e` registration content, `a673588` login content, `c08c075` account form styles, `8cca723` registration styling, `b6faee1` login styling.
 - These are template/design improvements; live registration, login, error-state, keyboard and Android checks remain acceptance tasks. Latest workflow runs are pending/in progress and no claim of green is made for this commit series yet.
+
+
+## Public landing and account entry UI pass (2026-12-19)
+
+- Public landing page reorganized into a clearer hero, two-track cards, supportive-learning principles and educational-scope disclaimer. Wording follows handoff positioning and boundaries: not official NMCN, not clinical decision support, not a guarantee of exam success; no invented exam weights or official curriculum assertions.
+- Added automated landing-page assertions for track names, invite/login paths, privacy/pressure principles, academic review and disclaimer. Registration/login received the previous mobile-first hierarchy and form spacing pass.
+- Commits: `dbc810f` (landing page), `210ae7f` (styles), `baa9c38` (landing acceptance test).
+- Automated workflows are currently queued/in progress for the newest commits; not yet certified green. Real public/account journey and Android screen testing remain required.
