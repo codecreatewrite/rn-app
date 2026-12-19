@@ -190,7 +190,7 @@ class StudyLibraryTests(TestCase):
         from django.contrib.auth import get_user_model
         from practice.models import PracticeSession
         user = get_user_model().objects.create_user(username="topic-practicer", password="safe-test-password", cohort=self.cohort)
-        other = get_user_model().objects.create_user(username="other-practicer", password="safe-test-password")
+        other = get_user_model().objects.create_user(username="other-practicer", password="safe-test-password", cohort=self.cohort)
         PracticeSession.objects.create(user=user, topic=self.topic, status=PracticeSession.Status.COMPLETED, question_count=4, score=3)
         PracticeSession.objects.create(user=other, topic=self.topic, status=PracticeSession.Status.COMPLETED, question_count=4, score=2)
         draft_topic = Topic.objects.create(subject=self.subject, title="Draft practice topic", slug="draft-practice", is_published=False) 
