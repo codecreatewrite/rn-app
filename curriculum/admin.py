@@ -13,7 +13,7 @@ class TopicInline(admin.TabularInline):
 
 
 @admin.register(Track)
-class TrackAdmin(admin.ModelAdmin):
+class TrackAdmin(SuperuserOnlyAdminMixin, admin.ModelAdmin):
     list_display = ("name", "slug", "is_active", "display_order")
     list_filter = ("is_active",)
     search_fields = ("name", "description")
@@ -22,7 +22,7 @@ class TrackAdmin(admin.ModelAdmin):
 
 
 @admin.register(Subject)
-class SubjectAdmin(admin.ModelAdmin):
+class SubjectAdmin(SuperuserOnlyAdminMixin, admin.ModelAdmin):
     list_display = ("name", "track", "is_active", "display_order")
     list_filter = ("track", "is_active")
     search_fields = ("name", "description")
@@ -31,7 +31,7 @@ class SubjectAdmin(admin.ModelAdmin):
 
 
 @admin.register(Topic)
-class TopicAdmin(admin.ModelAdmin):
+class TopicAdmin(SuperuserOnlyAdminMixin, admin.ModelAdmin):
     list_display = ("title", "subject", "is_published", "display_order", "estimated_minutes")
     list_filter = ("is_published", "subject__track", "subject")
     search_fields = ("title", "summary", "learning_objectives")
@@ -49,7 +49,7 @@ class ResourceProvenanceInline(admin.StackedInline):
 
 
 @admin.register(StudyResource)
-class StudyResourceAdmin(admin.ModelAdmin):
+class StudyResourceAdmin(SuperuserOnlyAdminMixin, admin.ModelAdmin):
     list_display = ("title", "topic", "submitted_by", "resource_type", "status", "created_at")
     list_filter = ("status", "resource_type", "topic__subject__track")
     search_fields = ("title", "description", "submitted_by__username")
@@ -60,7 +60,7 @@ class StudyResourceAdmin(admin.ModelAdmin):
 
 
 @admin.register(Announcement)
-class AnnouncementAdmin(admin.ModelAdmin):
+class AnnouncementAdmin(SuperuserOnlyAdminMixin, admin.ModelAdmin):
     list_display = ("title", "created_by", "is_published", "created_at")
     list_filter = ("is_published", "created_at")
     search_fields = ("title", "body")
@@ -71,7 +71,7 @@ from .models import StudyFocus
 
 
 @admin.register(StudyFocus)
-class StudyFocusAdmin(admin.ModelAdmin):
+class StudyFocusAdmin(SuperuserOnlyAdminMixin, admin.ModelAdmin):
     list_display = ("title", "mode", "updated_at")
     readonly_fields = ("updated_at",)
 
