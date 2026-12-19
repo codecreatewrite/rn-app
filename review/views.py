@@ -107,29 +107,40 @@ def review_submission(request, item_type, item_id, decision):
         messages.error(request, "Add a clear correction note so the contributor knows what to revise.")
         return redirect("review:dashboard")
     now = timezone.now()
-    # Lock the pending item and commit its status change together with the audit
-    # record. Concurrent reviewers must not act on the same submission twice
-    # or leave an unaudited status change behind.
+    # Compare-and-set the pending status inside one transaction. This is safe
+    # on PostgreSQL and remains reliable on SQLite, where row-level locks are
+    # not enforced: duplicate/stale reviewer posts can only win one transition.
     with transaction.atomic():
         if item_type == "discussion":
-            item = get_object_or_404(
-                TopicDiscussionPost.objects.select_for_update(),
+            model = TopicDiscussionPost
+            status_map = {
+                "approve": TopicDiscussionPost.Status.PUBLISHED,
+                "reject": TopicDiscussionPost.Status.REJECTED,
+                "correction": TopicDiscussionPost.Status.CORRECTION,
+            }
+            updated = model.objects.filter(
                 pk=item_id, status=TopicDiscussionPost.Status.REVIEW,
+            ).update(
+                status=status_map[decision], reviewed_by=request.user,
+                reviewed_at=now, review_note=review_note,
             )
-            item.status = {"approve": TopicDiscussionPost.Status.PUBLISHED, "reject": TopicDiscussionPost.Status.REJECTED, "correction": TopicDiscussionPost.Status.CORRECTION}[decision]
-            item.reviewed_by, item.reviewed_at, item.review_note = request.user, now, review_note
-            item.save(update_fields=["status", "reviewed_by", "reviewed_at", "review_note"])
         elif item_type == "question":
-            item = get_object_or_404(
-                Question.objects.select_for_update(),
+            model = Question
+            status_map = {
+                "approve": Question.Status.PUBLISHED,
+                "reject": Question.Status.REJECTED,
+                "correction": Question.Status.CORRECTION,
+            }
+            updated = model.objects.filter(
                 pk=item_id, status=Question.Status.REVIEW,
+            ).update(
+                status=status_map[decision], review_note=review_note,
+                reviewed_by=request.user, reviewed_at=now, updated_at=now,
             )
-            item.status = {"approve": Question.Status.PUBLISHED, "reject": Question.Status.REJECTED, "correction": Question.Status.CORRECTION}[decision]
-            item.review_note, item.reviewed_by, item.reviewed_at = review_note, request.user, now
-            item.save(update_fields=["review_note", "reviewed_by", "reviewed_at", "updated_at"])
         else:
+            model = StudyResource
             item = get_object_or_404(
-                StudyResource.objects.select_for_update(),
+                model.objects.select_related("provenance"),
                 pk=item_id, status=StudyResource.Status.REVIEW,
             )
             if decision == "approve":
@@ -139,13 +150,24 @@ def review_submission(request, item_type, item_id, decision):
                     return redirect("review:dashboard")
                 provenance.rights_checked, provenance.reviewed_by, provenance.reviewed_at = True, request.user, now
                 provenance.save(update_fields=["rights_checked", "reviewed_by", "reviewed_at"])
-                item.status = StudyResource.Status.PUBLISHED
-            elif decision == "reject":
-                item.status = StudyResource.Status.REJECTED
-            else:
-                item.status = StudyResource.Status.CORRECTION
-            item.review_note, item.reviewed_by, item.reviewed_at = review_note, request.user, now
-            item.save(update_fields=["review_note", "reviewed_by", "reviewed_at", "updated_at"])
+            status_map = {
+                "approve": StudyResource.Status.PUBLISHED,
+                "reject": StudyResource.Status.REJECTED,
+                "correction": StudyResource.Status.CORRECTION,
+            }
+            updated = model.objects.filter(
+                pk=item_id, status=StudyResource.Status.REVIEW,
+            ).update(
+                status=status_map[decision], review_note=review_note,
+                reviewed_by=request.user, reviewed_at=now, updated_at=now,
+            )
+        if not updated:
+            # Return 404 for stale forms: a pending item has already received
+            # a decision, and must not be silently changed or audited again.
+            get_object_or_404(model, pk=item_id, status=model.Status.REVIEW)
+            messages.error(request, "This submission is no longer awaiting review.")
+            return redirect("review:dashboard")
+        item = model.objects.get(pk=item_id)
         ContentReviewDecision.objects.create(content_object=item, reviewer=request.user, decision={
             "approve": ContentReviewDecision.Decision.APPROVED,
             "reject": ContentReviewDecision.Decision.REJECTED,
