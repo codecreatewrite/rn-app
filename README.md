@@ -93,7 +93,7 @@ Site admins can suspend a member from **Admin → Users** by clearing the user's
 
 The login page links to `/accounts/password-reset/`. Reset email uses the console backend locally. For production delivery, configure SMTP variables in Render: `DJANGO_EMAIL_HOST`, `DJANGO_EMAIL_PORT`, `DJANGO_EMAIL_HOST_USER`, `DJANGO_EMAIL_HOST_PASSWORD`, `DJANGO_EMAIL_USE_TLS`, and a verified `DJANGO_DEFAULT_FROM_EMAIL`. Without SMTP credentials, reset messages are logged to the console and will not reach learners. Verify the provider's free tier and delivery before pilot. See `docs/PASSWORD_RECOVERY_SETUP.md`.
 
-`render.yaml` is an initial blueprint; configure the Supabase connection string and actual Render hostname in service environment variables.
+`render.yaml` is an initial blueprint; configure the Supabase connection string and actual Render hostname in service environment variables. It also sets production HTTPS redirect and secure session/CSRF cookies. The Django settings trust Render's `X-Forwarded-Proto` HTTPS signal; keep these flags enabled only behind a correctly configured HTTPS reverse proxy. Local `.env.example` keeps them off for local HTTP development.
 
 ## Question and resource review workflow
 
