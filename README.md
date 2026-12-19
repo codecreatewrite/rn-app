@@ -41,6 +41,12 @@ This is **not yet a completed pilot-ready release**. The build is continuing aga
 
 Free services can sleep, pause, or have limits; monitoring does not guarantee uninterrupted availability. File uploads are not enabled; the pilot currently catalogues external links. Persistent storage for future uploads, backups/restore, production security and real deployment behaviour still need explicit validation before pilot launch.
 
+## Schema migrations and database rollout
+
+Every custom Django app now has tracked initial migration files generated from the current model definitions. CI checks for model/migration drift, applies migrations to a fresh database, then runs the full test suite. Commit future schema changes as migrations; do not rely on `migrate --run-syncdb` or implicit table creation.
+
+For a brand-new database, run `python manage.py migrate` normally. If a database was previously created by this app before tracked migrations existed (tables were created via unmigrated-app sync), take a verified backup first, inspect its schema, and use `python manage.py migrate --fake-initial` for the initial migration rollout only when existing tables/columns genuinely match the migration definitions. Verify `showmigrations`, app behavior and a restore path before normal deploys. Never use `--fake` to bypass a failed migration or on a database with uncertain schema. After this one-time adoption, use normal `python manage.py migrate` for each release.
+
 ## Local development
 
 1. Install Python 3.11+ and create a virtual environment.
