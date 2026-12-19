@@ -18,3 +18,7 @@ class SmokeTests(TestCase):
         self.assertIn("--shadow:0 8px 26px rgba(19,54,43,.06)}", stylesheet)
         self.assertIn("@media(max-width:560px)", stylesheet)
         self.assertIn(":focus-visible{outline:3px solid", stylesheet)
+        self.assertIn("details>summary{font-weight:750;cursor:pointer}", stylesheet)
+        self.assertIn("table{display:block;max-width:100%;overflow-x:auto", stylesheet)
+        self.assertIn("form button+button", stylesheet)
+        self.assertIn("blockquote{margin:1rem 0", stylesheet)
