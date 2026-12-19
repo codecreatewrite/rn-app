@@ -107,7 +107,6 @@ class MemberRegistrationTests(TestCase):
         self.assertEqual(member.cohort, self.cohort)
 
 
-
 @override_settings(RN_CLASS_INVITE_CODE="")
 class ClosedEnrollmentTests(TestCase):
     def setUp(self):
@@ -120,6 +119,8 @@ class ClosedEnrollmentTests(TestCase):
     def test_closed_registration_preserves_existing_member_access(self):
         self.client.force_login(self.existing)
         self.assertEqual(self.client.get(reverse("dashboard")).status_code, 200)
+        self.client.logout()
+
         response = self.client.post(self.url, {
             "username": "newmember", "email": "member@example.com",
             "display_name": "New Member", "class_invite_code": "some-code",
