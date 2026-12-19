@@ -27,11 +27,11 @@ This register reconciles the handoff ZIP v0.1 with the current `main` branch. It
 - Django Admin owner operations panel is now rendered only for superusers. Ordinary staff can still reach Django Admin's generic index where Django permits it, but do not receive the RN Collective owner operations links; underlying sensitive model admins remain superuser-only.
 - `docs/PILOT_ACCEPTANCE_RUNBOOK.md` and `docs/DATABASE_MIGRATION_RUNBOOK.md` document role setup, pilot flows, migration adoption, backup and recovery.
 
-## Latest CI evidence
+## Latest CI evidence (2026-12-19)
 
-- The earlier fully green baseline was `95a4c36`; it is historical and does not validate the subsequent learner UI, admin-home, partial-save or feedback-screen changes.
-- Latest candidate commits are being validated by GitHub Actions. Update this section only after Django CI, Django checks and CodeQL all complete successfully against the exact same final candidate SHA; cancelled runs are not evidence.
-- Green CI confirms automated checks on that commit; it does not replace deployment, real Android, SMTP, backup/restore, content-rights or cross-role manual acceptance.
+- Exact candidate commit `ff94a05` (`Extend self-review prevention test to discussion submissions`) has all three GitHub Actions workflows completed successfully: Django checks run `50520723015`, CodeQL Security Analysis run `50520722650`, and Django CI run `50520722572`.
+- Django CI's full test job completed successfully; the review self-decision status-transition fixes and regression coverage are now CI-verified on this exact SHA.
+- Green CI confirms automated checks on this commit only. It does not replace deployment, real Android, SMTP delivery, backup/restore, content-rights verification or cross-role manual acceptance. Do not call the app pilot-ready yet.
 
 ## Acceptance gaps before pilot
 
