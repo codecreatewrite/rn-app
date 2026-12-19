@@ -13,6 +13,36 @@
     </div>
   </section>
 
+
+  <section>
+    <h2>Learner question-quality reports</h2>
+    <p class="muted">Private learner reports help identify clarity, answer-key, rationale, source or currency concerns. Ratings are not correctness votes. Investigate evidence before deciding; learner reports never publish edits or alter historic attempts.</p>
+    <div class="stats"><div class="stat"><p class="muted">Open / investigating</p><strong>{{ quality_feedback_count }}</strong></div></div>
+    {% for report in quality_feedback %}
+      <article class="card">
+        <p class="muted">{{ report.question.topic.title }} · Question #{{ report.question.pk }} · Reporter {{ report.learner.username }} · {{ report.updated_at|date:"M j, Y" }}</p>
+        <h3>{{ report.question.prompt }}</h3>
+        <p><strong>Clarity/usefulness rating:</strong> {{ report.rating }} / 5</p>
+        <p><strong>Concern:</strong> {{ report.get_concern_display }}</p>
+        <p><strong>Details:</strong> {{ report.details|default:"No additional details" }}</p>
+        <p><strong>Suggested correction:</strong> {{ report.suggested_correction|default:"None suggested" }}</p>
+        <p><strong>Supporting source:</strong> {{ report.supporting_source|default:"None supplied" }}</p>
+        <p><strong>Status:</strong> {{ report.get_review_status_display }}</p>
+        <div class="review-actions">
+          <form method="post" action="{% url 'review:quality_feedback_action' report.pk 'investigate' %}">{% csrf_token %}
+            <label>Investigation note (optional)<input name="reviewer_note" maxlength="1000"></label><button type="submit" class="secondary">Mark investigating</button>
+          </form>
+          <form method="post" action="{% url 'review:quality_feedback_action' report.pk 'resolve' %}">{% csrf_token %}
+            <label>Finding / reason (required)<textarea name="reviewer_note" maxlength="1000" required></textarea></label><button type="submit">Resolve — question unchanged</button>
+          </form>
+          <form method="post" action="{% url 'review:quality_feedback_action' report.pk 'action' %}">{% csrf_token %}
+            <label>Editorial action (required)<textarea name="reviewer_note" maxlength="1000" required></textarea></label><button type="submit" class="danger">Take question out of practice for re-review</button>
+          </form>
+        </div>
+      </article>
+    {% empty %}<div class="card"><p>No learner quality reports waiting for investigation.</p></div>{% endfor %}
+  </section>
+
   <section>
     <h2>Questions awaiting review</h2>
     <p class="muted">Confirm the answer and rationale are academically sound. Treat past-paper claims as unverified until the source details can be checked.</p>
