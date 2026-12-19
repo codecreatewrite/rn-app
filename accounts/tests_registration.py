@@ -98,7 +98,6 @@ class MemberRegistrationTests(TestCase):
         member = get_user_model().objects.get(username="newmember")
         self.assertEqual(member.cohort, self.cohort)
 
-    @override_settings(RN_CLASS_INVITE_CODE="")
     def test_owner_can_close_new_enrollment_without_disabling_existing_member_access(self):
         existing = get_user_model().objects.create_user(
             username="already-enrolled",
@@ -108,7 +107,8 @@ class MemberRegistrationTests(TestCase):
         self.client.force_login(existing)
         self.assertEqual(self.client.get(reverse("dashboard")).status_code, 200)
 
-        response = self.client.post(self.url, self.valid_payload())
+        with override_settings(RN_CLASS_INVITE_CODE=""):
+            response = self.client.post(self.url, self.valid_payload())
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "class invite code is not valid")
         self.assertTrue(get_user_model().objects.filter(pk=existing.pk).exists())
