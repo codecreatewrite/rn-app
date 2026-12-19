@@ -29,8 +29,8 @@ This register reconciles the handoff ZIP v0.1 with the current `main` branch. It
 
 ## Latest CI evidence (2026-12-19)
 
-- Exact candidate commit `ff94a05` (`Extend self-review prevention test to discussion submissions`) has all three GitHub Actions workflows completed successfully: Django checks run `50520723015`, CodeQL Security Analysis run `50520722650`, and Django CI run `50520722572`.
-- Django CI's full test job completed successfully; the review self-decision status-transition fixes and regression coverage are now CI-verified on this exact SHA.
+- Exact latest documentation commit `487b6d2` (`Record green CI evidence for reviewer workflow candidate`) has all three GitHub Actions workflows completed successfully: Django CI run `50521549207`, CodeQL Security Analysis run `50521549192`, and Django checks run `50521549126`.
+- Its parent implementation commit `ff94a05` also passed all three workflows: Django checks run `50520723015`, CodeQL run `50520722650`, Django CI run `50520722572`. The reviewer status-transition fix and question/resource/discussion self-review regression tests are validated.
 - Green CI confirms automated checks on this commit only. It does not replace deployment, real Android, SMTP delivery, backup/restore, content-rights verification or cross-role manual acceptance. Do not call the app pilot-ready yet.
 
 ## Acceptance gaps before pilot
