@@ -33,6 +33,25 @@ def my_discussions(request):
     return render(request, "curriculum/my_discussions.html", {"posts": posts})
 
 
+
+@login_required
+def revise_discussion(request, post_id):
+    post = get_object_or_404(TopicDiscussionPost, pk=post_id, submitted_by=request.user, status=TopicDiscussionPost.Status.CORRECTION)
+    if request.method == "POST":
+        title = request.POST.get("title", "").strip() if post.parent_id is None else ""
+        body = request.POST.get("body", "").strip()
+        if (post.parent_id is None and not title) or not body or len(title) > 180 or len(body) > 5000:
+            messages.error(request, "Please provide a valid title and message within the length limits.")
+        else:
+            post.title = title
+            post.body = body
+            post.status = TopicDiscussionPost.Status.REVIEW
+            post.save(update_fields=["title", "body", "status"])
+            messages.success(request, "Your revised contribution has been resubmitted for review and remains hidden until approval.")
+            return redirect("curriculum:my_discussions")
+    return render(request, "curriculum/revise_discussion.html", {"post": post})
+
+
 @login_required
 @require_POST
 def report_discussion_post(request, post_id):
