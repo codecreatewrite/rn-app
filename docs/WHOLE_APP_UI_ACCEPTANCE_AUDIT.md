@@ -23,6 +23,9 @@ Source basis: handoff `ACCEPTANCE_TESTS.md`, `MVP_SPEC.md`, and `BUILD_PLAN.md`;
 - Learner feedback form/history has privacy and sensitive-data guidance, ownership checks and status display. Question-quality feedback uses a rating fieldset/legend and describes ratings as clarity/usefulness rather than correctness.
 - Django Admin includes an RN owner operations panel only for superusers; automated tests verify ordinary staff do not see owner controls. This does not mean real device/admin usability has been accepted.
 
+
+- Study-track browsing, subject outline and topic study-guide screens received a dedicated visual hierarchy pass: connected-track framing, active-subject-only browsing and empty states, topic cards/actions, private practice-activity language with a clear no-mastery caveat, and more legible topic objectives/resources/contribution/navigation sections. Tests cover active-subject filtering, empty track state and the revised practice indicator. This remains template/CSS-level evidence; actual Android and accessibility acceptance is still open.
+
 ## Screen inventory — mark only after hands-on test
 ### Public and account
 - [ ] Home/landing: purpose, cohort restriction and login/register actions are clear.
