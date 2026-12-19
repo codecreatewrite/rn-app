@@ -73,6 +73,26 @@ class SavedPracticeHistoryTests(TopicQuizTests):
         self.client.login(username='learner', password='safe-test-pass-123')
         self.assertEqual(self.client.get('/practice/history/').status_code, 200)
 
+    def test_completed_review_uses_question_version_seen_during_attempt(self):
+        self.client.post(self.url, {f"question_{self.published.pk}": "1"})
+        session = PracticeSession.objects.get(user=self.user, status=PracticeSession.Status.COMPLETED)
+
+        self.published.prompt = "Edited question prompt"
+        self.published.options = ["Changed answer A", "Changed answer B", "Changed answer C"]
+        self.published.correct_option = 0
+        self.published.explanation = "Edited explanation"
+        self.published.source_title = "Edited source"
+        self.published.save()
+
+        response = self.client.get(reverse("practice:session_review", args=[session.pk]))
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Which is a sign of dehydration?")
+        self.assertContains(response, "Dry mucous membranes")
+        self.assertContains(response, "Reduced fluid volume can cause dry mucous membranes.")
+        self.assertNotContains(response, "Edited question prompt")
+        self.assertNotContains(response, "Changed answer A")
+        self.assertNotContains(response, "Edited explanation")
+
 
 class ResumablePracticeTests(TopicQuizTests):
     def setUp(self):
