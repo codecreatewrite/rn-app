@@ -1,6 +1,8 @@
 from django.conf import settings
 from django.test import SimpleTestCase, override_settings
 
+from config.settings import email_backend_for_configuration
+
 
 class ProductionSecurityConfigurationTests(SimpleTestCase):
     def test_security_headers_and_protective_middleware_are_present(self):
@@ -33,6 +35,20 @@ class ProductionSecurityConfigurationTests(SimpleTestCase):
         self.assertEqual(settings.SECURE_HSTS_SECONDS, 0)
         self.assertFalse(settings.SECURE_HSTS_INCLUDE_SUBDOMAINS)
         self.assertFalse(settings.SECURE_HSTS_PRELOAD)
+
+    def test_password_reset_email_backend_never_prints_tokens_in_production_logs(self):
+        self.assertEqual(
+            email_backend_for_configuration(False, "", "", ""),
+            "django.core.mail.backends.dummy.EmailBackend",
+        )
+        self.assertEqual(
+            email_backend_for_configuration(True, "", "", ""),
+            "django.core.mail.backends.console.EmailBackend",
+        )
+        self.assertEqual(
+            email_backend_for_configuration(False, "smtp.example.org", "sender", "secret"),
+            "django.core.mail.backends.smtp.EmailBackend",
+        )
 
     def test_allowed_hosts_are_explicit_not_wildcard(self):
         self.assertTrue(settings.ALLOWED_HOSTS)
