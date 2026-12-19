@@ -27,6 +27,7 @@ class OwnerOnlyAdminBoundaryTests(TestCase):
             reverse("admin:curriculum_studyresource_changelist"),
             reverse("admin:curriculum_announcement_changelist"),
             reverse("admin:curriculum_studyfocus_changelist"),
+            reverse("admin:curriculum_learnerfeedback_changelist"),
             reverse("admin:questions_question_changelist"),
             reverse("admin:practice_practicesession_changelist"),
         ]
@@ -68,3 +69,14 @@ class OwnerOnlyAdminBoundaryTests(TestCase):
                 self.assertFalse(model_admin.has_add_permission(request))
                 self.assertFalse(model_admin.has_change_permission(request))
                 self.assertFalse(model_admin.has_delete_permission(request))
+
+    def test_owner_feedback_inbox_can_update_status_but_not_submission_content(self):
+        from django.contrib import admin
+        from curriculum.models import LearnerFeedback
+
+        model_admin = admin.site._registry[LearnerFeedback]
+        self.assertIn("status", model_admin.get_fields(self.client.request().wsgi_request) if False else model_admin.fields or ())
+        self.assertEqual(
+            set(model_admin.readonly_fields),
+            {"submitted_by", "category", "message", "created_at", "updated_at"},
+        )
