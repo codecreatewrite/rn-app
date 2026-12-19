@@ -36,6 +36,9 @@ class QuestionAttempt(models.Model):
     question = models.ForeignKey(Question, on_delete=models.PROTECT, related_name="attempts")
     selected_option = models.PositiveSmallIntegerField()
     is_correct = models.BooleanField()
+    # Immutable content as seen when the learner answered; protects historical review
+    # when a published question is subsequently edited by an administrator.
+    question_snapshot = models.JSONField(default=dict, blank=True)
     answered_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
