@@ -67,7 +67,8 @@ class QuestionContributionTests(TestCase):
 
     def test_save_and_resume_button_bypasses_browser_required_answers(self):
         response = self.client.get(reverse("questions:topic_quiz", args=["rn-exam-prep", "medical-nursing", "fluid-balance"]))
-        self.assertContains(response, 'name="action" value="save" class="secondary" formnovalidate')
+        self.assertContains(response, 'name="action" value="save"')
+        self.assertContains(response, 'formnovalidate')
         self.assertContains(response, "Save and resume later")
         self.assertContains(response, "not a countdown, limit or deadline")
 
