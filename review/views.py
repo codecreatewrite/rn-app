@@ -9,6 +9,7 @@ from django.views.decorators.http import require_POST
 
 from curriculum.models import StudyResource, TopicDiscussionPost
 from questions.models import Question
+from .models import QuestionReviewDecision
 
 REVIEWER_GROUP_NAME = "Content Reviewers"
 
@@ -81,5 +82,15 @@ def review_submission(request, item_type, item_id, decision):
         else:
             item.status = StudyResource.Status.REJECTED
     item.save(update_fields=["status", "updated_at"])
+    if item_type == "question":
+        QuestionReviewDecision.objects.create(
+            question=item,
+            reviewer=request.user,
+            decision=(
+                QuestionReviewDecision.Decision.APPROVED
+                if decision == "approve"
+                else QuestionReviewDecision.Decision.REJECTED
+            ),
+        )
     messages.success(request, f"Submission {'approved and published' if decision == 'approve' else 'rejected'}.")
     return redirect("review:dashboard")
