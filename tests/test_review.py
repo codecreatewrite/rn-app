@@ -1,5 +1,6 @@
 from django.contrib.auth.models import Group
 from django.test import TestCase
+from django.utils import timezone
 from django.urls import reverse
 
 from accounts.models import User, Cohort
@@ -160,6 +161,8 @@ class SubmissionReviewTests(TestCase):
     def test_contributor_can_revise_correction_requested_question(self):
         self.question.status = Question.Status.CORRECTION
         self.question.review_note = "Please improve explanation."
+        self.question.reviewed_by = self.reviewer
+        self.question.reviewed_at = timezone.now()
         self.question.save()
         self.client.login(username="learner", password="safe-test-pass-123")
         revise_url = reverse("questions:revise_question", args=[self.question.pk])
@@ -176,11 +179,19 @@ class SubmissionReviewTests(TestCase):
         self.assertEqual(self.question.prompt, "Revised question prompt?")
         self.assertEqual(self.question.review_note, "Please improve explanation.")
         self.assertEqual(self.question.submitted_by, self.learner)
+        self.assertIsNone(self.question.reviewed_by)
+        self.assertIsNone(self.question.reviewed_at)
 
     def test_contributor_can_revise_resource_and_rights_after_correction(self):
         self.resource.status = StudyResource.Status.CORRECTION
         self.resource.review_note = "Please add a fuller rights note."
+        self.resource.reviewed_by = self.reviewer
+        self.resource.reviewed_at = timezone.now()
         self.resource.save()
+        self.provenance.rights_checked = True
+        self.provenance.reviewed_by = self.reviewer
+        self.provenance.reviewed_at = timezone.now()
+        self.provenance.save()
         self.client.login(username="learner", password="safe-test-pass-123")
         revise_url = reverse("curriculum:revise_resource", args=[self.resource.pk])
         self.assertEqual(self.client.get(revise_url).status_code, 200)
@@ -199,9 +210,13 @@ class SubmissionReviewTests(TestCase):
         self.assertEqual(self.resource.review_note, "Please add a fuller rights note.")
         self.assertEqual(self.provenance.author_or_organisation, "Updated publisher")
         self.assertFalse(self.provenance.rights_checked)
+        self.assertIsNone(self.resource.reviewed_by)
+        self.assertIsNone(self.resource.reviewed_at)
+        self.assertIsNone(self.provenance.reviewed_by)
+        self.assertIsNone(self.provenance.reviewed_at)
 
     def test_contributor_can_revise_discussion_after_correction(self):
-        post = TopicDiscussionPost.objects.create(topic=self.topic, submitted_by=self.learner, title="Original title", body="Original body", status=TopicDiscussionPost.Status.CORRECTION, review_note="Please clarify your source.")
+        post = TopicDiscussionPost.objects.create(topic=self.topic, submitted_by=self.learner, title="Original title", body="Original body", status=TopicDiscussionPost.Status.CORRECTION, review_note="Please clarify your source.", reviewed_by=self.reviewer, reviewed_at=timezone.now())
         self.client.login(username="learner", password="safe-test-pass-123")
         revise_url = reverse("curriculum:revise_discussion", args=[post.pk])
         self.assertEqual(self.client.get(revise_url).status_code, 200)
@@ -212,6 +227,8 @@ class SubmissionReviewTests(TestCase):
         self.assertEqual(post.title, "Revised title")
         self.assertEqual(post.body, "Revised body with source context.")
         self.assertEqual(post.review_note, "Please clarify your source.")
+        self.assertIsNone(post.reviewed_by)
+        self.assertIsNone(post.reviewed_at)
 
     def test_contributor_dashboard_data_is_private_to_owner(self):
         other = User.objects.create_user(username="another-learner", password="safe-test-pass-123", cohort=self.cohort)
