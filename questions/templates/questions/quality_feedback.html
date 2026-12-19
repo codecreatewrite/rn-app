@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Question feedback · RN Collective{% endblock %}
+{% block content %}
+<main class="page narrow">
+  <p><a href="{% url 'curriculum:topic_detail' question.topic.subject.track.slug question.topic.subject.slug question.topic.slug %}">← Back to topic</a></p>
+  <section class="intro"><p class="eyebrow">Class quality review</p><h1>Question feedback</h1>
+    <p>Help the class improve this question. Ratings describe clarity and usefulness, not correctness. Authorized reviewers investigate reports; they never change the answer key automatically.</p></section>
+  <article class="card"><p class="muted">{{ question.topic.title }} · Reviewed question</p><h2>{{ question.prompt }}</h2>
+    <ol>{% for option in question.options %}<li>{{ option }}</li>{% endfor %}</ol>
+    <p><strong>Current explanation:</strong> {{ question.explanation }}</p>
+    <p class="muted"><small>{{ question.get_origin_display }}{% if question.source_title %} · {{ question.source_title }}{% endif %}</small></p></article>
+  {% if existing_feedback %}<section class="panel"><h2>Your previous feedback</h2><p>Status: <span class="status">{{ existing_feedback.get_review_status_display }}</span></p>
+    {% if existing_feedback.reviewer_note %}<p><strong>Reviewer update:</strong> {{ existing_feedback.reviewer_note }}</p>{% endif %}
+    <p>Update your report below if needed. Updates return it to the review queue.</p></section>{% endif %}
+  <section class="panel"><h2>{% if existing_feedback %}Update feedback{% else %}Share feedback{% endif %}</h2>
+    <form method="post">{% csrf_token %}{{ form.as_p }}
+      <p class="muted">Your report is visible to authorized reviewers, not classmates. Do not include patient-identifiable details, private records, passwords, or confidential information.</p>
+      <button type="submit">Send for academic review</button></form></section>
+</main>
+{% endblock %}
