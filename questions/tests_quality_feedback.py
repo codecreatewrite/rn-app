@@ -62,3 +62,18 @@ class QuestionQualityFeedbackTests(TestCase):
         self.assertEqual(feedback.rating, 4)
         self.assertEqual(feedback.review_status, QuestionQualityFeedback.ReviewStatus.OPEN)
         self.assertEqual(feedback.reviewer_note, "")
+
+    def test_suspended_learner_cannot_submit_quality_feedback_with_existing_session(self):
+        self.client.force_login(self.learner)
+        self.learner.is_active = False
+        self.learner.save(update_fields=["is_active"])
+        response = self.client.get(reverse("questions:quality_feedback", args=[self.question.pk]))
+        self.assertEqual(response.status_code, 302)
+        self.assertIn(reverse("login"), response.url)
+
+    def test_logged_in_non_cohort_user_cannot_submit_quality_feedback(self):
+        outsider = User.objects.create_user(username="outsider", password="safe-test-password")
+        self.client.force_login(outsider)
+        response = self.client.get(reverse("questions:quality_feedback", args=[self.question.pk]))
+        self.assertEqual(response.status_code, 302)
+        self.assertIn(reverse("accounts:eligibility_required"), response.url)
