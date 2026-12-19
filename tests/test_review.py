@@ -162,7 +162,7 @@ class SubmissionReviewTests(TestCase):
         self.assertEqual(self.client.get(revise_url).status_code, 200)
         response = self.client.post(revise_url, {
             "topic": self.topic.pk, "prompt": "Revised question prompt?",
-            "options_text": "Option A\\nOption B", "correct_answer_number": "2",
+            "options_text": "Option A\nOption B", "correct_answer_number": "2",
             "explanation": "Improved explanation.", "source_title": "Source update",
             "source_url": "https://example.com/source",
         })
