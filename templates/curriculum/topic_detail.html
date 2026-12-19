@@ -8,6 +8,7 @@
 {% if objectives %}<section><h2>Learning objectives</h2><ul>{% for objective in objectives %}<li>{{ objective }}</li>{% endfor %}</ul></section>{% endif %}
 <p><a href="{% url 'questions:topic_quiz' topic.subject.track.slug topic.subject.slug topic.slug %}">Practice reviewed questions for this topic →</a></p>
 <p><a href="{% url 'questions:contribute_question' %}">Contribute a practice question for class review →</a></p>
+<p><a href="{% url 'curriculum:topic_discussion' topic.subject.track.slug topic.subject.slug topic.slug %}">Ask a question or discuss this topic with classmates →</a></p>
 {% include "curriculum/topic_resources.html" %}
 <p><a href="{% url 'curriculum:contribute_resource' %}">Share notes or a resource for this topic</a></p>
 <nav aria-label="Topic navigation" style="display:flex;justify-content:space-between;gap:1rem;margin-top:2rem">{% if previous_topic %}<a href="{% url 'curriculum:topic_detail' topic.subject.track.slug topic.subject.slug previous_topic.slug %}">← Previous: {{ previous_topic.title }}</a>{% else %}<span>First topic in this subject</span>{% endif %}{% if next_topic %}<a href="{% url 'curriculum:topic_detail' topic.subject.track.slug topic.subject.slug next_topic.slug %}">Next: {{ next_topic.title }} →</a>{% else %}<span>End of published topics</span>{% endif %}</nav>
