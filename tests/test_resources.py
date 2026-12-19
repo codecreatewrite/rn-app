@@ -63,6 +63,7 @@ class StudyResourceContributionTests(TestCase):
         ResourceProvenance.objects.create(
             resource=approved, author_or_organisation="Teaching team",
             source_access_notes="Class-approved link", rights_status=ResourceProvenance.RightsStatus.LINK_ONLY,
+            rights_notes="Use original hosted material; do not redistribute.",
             rights_checked=True,
         )
         StudyResource.objects.create(
@@ -76,7 +77,31 @@ class StudyResourceContributionTests(TestCase):
         }))
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "Approved study guide")
+        self.assertContains(response, "Class-approved link")
+        self.assertContains(response, "Use original hosted material; do not redistribute.")
+        self.assertContains(response, "Share link only")
         self.assertNotContains(response, "Unreviewed resource")
+
+    def test_study_library_shows_source_and_rights_for_published_resources(self):
+        resource = StudyResource.objects.create(
+            topic=self.topic, title="Approved library reference", description="Reviewed reading",
+            resource_url="https://example.com/reference", status=StudyResource.Status.PUBLISHED,
+        )
+        ResourceProvenance.objects.create(
+            resource=resource, author_or_organisation="Nursing Education Press",
+            edition="3rd edition", publication_date="2025",
+            source_access_notes="Publisher's public preview link.",
+            rights_status=ResourceProvenance.RightsStatus.LINK_ONLY,
+            rights_notes="Preview only; do not upload or share copied chapters.",
+            rights_checked=True,
+        )
+        response = self.client.get(reverse("curriculum:study_library"))
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Approved library reference")
+        self.assertContains(response, "Nursing Education Press")
+        self.assertContains(response, "Publisher&#x27;s public preview link.")
+        self.assertContains(response, "Preview only; do not upload or share copied chapters.")
+        self.assertContains(response, "Share link only")
 
     def test_submission_requires_source_access_details(self):
         data = {
