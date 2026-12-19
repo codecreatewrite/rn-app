@@ -39,7 +39,7 @@ class MemberRegistrationTests(TestCase):
         self.cohort.save(update_fields=["is_active"])
         response = self.client.post(self.url, self.valid_payload())
         self.assertEqual(response.status_code, 200)
-        self.assertContains(response, "enrollment is currently closed")
+        self.assertContains(response, "Class enrollment is closed until the owner configures exactly one active cohort.")
         self.assertFalse(get_user_model().objects.filter(username="newmember").exists())
 
     def test_code_is_not_rendered_in_registration_form(self):
