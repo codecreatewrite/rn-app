@@ -96,3 +96,10 @@ The owner approved the cohort invite-code approach, no Telegram integration (Wha
 - This is a structured acceptance plan, not evidence that screens have passed. Existing shared CSS, dashboard redesign and template-level tests remain incremental design work only.
 - Latest workflow evidence for commit `667174a`: Django checks run `50500482450` success and CodeQL run `50500482417` success. Django CI run `50500482458` is still in progress at this update; do not call this commit fully green until that run concludes successfully.
 - New UI audit doc commit: `bb81865`. Its own workflow checks must be observed before recording it as verified green.
+
+
+## Dashboard scroll usability improvement (2026-12-19)
+
+- Learner dashboard now includes keyboard-accessible in-page shortcut links for personal progress, resumable practice, recent practice and contribution/community areas; target sections have stable IDs and scroll margin. This improves navigation through the long, information-rich dashboard without deleting acceptance-required features or forcing a new layout decision.
+- Shared styling gives the shortcuts clear pill affordances and touch sizing; automated test asserts navigation labels and target IDs. Real Android/keyboard acceptance remains required.
+- Commits: `d98f2fd` (template), `c9003e1` (styles), `e6a1778` (test).
