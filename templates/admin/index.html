@@ -1,4 +1,19 @@
 {% extends "admin/index.html" %}
+{% block extrastyle %}{{ block.super }}
+<style>
+.rn-admin-guide{border:1px solid var(--hairline-color,#d8d8d8);border-radius:12px;overflow:hidden;margin-bottom:1.5rem;background:var(--body-bg,#fff)}
+.rn-admin-guide h2{margin:0;padding:1rem 1.2rem;background:var(--primary,#264b5d);color:#fff;font-size:1.15rem}
+.rn-admin-guide .description{padding:.5rem 1.2rem 0;max-width:900px;line-height:1.6}
+.rn-admin-guide table{width:100%;border-collapse:collapse;margin:0}
+.rn-admin-guide th,.rn-admin-guide td{padding:.85rem 1.2rem;border-top:1px solid var(--hairline-color,#d8d8d8);vertical-align:top;text-align:left}
+.rn-admin-guide th{width:34%;font-weight:700}
+.rn-admin-guide td{line-height:1.5}
+.rn-admin-guide th a{font-size:1rem}
+.rn-admin-guide tr:nth-child(even){background:var(--darkened-bg,#f7f7f7)}
+.rn-admin-guide .owner-safety-note{margin:1rem 1.2rem 1.2rem;padding:.85rem 1rem;border-left:4px solid #d6b66a;background:var(--darkened-bg,#f7f7f7);line-height:1.55}
+@media(max-width:680px){.rn-admin-guide table,.rn-admin-guide tbody,.rn-admin-guide tr,.rn-admin-guide th,.rn-admin-guide td{display:block;width:100%}.rn-admin-guide th{padding-bottom:.3rem;border-bottom:0}.rn-admin-guide td{padding-top:.2rem}.rn-admin-guide h2{line-height:1.3}}
+</style>
+{% endblock %}
 {% block content %}
 {% if user.is_superuser %}
 <div class="module rn-admin-guide">
@@ -6,7 +21,7 @@
   <div class="description">
     <p>Use these owner-only controls to manage class access, learning focus, reviewed content and private feedback. Content Reviewers should work from the dedicated review queue, not Django Admin.</p>
   </div>
-  <table>
+  <table class="rn-admin-ops-table">
     <tbody>
       <tr><th scope="row"><a href="/admin/accounts/cohort/">Class cohort and enrollment</a></th><td>Manage the target class record and eligibility settings. Keep invite secrets in environment configuration.</td></tr>
       <tr><th scope="row"><a href="/admin/curriculum/studyfocus/">Current study focus</a></th><td>Set Normal, Light or Pause Extras guidance for busy school periods.</td></tr>
@@ -16,7 +31,7 @@
       <tr><th scope="row"><a href="/health/">Service health</a></th><td>Check the app and database health endpoint; this is not a backup or uptime guarantee.</td></tr>
     </tbody>
   </table>
-  <p><strong>Owner safety:</strong> create or promote an administrator only through the documented <code>bootstrap_admin</code> command on the intended database. Do not grant superuser access to reviewers or learners.</p>
+  <p class="owner-safety-note"><strong>Owner safety:</strong> create or promote an administrator only through the documented <code>bootstrap_admin</code> command on the intended database. Do not grant superuser access to reviewers or learners.</p>
 </div>
 {% endif %}
 {{ block.super }}
