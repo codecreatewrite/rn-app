@@ -1,1 +1,22 @@
-{% extends "base.html" %}{% block title %}Log in · RN Collective{% endblock %}{% block content %}<main class="page narrow"><section class="card"><p class="eyebrow">Welcome back</p><h1>Log in</h1><p class="muted">Continue your private study progress and saved practice.</p><form method="post">{% csrf_token %}{{ form.as_p }}<button type="submit">Log in</button></form><p><a href="{% url 'password_reset' %}">Forgot your password?</a></p><p>New to the class space? <a href="{% url 'register' %}">Register with an invite code</a></p></section></main>{% endblock %}
+{% extends "base.html" %}
+{% block title %}Log in · RN Collective{% endblock %}
+{% block content %}
+<main class="page narrow">
+  <section class="intro">
+    <p class="eyebrow">Your class learning space</p>
+    <h1>Welcome back</h1>
+    <p>Sign in to continue your private study progress, saved questions and resumable practice.</p>
+  </section>
+  <section class="panel">
+    <form method="post">
+      {% csrf_token %}
+      {{ form.as_p }}
+      <button type="submit">Log in</button>
+    </form>
+    <div class="actions">
+      <a class="button secondary" href="{% url 'password_reset' %}">Forgot your password?</a>
+      <a href="{% url 'register' %}">Register with a class invite code</a>
+    </div>
+  </section>
+</main>
+{% endblock %}
