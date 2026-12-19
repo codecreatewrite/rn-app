@@ -1,21 +1,24 @@
 from django.test import TestCase
 from django.urls import reverse
 
-from accounts.models import User
+from accounts.models import User, Cohort
 from curriculum.models import Subject, Topic, Track
 from curriculum.resources import StudyResource
 
 
 class StudyResourceContributionTests(TestCase):
     def setUp(self):
+        cohort = Cohort.objects.create(name="RN Collective 400L", is_active=True)
+        self.user = User.objects.create_user(username="resourcecontributor", password="safe-test-pass-123", cohort=cohort)
+        self.client.login(username="resourcecontributor", password="safe-test-pass-123")
         track = Track.objects.create(name="RN Exam Prep", slug="rn-exam-prep")
         subject = Subject.objects.create(track=track, name="Adult Nursing", slug="adult-nursing")
         self.topic = Topic.objects.create(subject=subject, title="Fluid balance", slug="fluid-balance", is_published=True)
-        self.user = User.objects.create_user(username="resourcecontributor", password="safe-test-pass-123")
         self.submit_url = reverse("curriculum:contribute_resource")
         self.list_url = reverse("curriculum:my_resources")
 
     def test_resource_submission_requires_login(self):
+        self.client.logout()
         self.assertEqual(self.client.get(self.submit_url).status_code, 302)
 
     def test_resource_is_owned_and_held_for_review(self):
