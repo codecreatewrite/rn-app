@@ -56,7 +56,7 @@
           {% if user.is_authenticated and results %}<p><a class="button secondary" href="{% url 'questions:quality_feedback' question.pk %}">Give feedback on this question</a></p>{% endif %}
         </fieldset>
       {% endfor %}
-      {% if user.is_authenticated and not results %}<div class="actions">
+      {% if user.is_authenticated and not results %}<div class="actions practice-submit-actions">
         <button type="submit" name="action" value="save" class="secondary" formnovalidate>Save and resume later</button>
         <button type="submit" name="action" value="finish">Check answers</button>
       </div>
