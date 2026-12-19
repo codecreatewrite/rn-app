@@ -196,3 +196,16 @@ class SubmissionReviewTests(TestCase):
         self.assertEqual(self.resource.review_note, "Please add a fuller rights note.")
         self.assertEqual(self.provenance.author_or_organisation, "Updated publisher")
         self.assertFalse(self.provenance.rights_checked)
+
+    def test_contributor_can_revise_discussion_after_correction(self):
+        post = TopicDiscussionPost.objects.create(topic=self.topic, submitted_by=self.learner, title="Original title", body="Original body", status=TopicDiscussionPost.Status.CORRECTION, review_note="Please clarify your source.")
+        self.client.login(username="learner", password="safe-test-pass-123")
+        revise_url = reverse("curriculum:revise_discussion", args=[post.pk])
+        self.assertEqual(self.client.get(revise_url).status_code, 200)
+        response = self.client.post(revise_url, {"title": "Revised title", "body": "Revised body with source context."})
+        self.assertRedirects(response, reverse("curriculum:my_discussions"))
+        post.refresh_from_db()
+        self.assertEqual(post.status, TopicDiscussionPost.Status.REVIEW)
+        self.assertEqual(post.title, "Revised title")
+        self.assertEqual(post.body, "Revised body with source context.")
+        self.assertEqual(post.review_note, "Please clarify your source.")
