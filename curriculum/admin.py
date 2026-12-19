@@ -28,7 +28,14 @@ class TopicAdmin(admin.ModelAdmin):
     prepopulated_fields={"slug":("title",)}
 
 
-from .models import StudyResource, Announcement
+from .models import StudyResource, Announcement, ResourceProvenance
+
+class ResourceProvenanceInline(admin.StackedInline):
+    model = ResourceProvenance
+    extra = 0
+    max_num = 1
+    readonly_fields = ("rights_checked", "reviewed_by", "reviewed_at")
+
 
 @admin.register(StudyResource)
 class StudyResourceAdmin(admin.ModelAdmin):
@@ -36,6 +43,7 @@ class StudyResourceAdmin(admin.ModelAdmin):
     list_filter = ("status", "resource_type", "topic__subject__track")
     search_fields = ("title", "description", "submitted_by__username")
     readonly_fields = ("submitted_by", "created_at", "updated_at")
+    inlines = [ResourceProvenanceInline]
 
 
 @admin.register(Announcement)
