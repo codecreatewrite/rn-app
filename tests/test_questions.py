@@ -42,6 +42,8 @@ class TopicQuizTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "Your result: 1 / 1")
         self.assertContains(response, "Reduced fluid volume can cause dry mucous membranes.")
+        self.assertContains(response, "Your answer:</strong> Dry mucous membranes")
+        self.assertContains(response, 'value="1" checked disabled')
 
     def test_unpublished_topic_is_not_quizzable(self):
         self.topic.is_published = False
