@@ -37,12 +37,13 @@ class Command(BaseCommand):
                 return
             if not options["promote_existing"]:
                 raise CommandError(f"Account '{username}' already exists. Verify ownership, then rerun with --promote-existing to deliberately elevate it.")
+            if not existing.is_active:
+                raise CommandError("This account is inactive. Do not reactivate it through bootstrap; investigate its suspension first.")
             existing.is_staff = True
             existing.is_superuser = True
-            existing.is_active = True
             if email:
                 existing.email = email
-            existing.save(update_fields=["is_staff", "is_superuser", "is_active", "email"])
+            existing.save(update_fields=["is_staff", "is_superuser", "email"])
             self.stdout.write(self.style.SUCCESS(f"Existing account '{username}' promoted to administrator."))
             return
 
@@ -54,6 +55,7 @@ class Command(BaseCommand):
             raise CommandError("Passwords do not match.")
         user = User(username=username, email=email)
         try:
+            User._meta.get_field("username").clean(username, user)
             validate_password(password, user=user)
         except ValidationError as exc:
             raise CommandError(" ".join(exc.messages)) from exc
