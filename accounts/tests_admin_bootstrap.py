@@ -1,0 +1,46 @@
+from io import StringIO
+from unittest.mock import patch
+
+from django.contrib.auth import get_user_model
+from django.core.management import call_command, CommandError
+from django.test import TestCase
+
+
+class BootstrapAdminCommandTests(TestCase):
+    def test_creates_superuser_with_hashed_password(self):
+        with patch("accounts.management.commands.bootstrap_admin.getpass", side_effect=["ValidPass!2026", "ValidPass!2026"]):
+            call_command("bootstrap_admin", username="site-owner", email="owner@example.com", stdout=StringIO())
+        user = get_user_model().objects.get(username="site-owner")
+        self.assertTrue(user.is_staff)
+        self.assertTrue(user.is_superuser)
+        self.assertTrue(user.is_active)
+        self.assertTrue(user.check_password("ValidPass!2026"))
+        self.assertNotEqual(user.password, "ValidPass!2026")
+
+    def test_existing_account_requires_explicit_promotion(self):
+        user = get_user_model().objects.create_user(username="student", password="student-pass")
+        with self.assertRaises(CommandError):
+            call_command("bootstrap_admin", username="student", stdout=StringIO())
+        user.refresh_from_db()
+        self.assertFalse(user.is_staff)
+        self.assertFalse(user.is_superuser)
+
+    def test_explicitly_promotes_existing_account_without_changing_password(self):
+        user = get_user_model().objects.create_user(username="trusted-owner", password="existing-pass")
+        call_command("bootstrap_admin", username="trusted-owner", promote_existing=True, stdout=StringIO())
+        user.refresh_from_db()
+        self.assertTrue(user.is_staff)
+        self.assertTrue(user.is_superuser)
+        self.assertTrue(user.check_password("existing-pass"))
+
+    def test_rejects_password_mismatch(self):
+        with patch("accounts.management.commands.bootstrap_admin.getpass", side_effect=["FirstPass!2026", "OtherPass!2026"]):
+            with self.assertRaises(CommandError):
+                call_command("bootstrap_admin", username="site-owner", stdout=StringIO())
+        self.assertFalse(get_user_model().objects.filter(username="site-owner").exists())
+
+    def test_existing_active_superuser_is_safe_to_rerun(self):
+        user = get_user_model().objects.create_superuser(username="site-owner", password="owner-pass")
+        call_command("bootstrap_admin", username="site-owner", stdout=StringIO())
+        user.refresh_from_db()
+        self.assertTrue(user.is_superuser)
