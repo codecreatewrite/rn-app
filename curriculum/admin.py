@@ -102,3 +102,15 @@ class LearnerFeedbackAdmin(SuperuserOnlyAdminMixin, admin.ModelAdmin):
     search_fields = ("message", "submitted_by__username", "submitted_by__display_name")
     readonly_fields = ("submitted_by", "category", "message", "created_at", "updated_at")
     ordering = ("status", "-created_at")
+
+
+from .models import LearnerFeedback
+
+
+@admin.register(LearnerFeedback)
+class LearnerFeedbackAdmin(SuperuserOnlyAdminMixin, admin.ModelAdmin):
+    """Owner inbox; learner-submitted feedback is private and immutable except status."""
+    list_display = ("category", "submitted_by", "status", "created_at", "updated_at")
+    list_filter = ("status", "category", "created_at")
+    search_fields = ("message", "submitted_by__username", "submitted_by__display_name")
+    readonly_fields = ("submitted_by", "category", "message", "created_at", "updated_at")
