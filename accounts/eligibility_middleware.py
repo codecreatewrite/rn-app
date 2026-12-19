@@ -9,6 +9,7 @@ class CohortEligibilityMiddleware:
     protected_prefixes = (
         "/dashboard/", "/study/", "/practice/",
         "/accounts/profile/", "/accounts/members/", "/accounts/saved/",
+        "/questions/quality-feedback/",
     )
 
     def __init__(self, get_response):
