@@ -84,6 +84,7 @@ The owner approved the cohort invite-code approach, no Telegram integration (Wha
 
 - Learners can submit a 1–5 clarity/usefulness rating and a structured concern (wording, options, possible answer-key issue, rationale, source, currency or other), detail, optional suggested correction and supporting source for published questions. They can update one report per question; updates reopen the review queue. Reports are private to the learner and authorized reviewers.
 - Reports do not automatically alter answer keys, publish edits, affect other learners' scores, or change past attempts. Reviewers can mark investigating, resolve with a reason (question remains as-is), or take the question out of practice for editorial re-review. That explicit action records reviewer/time/note and a ContentReviewDecision; historic attempt snapshots remain intact.
+- Quality-feedback entry is protected by the cohort eligibility middleware; automated tests cover suspended-session and non-cohort access denial, as well as report ownership/privacy.
 - Automated learner and reviewer tests are added. Awaiting latest CI validation and cross-role manual acceptance. Aggregate ratings are not presented as correctness or popularity rankings.
 
 - Re-review lifecycle gap closed: a question escalated from learner quality feedback to `CORRECTION` now appears in a dedicated reviewer queue; an authorized reviewer can return it to the standard review queue, where it stays unpublished until final approval. This handoff has an audit entry and automated role/status tests.
