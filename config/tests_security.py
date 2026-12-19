@@ -1,3 +1,7 @@
+import os
+import subprocess
+import sys
+
 from django.conf import settings
 from django.test import SimpleTestCase, override_settings
 
@@ -55,6 +59,32 @@ class ProductionSecurityConfigurationTests(SimpleTestCase):
         self.assertTrue(SECRET_KEY)
         self.assertNotEqual(SECRET_KEY, "unsafe-development-key-change-me")
         self.assertFalse(settings.DEBUG)
+
+    def test_production_startup_fails_closed_without_secret_key(self):
+        env = os.environ.copy()
+        env["DJANGO_DEBUG"] = "False"
+        env.pop("DJANGO_SECRET_KEY", None)
+        result = subprocess.run(
+            [sys.executable, "-c", "import config.settings"],
+            env=env,
+            capture_output=True,
+            text=True,
+        )
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("DJANGO_SECRET_KEY must be set", result.stderr)
+
+    def test_production_startup_rejects_development_secret_fallback(self):
+        env = os.environ.copy()
+        env["DJANGO_DEBUG"] = "False"
+        env["DJANGO_SECRET_KEY"] = "unsafe-development-key-change-me"
+        result = subprocess.run(
+            [sys.executable, "-c", "import config.settings"],
+            env=env,
+            capture_output=True,
+            text=True,
+        )
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("insecure development SECRET_KEY", result.stderr)
 
     def test_allowed_hosts_are_explicit_not_wildcard(self):
         self.assertTrue(settings.ALLOWED_HOSTS)
