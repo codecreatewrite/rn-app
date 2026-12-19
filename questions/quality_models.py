@@ -1,5 +1,6 @@
 from django.conf import settings
 from django.db import models
+from django.db.models import Q
 
 
 class QuestionQualityFeedback(models.Model):
@@ -35,7 +36,10 @@ class QuestionQualityFeedback(models.Model):
 
     class Meta:
         ordering = ["review_status", "-updated_at"]
-        constraints = [models.UniqueConstraint(fields=["question", "learner"], name="one_quality_feedback_per_learner_question")]
+        constraints = [
+            models.UniqueConstraint(fields=["question", "learner"], name="one_quality_feedback_per_learner_question"),
+            models.CheckConstraint(check=Q(rating__gte=1, rating__lte=5), name="quality_feedback_rating_1_to_5"),
+        ]
 
     def clean(self):
         from django.core.exceptions import ValidationError
