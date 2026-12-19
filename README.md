@@ -110,3 +110,11 @@ The project handoff package in project sources is the product/acceptance authori
 - Claude implementation instructions
 
 See also `docs/PHASE1_PLAN.md`, `docs/CURRICULUM_MODEL.md`, `docs/ACCEPTANCE_GAP_REGISTER.md` and the setup guides in `docs/`. Keep documentation in sync with actual functionality; do not mark acceptance criteria complete without end-to-end evidence.
+
+## Class eligibility and registration
+
+Self-registration is now restricted by a shared class invite code. Set a strong `RN_CLASS_INVITE_CODE` environment secret in Render before opening registration; leave it blank to disable enrollment. The registration form validates it on the server and assigns new accounts to the active Cohort. Keep exactly one Cohort active for the target-class pilot.
+
+Learner dashboard, study tracks/library, practice, profile, saved items and member directory require authentication and active cohort membership. Public landing and health pages remain accessible. Existing users without a cohort should be assigned only after the owner confirms eligibility. Rotate the code by changing the Render environment value and restarting/redeploying; existing members remain enrolled. Deactivate the Cohort to pause its members' class access.
+
+See `docs/CLASS_ELIGIBILITY.md` for owner setup, rotation and limitations. The shared code is an enrollment gate, not identity proof; share it privately and rotate it if it leaks. Registration does not yet include email verification.
