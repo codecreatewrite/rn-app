@@ -50,6 +50,12 @@ class ProductionSecurityConfigurationTests(SimpleTestCase):
             "django.core.mail.backends.smtp.EmailBackend",
         )
 
+    def test_production_secret_key_must_be_configured_and_not_development_fallback(self):
+        from config.settings import SECRET_KEY
+        self.assertTrue(SECRET_KEY)
+        self.assertNotEqual(SECRET_KEY, "unsafe-development-key-change-me")
+        self.assertFalse(settings.DEBUG)
+
     def test_allowed_hosts_are_explicit_not_wildcard(self):
         self.assertTrue(settings.ALLOWED_HOSTS)
         self.assertNotIn("*", settings.ALLOWED_HOSTS)
