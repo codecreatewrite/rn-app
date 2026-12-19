@@ -11,6 +11,10 @@ services:
         generateValue: true
       - key: DJANGO_DEBUG
         value: "False"
+      - key: DJANGO_SECURE_SSL_REDIRECT
+        value: "True"
+      - key: DJANGO_SECURE_COOKIES
+        value: "True"
       - key: DATABASE_URL
         sync: false
       - key: RN_CLASS_INVITE_CODE
