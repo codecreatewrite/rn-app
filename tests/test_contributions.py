@@ -1,7 +1,7 @@
 from django.test import TestCase
 from django.urls import reverse
 
-from accounts.models import User
+from accounts.models import User, Cohort
 from curriculum.models import Subject, Topic, Track
 from questions.models import Question
 
@@ -11,11 +11,14 @@ class QuestionContributionTests(TestCase):
         self.track = Track.objects.create(name="RN Exam Prep", slug="rn-exam-prep")
         self.subject = Subject.objects.create(track=self.track, name="Adult Nursing", slug="adult-nursing")
         self.topic = Topic.objects.create(subject=self.subject, title="Fluid balance", slug="fluid-balance", is_published=True)
-        self.user = User.objects.create_user(username="contributor", password="safe-test-pass-123")
+        cohort = Cohort.objects.create(name="RN Collective 400L", is_active=True)
+        self.user = User.objects.create_user(username="contributor", password="safe-test-pass-123", cohort=cohort)
+        self.client.login(username="contributor", password="safe-test-pass-123")
         self.submit_url = reverse("questions:contribute_question")
         self.list_url = reverse("questions:my_submissions")
 
     def test_submission_requires_login(self):
+        self.client.logout()
         response = self.client.get(self.submit_url)
         self.assertEqual(response.status_code, 302)
         self.assertIn("/accounts/login/", response.url)
