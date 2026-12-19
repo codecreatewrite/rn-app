@@ -33,7 +33,7 @@ This register reconciles the handoff ZIP v0.1 with the current `main` branch. It
 - Its parent implementation commit `ff94a05` also passed all three workflows: Django checks run `50520723015`, CodeQL run `50520722650`, Django CI run `50520722572`. The reviewer status-transition fix and question/resource/discussion self-review regression tests are validated.
 - Green CI confirms automated checks on this commit only. It does not replace deployment, real Android, SMTP delivery, backup/restore, content-rights verification or cross-role manual acceptance. Do not call the app pilot-ready yet.
 
-## Acceptance gaps before pilot
+## Login throttling and proxy-IP trust note (2026-12-19)\n\n- The current Axes username-only lockout deliberately avoids retaining/trusting forwarded client IPs. This protects against repeated guessing per account and reduces IP retention, but creates a potential account-specific lockout/availability abuse path. Axes emits W006 because username-only attempts can be evaded by rotating request identifiers.\n- Do not blindly switch to the first `X-Forwarded-For` value: the proxy trust chain must be verified first. Render's current guidance and MDN's forwarded-header security warning are captured in `docs/LOGIN_THROTTLING_AND_TRUSTED_CLIENT_IP_REVIEW.md`.\n- This is a documented risk/tradeoff, not a claim of mitigation. Pilot gate remains open until trusted-IP/edge/application rate limiting and account lockout abuse are tested and the owner accepts or mitigates the residual risk.\n\n## Acceptance gaps before pilot
 
 | Area | Current state | Required evidence / owner input |
 |---|---|---|
@@ -169,6 +169,15 @@ The owner approved the cohort invite-code approach, no Telegram integration (Wha
 - Do not apply blanket RLS with no policies: Django is the sole app layer and uses a direct trusted database connection; Supabase Auth is not the app's user identity system. Enabling RLS alone could block API access but may produce confusing linter results and future access issues. Recommended owner-reviewed mitigation is to disable Supabase Data API for this project if it is not needed, or revoke Data API role privileges on the Django tables/schema, verify direct Django DB access and migrations still work, then audit all schemas and privileges. If API access is ever required, design table-specific RLS and grants first; do not expose Django learner data directly through Supabase client APIs.
 - Owner approval is required before changing Supabase Data API settings or grants. Until mitigated and verified, do not onboard learners or store sensitive production records. Link: https://supabase.com/docs/guides/database/secure-data
 - Render Free sleeps after inactivity; Supabase Free may pause and has no automatic daily backups. Off-platform backup/export and tested restore remain release gates.
+
+
+## Whole-app UI implementation stack update (2026-12-19, draft review only)
+
+- UI passes are open as draft PRs #6–#13: dashboard, practice quiz, account entry/profile, reviewer queue, practice history/session review/saved revision, contribution/library/feedback, cohort directory/noticeboard/discussion/recovery outcomes, and public landing/eligibility/owner Admin guide.
+- The latest stacked implementation for contribution/library/feedback (PR #11 head `067320f`) passed Django CI (226 tests), Django checks and CodeQL. Practice #7 and reviewer #9 corrected heads also passed all three workflows; history/review/saved shelf #10 passed all three workflows.
+- PR #12 community/privacy/recovery pass head `029c988b781711a583c3038f03302e542e1c0fea` passed Django CI (229 tests), Django checks and CodeQL. PR #13 public/eligibility/Admin implementation head `73e3ec2150dbc09776e6edaeb0917b0c11a658bc` passed Django CI (231 tests), Django checks and CodeQL after correcting an inherited test newline issue. The latest documentation-only audit commit has fresh workflows to observe before its own verification is recorded.
+- All passes remain draft, unmerged and undeployed. No real visual/Android, keyboard/screen-reader, SMTP recovery delivery, role-by-role or production acceptance is claimed. See `docs/WHOLE_APP_UI_ACCEPTANCE_AUDIT.md` for the screen inventory, exact PR evidence and manual checks.
+- Owner's next acceptance work should begin only after the draft stack is stable: inspect current candidate screens on Android at 320–360 and 390–430 CSS px, test keyboard/focus/long content and empty/error states, then perform complete learner, reviewer and owner journeys with privacy/access-denial checks.
 
 ## Live deployment and release state
 
