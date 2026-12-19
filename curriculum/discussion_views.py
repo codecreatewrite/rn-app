@@ -46,7 +46,9 @@ def revise_discussion(request, post_id):
             post.title = title
             post.body = body
             post.status = TopicDiscussionPost.Status.REVIEW
-            post.save(update_fields=["title", "body", "status"])
+            post.reviewed_by = None
+            post.reviewed_at = None
+            post.save(update_fields=["title", "body", "status", "reviewed_by", "reviewed_at"])
             messages.success(request, "Your revised contribution has been resubmitted for review and remains hidden until approval.")
             return redirect("curriculum:my_discussions")
     return render(request, "curriculum/revise_discussion.html", {"post": post})
