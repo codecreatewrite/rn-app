@@ -123,7 +123,8 @@ class CurriculumBrowsingTests(TestCase):
         PracticeSession.objects.create(user=user, topic=self.topic, status=PracticeSession.Status.COMPLETED, question_count=3, score=2)
         self.client.login(username="progress-member", password="safe-test-password")
         response = self.client.get(reverse("curriculum:subject_detail", args=[self.track.slug, self.subject.slug]))
-        self.assertContains(response, "Practice activity: 1 of 1 published topics have at least one completed practice session.")
+        self.assertContains(response, "Practice activity:")
+        self.assertContains(response, "1 of 1 published topics have at least one completed practice session.")
         self.assertContains(response, "This is an activity indicator, not a mastery score.")
 
     def test_subject_page_requires_active_cohort_membership(self):
@@ -223,6 +224,6 @@ class StudyLibraryTests(TestCase):
         self.client.login(username="progress-percent", password="safe-test-password")
         response = self.client.get(reverse("curriculum:subject_detail", args=[self.track.slug, self.subject.slug]))
         self.assertEqual(response.context["practice_progress_percent"], 50)
-        self.assertContains(response, "(50%).")
+        self.assertContains(response, "50% of published topics touched by completed practice.")
         self.assertContains(response, '<progress value="1" max="2"', html=False)
 
