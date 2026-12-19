@@ -165,6 +165,7 @@ class ClosedEnrollmentTests(TestCase):
         with self.assertRaises(IntegrityError), transaction.atomic():
             get_user_model().objects.create_user(username="email-collision", email="unique.member@EXAMPLE.com", password="safe-test-password")
 
+    @override_settings(RN_CLASS_INVITE_CODE="some-code")
     def test_registration_shows_safe_error_if_database_email_constraint_races(self):
         from unittest.mock import patch
         from django.db import IntegrityError
