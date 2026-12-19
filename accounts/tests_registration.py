@@ -82,3 +82,33 @@ class MemberRegistrationTests(TestCase):
         self.client.force_login(staff)
         response = self.client.get("/admin/accounts/cohort/")
         self.assertEqual(response.status_code, 403)
+
+    @override_settings(RN_CLASS_INVITE_CODE="rotated-new-code")
+    def test_rotated_invite_code_rejects_old_code_and_accepts_new_code(self):
+        old_code_response = self.client.post(self.url, self.valid_payload())
+        self.assertEqual(old_code_response.status_code, 200)
+        self.assertContains(old_code_response, "class invite code is not valid")
+        self.assertFalse(get_user_model().objects.filter(username="newmember").exists())
+
+        new_code_response = self.client.post(
+            self.url,
+            self.valid_payload(class_invite_code="rotated-new-code"),
+        )
+        self.assertRedirects(new_code_response, reverse("dashboard"))
+        member = get_user_model().objects.get(username="newmember")
+        self.assertEqual(member.cohort, self.cohort)
+
+    def test_owner_can_close_enrollment_without_removing_existing_active_cohort_members(self):
+        existing = get_user_model().objects.create_user(
+            username="already-enrolled",
+            password="student-pass",
+            cohort=self.cohort,
+        )
+        self.cohort.is_active = False
+        self.cohort.save(update_fields=["is_active"])
+        response = self.client.get(reverse("dashboard"))
+        self.client.force_login(existing)
+        response = self.client.get(reverse("dashboard"))
+        self.assertRedirects(response, reverse("accounts:eligibility_required"))
+        self.assertTrue(get_user_model().objects.filter(pk=existing.pk).exists())
+        self.assertFalse(get_user_model().objects.filter(username="newmember").exists())
