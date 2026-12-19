@@ -4,12 +4,14 @@ from django.contrib import messages
 from django.contrib.auth import logout
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
+from django.db import transaction
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from django.views.decorators.http import require_POST
 
 from curriculum.models import StudyResource, TopicDiscussionPost
 from questions.models import Question
+from questions.quality_models import QuestionQualityFeedback
 from .models import ContentReviewDecision
 
 REVIEWER_GROUP_NAME = "Content Reviewers"
@@ -38,10 +40,59 @@ def review_dashboard(request):
     questions = Question.objects.filter(status=Question.Status.REVIEW).select_related("topic", "topic__subject", "submitted_by")
     resources = StudyResource.objects.filter(status=StudyResource.Status.REVIEW).select_related("topic", "topic__subject", "submitted_by", "provenance")
     discussions = TopicDiscussionPost.objects.filter(status=TopicDiscussionPost.Status.REVIEW).select_related("topic", "submitted_by", "parent")
+    quality_feedback = QuestionQualityFeedback.objects.filter(
+        review_status__in=[QuestionQualityFeedback.ReviewStatus.OPEN, QuestionQualityFeedback.ReviewStatus.INVESTIGATING]
+    ).select_related("question", "question__topic", "question__topic__subject", "learner")
     return render(request, "review/dashboard.html", {
         "questions": questions, "resources": resources, "question_count": questions.count(),
         "resource_count": resources.count(), "discussions": discussions, "discussion_count": discussions.count(),
+        "quality_feedback": quality_feedback, "quality_feedback_count": quality_feedback.count(),
     })
+
+
+@reviewer_only
+@require_POST
+def review_quality_feedback(request, feedback_id, decision):
+    if decision not in {"investigate", "resolve", "action"}:
+        messages.error(request, "That feedback review action is not valid.")
+        return redirect("review:dashboard")
+    note = request.POST.get("reviewer_note", "").strip()[:1000]
+    if decision in {"resolve", "action"} and not note:
+        messages.error(request, "Add a review note explaining the investigation or editorial action.")
+        return redirect("review:dashboard")
+    with transaction.atomic():
+        feedback = get_object_or_404(QuestionQualityFeedback.objects.select_for_update(), pk=feedback_id)
+        now = timezone.now()
+        if decision == "investigate":
+            feedback.review_status = QuestionQualityFeedback.ReviewStatus.INVESTIGATING
+            feedback.reviewer_note = note or "Investigation started."
+            feedback.reviewed_by, feedback.reviewed_at = request.user, now
+            feedback.save(update_fields=["review_status", "reviewer_note", "reviewed_by", "reviewed_at", "updated_at"])
+        elif decision == "resolve":
+            feedback.review_status = QuestionQualityFeedback.ReviewStatus.RESOLVED
+            feedback.reviewer_note, feedback.reviewed_by, feedback.reviewed_at = note, request.user, now
+            feedback.save(update_fields=["review_status", "reviewer_note", "reviewed_by", "reviewed_at", "updated_at"])
+        else:
+            question = Question.objects.select_for_update().get(pk=feedback.question_id)
+            if question.status == Question.Status.PUBLISHED:
+                question.status = Question.Status.CORRECTION
+                question.review_note = "Temporarily unpublished for editorial re-review following learner quality feedback."
+                question.reviewed_by, question.reviewed_at = request.user, now
+                question.save(update_fields=["status", "review_note", "reviewed_by", "reviewed_at", "updated_at"])
+                ContentReviewDecision.objects.create(
+                    content_object=question, reviewer=request.user,
+                    decision=ContentReviewDecision.Decision.NEEDS_CORRECTION,
+                    review_note=f"Question taken out of learner practice for re-review after quality report #{feedback.pk}: {note}",
+                )
+            feedback.review_status = QuestionQualityFeedback.ReviewStatus.ACTIONED
+            feedback.reviewer_note, feedback.reviewed_by, feedback.reviewed_at = note, request.user, now
+            feedback.save(update_fields=["review_status", "reviewer_note", "reviewed_by", "reviewed_at", "updated_at"])
+    messages.success(request, {
+        "investigate": "Feedback marked under investigation.",
+        "resolve": "Feedback review recorded; the question remains unchanged.",
+        "action": "Editorial action recorded. The question was moved out of learner practice for re-review; historic attempts remain unchanged.",
+    }[decision])
+    return redirect("review:dashboard")
 
 
 @reviewer_only
