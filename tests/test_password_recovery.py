@@ -32,7 +32,10 @@ class PasswordRecoveryTests(TestCase):
         match = re.search(r"http://testserver/accounts/reset/([^/]+)/([^/]+)/", body)
         self.assertIsNotNone(match)
         reset_url = reverse("password_reset_confirm", kwargs={"uidb64": match.group(1), "token": match.group(2)})
-        response = self.client.post(reset_url, {
+        confirm_response = self.client.get(reset_url)
+        self.assertEqual(confirm_response.status_code, 302)
+        password_form_url = confirm_response["Location"]
+        response = self.client.post(password_form_url, {
             "new_password1": "NewSafePass!2026",
             "new_password2": "NewSafePass!2026",
         })
