@@ -1,1 +1,47 @@
-{% extends "base.html" %}{% block title %}{{ subject.name }} · RN Collective{% endblock %}{% block content %}<main class="page"><p class="eyebrow"><a href="{% url 'curriculum:track_list' %}">All study tracks</a> / {{ subject.track.name }}</p><section class="intro"><h1>{{ subject.name }}</h1>{% if subject.description %}<p>{{ subject.description }}</p>{% endif %}<p>Save topics to your private revision list. Completed practice is marked for your account only.</p>{% if user.is_authenticated %}<p>Your practice progress: {{ practiced_topic_count }} of {{ published_topic_count }} published topics completed ({{ practice_progress_percent }}%).</p><progress value="{{ practiced_topic_count }}" max="{{ published_topic_count|default:1 }}" aria-label="Published topics practiced">{{ practice_progress_percent }}%</progress>{% endif %}</section><h2>Published topics</h2><div class="grid">{% for topic in topics %}<section class="card"><h3><a href="{% url 'curriculum:topic_detail' subject.track.slug subject.slug topic.slug %}">{{ topic.title }}</a></h3><p class="muted">{{ topic.estimated_minutes }} min{% if user.is_authenticated and topic.pk in practiced_topic_ids %} · <span class="status">Practiced</span>{% endif %}</p>{% if user.is_authenticated %}<form method="post" action="{% url 'accounts:toggle_saved_topic' topic.pk %}">{% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}"><button class="secondary" type="submit">{% if topic.pk in saved_topic_ids %}Remove saved topic{% else %}Save topic for revision{% endif %}</button></form>{% endif %}</section>{% empty %}<section class="card"><p>No topics have been published for this subject yet.</p></section>{% endfor %}</div></main>{% endblock %}
+{% extends "base.html" %}
+{% block title %}{{ subject.name }} · RN Collective{% endblock %}
+{% block content %}
+<main class="page">
+  <p class="eyebrow breadcrumb"><a href="{% url 'curriculum:track_list' %}">Study tracks</a> / {{ subject.track.name }}</p>
+  <section class="intro">
+    <p class="eyebrow">Subject</p>
+    <h1>{{ subject.name }}</h1>
+    {% if subject.description %}<p class="home-lead">{{ subject.description }}</p>{% endif %}
+    <p>Explore published topics, save items to your private revision list, and use practice to revisit what you have studied.</p>
+    {% if user.is_authenticated %}
+      <div class="subject-progress">
+        <p><strong>Practice activity:</strong> {{ practiced_topic_count }} of {{ published_topic_count }} published topics have at least one completed practice session.</p>
+        <progress value="{{ practiced_topic_count }}" max="{{ published_topic_count|default:1 }}" aria-label="Published topics with completed practice">{{ practice_progress_percent }}%</progress>
+        <p class="muted progress-note">{{ practice_progress_percent }}% of published topics touched by completed practice. This is an activity indicator, not a mastery score.</p>
+      </div>
+    {% endif %}
+  </section>
+  <div class="section-heading">
+    <div><p class="eyebrow">Subject outline</p><h2>Published topics</h2></div>
+    <p class="muted">Each topic includes an optional time guide.</p>
+  </div>
+  <div class="grid topic-grid">
+    {% for topic in topics %}
+      <section class="card topic-list-card">
+        <div class="topic-card-top">
+          <p class="eyebrow">Topic {{ forloop.counter }}</p>
+          {% if user.is_authenticated and topic.pk in practiced_topic_ids %}<span class="status">Practiced</span>{% endif %}
+        </div>
+        <h3><a href="{% url 'curriculum:topic_detail' subject.track.slug subject.slug topic.slug %}">{{ topic.title }}</a></h3>
+        <p class="muted topic-time"><icon aria-hidden="true"></icon>{{ topic.estimated_minutes }} min · Flexible guide</p>
+        <div class="actions">
+          <a class="button" href="{% url 'curriculum:topic_detail' subject.track.slug subject.slug topic.slug %}">Open topic</a>
+          {% if user.is_authenticated %}
+            <form method="post" action="{% url 'accounts:toggle_saved_topic' topic.pk %}">
+              {% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}">
+              <button class="secondary" type="submit">{% if topic.pk in saved_topic_ids %}Remove saved topic{% else %}Save for revision{% endif %}</button>
+            </form>
+          {% endif %}
+        </div>
+      </section>
+    {% empty %}
+      <section class="card empty-state"><h3>No published topics yet</h3><p>Topics will appear here after the content team prepares and reviews them.</p></section>
+    {% endfor %}
+  </div>
+</main>
+{% endblock %}
