@@ -32,7 +32,11 @@ from django.urls import reverse
 
 class CurriculumBrowsingTests(TestCase):
     def setUp(self):
+        from accounts.models import Cohort, User
+        self.cohort = Cohort.objects.create(name="RN Collective 400L", is_active=True)
+        self.member = User.objects.create_user(username="browse-member", password="safe-test-password", cohort=self.cohort)
         self.client = Client()
+        self.client.force_login(self.member)
         self.track = Track.objects.create(name="RN Exam Prep", slug="rn-exam-prep")
         self.subject = Subject.objects.create(
             track=self.track, name="Medical Nursing", slug="medical-nursing"
@@ -62,7 +66,7 @@ class CurriculumBrowsingTests(TestCase):
 
     def test_logged_in_subject_page_labels_saved_topics_for_removal(self):
         from django.contrib.auth import get_user_model
-        user = get_user_model().objects.create_user(username="topic-saver", password="safe-test-password")
+        user = get_user_model().objects.create_user(username="topic-saver", password="safe-test-password", cohort=self.cohort)
         user.saved_topics.add(self.topic)
         self.client.login(username="topic-saver", password="safe-test-password")
         response = self.client.get(reverse("curriculum:subject_detail", args=[self.track.slug, self.subject.slug]))
@@ -103,15 +107,16 @@ class CurriculumBrowsingTests(TestCase):
     def test_subject_page_shows_private_practice_progress_for_member(self):
         from django.contrib.auth import get_user_model
         from practice.models import PracticeSession
-        user = get_user_model().objects.create_user(username="progress-member", password="safe-test-password")
+        user = get_user_model().objects.create_user(username="progress-member", password="safe-test-password", cohort=self.cohort)
         PracticeSession.objects.create(user=user, topic=self.topic, status=PracticeSession.Status.COMPLETED, question_count=3, score=2)
         self.client.login(username="progress-member", password="safe-test-password")
         response = self.client.get(reverse("curriculum:subject_detail", args=[self.track.slug, self.subject.slug]))
         self.assertContains(response, "Your practice progress: 1 of 1 published topics completed (100%).")
 
-    def test_subject_progress_is_not_shown_to_anonymous_visitors(self):
+    def test_subject_page_requires_active_cohort_membership(self):
+        self.client.logout()
         response = self.client.get(reverse("curriculum:subject_detail", args=[self.track.slug, self.subject.slug]))
-        self.assertNotContains(response, "Your practice progress:")
+        self.assertRedirects(response, reverse("login") + "?next=" + reverse("curriculum:subject_detail", args=[self.track.slug, self.subject.slug]))
 
 
 from .models import StudyResource
@@ -119,6 +124,10 @@ from .models import StudyResource
 
 class StudyLibraryTests(TestCase):
     def setUp(self):
+        from accounts.models import Cohort, User
+        self.cohort = Cohort.objects.create(name="RN Collective 400L", is_active=True)
+        member = User.objects.create_user(username="library-member", password="safe-test-password", cohort=self.cohort)
+        self.client.force_login(member)
         self.track = Track.objects.create(name="Exam preparation", slug="exam-prep")
         self.subject = Subject.objects.create(
             track=self.track, name="Medical nursing", slug="medical-nursing"
@@ -180,7 +189,7 @@ class StudyLibraryTests(TestCase):
     def test_completed_practice_marks_topic_for_current_member_only(self):
         from django.contrib.auth import get_user_model
         from practice.models import PracticeSession
-        user = get_user_model().objects.create_user(username="topic-practicer", password="safe-test-password")
+        user = get_user_model().objects.create_user(username="topic-practicer", password="safe-test-password", cohort=self.cohort)
         other = get_user_model().objects.create_user(username="other-practicer", password="safe-test-password")
         PracticeSession.objects.create(user=user, topic=self.topic, status=PracticeSession.Status.COMPLETED, question_count=4, score=3)
         PracticeSession.objects.create(user=other, topic=self.topic, status=PracticeSession.Status.COMPLETED, question_count=4, score=2)
@@ -195,7 +204,7 @@ class StudyLibraryTests(TestCase):
     def test_subject_progress_includes_percentage_and_accessible_progress_bar(self):
         from django.contrib.auth import get_user_model
         from practice.models import PracticeSession
-        user = get_user_model().objects.create_user(username="progress-percent", password="safe-test-password")
+        user = get_user_model().objects.create_user(username="progress-percent", password="safe-test-password", cohort=self.cohort)
         second = Topic.objects.create(subject=self.subject, title="Cardiac care", slug="cardiac-care", is_published=True)
         PracticeSession.objects.create(user=user, topic=self.topic, status=PracticeSession.Status.COMPLETED, question_count=3, score=2)
         self.client.login(username="progress-percent", password="safe-test-password")
