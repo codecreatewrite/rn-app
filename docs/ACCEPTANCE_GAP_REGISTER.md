@@ -170,6 +170,15 @@ The owner approved the cohort invite-code approach, no Telegram integration (Wha
 - Owner approval is required before changing Supabase Data API settings or grants. Until mitigated and verified, do not onboard learners or store sensitive production records. Link: https://supabase.com/docs/guides/database/secure-data
 - Render Free sleeps after inactivity; Supabase Free may pause and has no automatic daily backups. Off-platform backup/export and tested restore remain release gates.
 
+
+## Whole-app UI implementation stack update (2026-12-19, draft review only)
+
+- UI passes are open as draft PRs #6–#13: dashboard, practice quiz, account entry/profile, reviewer queue, practice history/session review/saved revision, contribution/library/feedback, cohort directory/noticeboard/discussion/recovery outcomes, and public landing/eligibility/owner Admin guide.
+- The latest stacked implementation for contribution/library/feedback (PR #11 head `067320f`) passed Django CI (226 tests), Django checks and CodeQL. Practice #7 and reviewer #9 corrected heads also passed all three workflows; history/review/saved shelf #10 passed all three workflows.
+- PR #12 community/privacy/recovery pass and PR #13 public/eligibility/Admin pass are under fresh CI after correcting an inherited test newline issue; do not report them green until their exact latest heads finish all checks.
+- All passes remain draft, unmerged and undeployed. No real visual/Android, keyboard/screen-reader, SMTP recovery delivery, role-by-role or production acceptance is claimed. See `docs/WHOLE_APP_UI_ACCEPTANCE_AUDIT.md` for the screen inventory, exact PR evidence and manual checks.
+- Owner's next acceptance work should begin only after the draft stack is stable: inspect current candidate screens on Android at 320–360 and 390–430 CSS px, test keyboard/focus/long content and empty/error states, then perform complete learner, reviewer and owner journeys with privacy/access-denial checks.
+
 ## Live deployment and release state
 
 - The candidate is deployed at https://rn-collective-app.onrender.com and health endpoint returns 200; database persistence and migrations are verified by the live Supabase project inspection. This confirms deployment connectivity, not full pilot acceptance.
