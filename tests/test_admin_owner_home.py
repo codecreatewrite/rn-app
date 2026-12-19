@@ -27,4 +27,9 @@ class OwnerAdminHomeTests(TestCase):
         reviewer = User.objects.create_user(username="admin-home-reviewer", password="safe-test-password", is_staff=True)
         self.client.force_login(reviewer)
         response = self.client.get(reverse("admin:index"))
-        self.assertNotEqual(response.status_code, 200)
+        # Django Admin's generic index is available to staff; the RN owner-only
+        # operations panel and its links must not be rendered for them.
+        self.assertEqual(response.status_code, 200)
+        self.assertNotContains(response, "RN Collective · Owner operations")
+        self.assertNotContains(response, "Class cohort and enrollment")
+        self.assertNotContains(response, "bootstrap_admin")
