@@ -51,7 +51,9 @@ class LearnerDashboardTests(TestCase):
         self.assertEqual(len(progress), 1)
         self.assertEqual(progress[0]["completed_topics"], 1)
         self.assertEqual(progress[0]["published_topics"], 2)
-        self.assertContains(response, "1 of 2 published topics practiced")
+        self.assertEqual(progress[0]["progress_percent"], 50)
+        self.assertContains(response, "1 of 2 published topics practiced (50%).")
+        self.assertContains(response, '<progress value="1" max="2"', html=False)
         self.assertEqual(progress[0]["completed_topics"], 1)  # draft topic practice is excluded from subject count
 
     def test_dashboard_subject_progress_is_empty_without_published_topics(self):
