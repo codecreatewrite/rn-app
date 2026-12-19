@@ -14,6 +14,15 @@ Source basis: handoff `ACCEPTANCE_TESTS.md`, `MVP_SPEC.md`, and `BUILD_PLAN.md`;
 - Reduced-motion preference is respected; color alone does not convey correctness/status.
 - Real content length, long titles, translated/large text and small Android viewport do not break layouts.
 
+## Recent UI implementation and automated evidence (not manual acceptance)
+
+- Dashboard section shortcuts target actual dashboard content anchors; reviewer dashboard shortcuts target the real moderation/re-review queues. Automated tests cover their routes and empty-state visibility.
+- Practice History describes the record as private, offers resume paths and communicates the optional/no-countdown time guide. Automated history UX tests cover core layout and guidance.
+- Study Library search/filter and saved revision flows expose source/access/rights details and no-results states. Automated template checks cover core library controls.
+- Partial quiz answers can be saved and resumed without triggering required-radio browser validation; the final answer-check action remains validated. Automated tests cover partial save, retained selections and retained time guide.
+- Learner feedback form/history has privacy and sensitive-data guidance, ownership checks and status display. Question-quality feedback uses a rating fieldset/legend and describes ratings as clarity/usefulness rather than correctness.
+- Django Admin includes an RN owner operations panel only for superusers; automated tests verify ordinary staff do not see owner controls. This does not mean real device/admin usability has been accepted.
+
 ## Screen inventory — mark only after hands-on test
 ### Public and account
 - [ ] Home/landing: purpose, cohort restriction and login/register actions are clear.
