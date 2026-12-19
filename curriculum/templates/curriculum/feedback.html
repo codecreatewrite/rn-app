@@ -15,6 +15,27 @@
       <button type="submit">Send feedback</button>
     </form>
   </section>
+
+  <section class="panel">
+    <h2>Your feedback history</h2>
+    <p class="muted">Only you can see your submissions here. Status shows whether the team has started or completed its follow-up; it is not a public discussion or a guaranteed response time.</p>
+    {% if my_feedback %}
+      <div class="stack">
+        {% for item in my_feedback %}
+          <article class="card">
+            <div class="row-between">
+              <strong>{{ item.get_category_display }}</strong>
+              <span class="status">{{ item.get_status_display }}</span>
+            </div>
+            <p>{{ item.message|linebreaksbr }}</p>
+            <p class="muted">Sent {{ item.created_at|date:"M j, Y · H:i" }}</p>
+          </article>
+        {% endfor %}
+      </div>
+    {% else %}
+      <p class="muted">You haven't sent feedback yet.</p>
+    {% endif %}
+  </section>
   <p><a href="{% url 'dashboard' %}">Back to dashboard</a></p>
 </main>
 {% endblock %}
