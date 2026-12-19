@@ -66,11 +66,19 @@ class QuestionContributionTests(TestCase):
         self.assertContains(resumed, 'value="2" checked'); self.assertContains(resumed, '<option value="15" selected>15 minutes · Standard</option>')
 
     def test_save_and_resume_button_bypasses_browser_required_answers(self):
+        Question.objects.create(topic=self.topic, prompt="Choose the finding", options=["A", "B"], correct_option=1, explanation="Explanation.", status=Question.Status.PUBLISHED)
         response = self.client.get(reverse("questions:topic_quiz", args=["rn-exam-prep", "medical-nursing", "fluid-balance"]))
         self.assertContains(response, 'value="save"')
         self.assertContains(response, 'formnovalidate')
         self.assertContains(response, "Save and resume later")
         self.assertContains(response, "not a countdown, limit or deadline")
+
+    def test_topic_without_reviewed_questions_shows_empty_state_without_quiz_controls(self):
+        response = self.client.get(reverse("questions:topic_quiz", args=["rn-exam-prep", "medical-nursing", "fluid-balance"]))
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Questions are still being reviewed")
+        self.assertNotContains(response, 'value="save"')
+        self.assertNotContains(response, "Save and resume later")
 
     def test_partial_answers_can_be_saved_and_resumed(self):
         first = Question.objects.create(topic=self.topic, prompt="First question", options=["A", "B"], correct_option=0, explanation="First explanation.", status=Question.Status.PUBLISHED)
