@@ -14,9 +14,12 @@ class ProductionSecurityConfigurationTests(SimpleTestCase):
         self.assertIn("django.contrib.sessions.middleware.SessionMiddleware", settings.MIDDLEWARE)
         self.assertIn("django.contrib.auth.middleware.AuthenticationMiddleware", settings.MIDDLEWARE)
         self.assertIn("axes.middleware.AxesMiddleware", settings.MIDDLEWARE)
+        self.assertEqual(settings.MIDDLEWARE[-1], "axes.middleware.AxesMiddleware")
         self.assertEqual(settings.AXES_FAILURE_LIMIT, 5)
         self.assertEqual(settings.AXES_COOLOFF_TIME, 1)
         self.assertEqual(settings.AXES_LOCKOUT_PARAMETERS, ["username", "ip_address"])
+        self.assertTrue(settings.AXES_USE_ATTEMPT_EXPIRATION)
+        self.assertTrue(settings.AXES_DISABLE_ACCESS_LOG)
         self.assertEqual(settings.AUTHENTICATION_BACKENDS[0], "axes.backends.AxesBackend")
 
     @override_settings(SECURE_SSL_REDIRECT=True, SESSION_COOKIE_SECURE=True, CSRF_COOKIE_SECURE=True)
