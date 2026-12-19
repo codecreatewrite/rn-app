@@ -5,7 +5,14 @@ import dj_database_url
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
-SECRET_KEY = os.getenv("DJANGO_SECRET_KEY", "unsafe-development-key-change-me")
+SECRET_KEY = os.getenv("DJANGO_SECRET_KEY", "")
+if not SECRET_KEY:
+    if DEBUG:
+        SECRET_KEY = "unsafe-development-key-change-me"
+    else:
+        raise RuntimeError("DJANGO_SECRET_KEY must be set when DEBUG is disabled; refusing to start with an insecure fallback.")
+if not DEBUG and SECRET_KEY == "unsafe-development-key-change-me":
+    raise RuntimeError("The insecure development SECRET_KEY cannot be used with DEBUG disabled.")
 DEBUG = os.getenv("DJANGO_DEBUG", "False").lower() in {"1", "true", "yes"}
 SECURE_SSL_REDIRECT = os.getenv("DJANGO_SECURE_SSL_REDIRECT", "False").lower() in {"1", "true", "yes"}
 SECURE_COOKIES = os.getenv("DJANGO_SECURE_COOKIES", "False").lower() in {"1", "true", "yes"}
