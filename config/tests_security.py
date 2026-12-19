@@ -13,6 +13,11 @@ class ProductionSecurityConfigurationTests(SimpleTestCase):
         self.assertIn("django.middleware.csrf.CsrfViewMiddleware", settings.MIDDLEWARE)
         self.assertIn("django.contrib.sessions.middleware.SessionMiddleware", settings.MIDDLEWARE)
         self.assertIn("django.contrib.auth.middleware.AuthenticationMiddleware", settings.MIDDLEWARE)
+        self.assertIn("axes.middleware.AxesMiddleware", settings.MIDDLEWARE)
+        self.assertEqual(settings.AXES_FAILURE_LIMIT, 5)
+        self.assertEqual(settings.AXES_COOLOFF_TIME, 1)
+        self.assertEqual(settings.AXES_LOCKOUT_PARAMETERS, ["username", "ip_address"])
+        self.assertEqual(settings.AUTHENTICATION_BACKENDS[0], "axes.backends.AxesBackend")
 
     @override_settings(SECURE_SSL_REDIRECT=True, SESSION_COOKIE_SECURE=True, CSRF_COOKIE_SECURE=True)
     def test_https_redirect_and_secure_session_csrf_cookies_can_be_enabled(self):
