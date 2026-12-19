@@ -46,3 +46,23 @@ class LearnerDashboardRenderingTests(TestCase):
         self.assertContains(register_response, "Eligible class members")
         self.assertContains(register_response, "current class invite code")
         self.assertContains(register_response, "account-note")
+
+    def test_profile_directory_visibility_is_opt_in_and_private_fields_are_not_rendered(self):
+        self.member.display_name = "Directory learner"
+        self.member.profile_bio = "I enjoy peer study."
+        self.member.show_in_directory = False
+        self.member.save(update_fields=["display_name", "profile_bio", "show_in_directory"])
+        self.client.force_login(self.member)
+        profile = self.client.get(reverse("accounts:profile"))
+        directory = self.client.get(reverse("accounts:member_directory"))
+        self.assertEqual(profile.status_code, 200)
+        self.assertContains(profile, "profile-privacy-note")
+        self.assertContains(profile, "Show my profile in the class directory")
+        self.assertEqual(directory.status_code, 200)
+        self.assertNotContains(directory, "Directory learner")
+        self.member.show_in_directory = True
+        self.member.save(update_fields=["show_in_directory"])
+        directory = self.client.get(reverse("accounts:member_directory"))
+        self.assertContains(directory, "Directory learner")
+        self.assertContains(directory, "I enjoy peer study.")
+        self.assertNotContains(directory, "dashboard-member@example.com")
