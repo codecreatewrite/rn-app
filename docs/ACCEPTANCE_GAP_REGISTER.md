@@ -49,6 +49,13 @@ This register reconciles the handoff ZIP v0.1 with the current `main` branch. It
 | Pilot content and rights | Workflow supports owner/reviewer-approved content; no unreviewed item should appear authoritative. | Owner-approved starter topic, question batch, explanations, source details and redistribution permissions required. |
 | Security / abuse protection | Django Axes login throttling, sensitive log owner-only access, rolling failure expiry, secure cookies, HTTPS redirect, one-year HSTS, security headers, CodeQL and Dependabot are configured. | CI and CodeQL must pass; staging must verify five-failure lockout, username-only lockout and owner unlock/recovery, headers, HTTPS and HSTS. Production startup now refuses missing or development-fallback SECRET_KEY. Review Dependabot PRs before merging. |\n| Production configuration | Render Blueprint and HTTPS/session/CSRF/HSTS security flags documented. | Set production invite secret, confirm HTTPS and environment values, run Axes and app migrations safely, verify SMTP and monitoring. |
 
+## Curriculum source update (2026-12-19)
+
+- Owner supplied `school_curriculum.txt` and `NMCN_Curriculum_Logbook_and_Manual_Compilation.pdf` as working references. See `docs/CURRICULUM_SOURCE_INVENTORY_AND_MAPPING.md` for ingestion rules.
+- School curriculum text appears to cover multiple programme levels; it is not yet confirmed as the exact current 400L sequence. Do not populate the active cohort syllabus from all extracted entries automatically.
+- Keep school and NMCN/general nursing sources separate. Confirm programme, edition, current 400L courses and semester order; retain OCR uncertainty and source/rights metadata.
+- Next content milestone: draft course catalogue and source-to-topic crosswalk, with uncertain entries held for verification. No question, answer or rationale becomes authoritative merely by appearing in a curriculum source.
+
 ## Owner decisions still open
 
 1. Named academic reviewers and final reviewer powers/roster.
