@@ -51,6 +51,37 @@ Free services can sleep, pause, or have limits; monitoring does not guarantee un
 
 Visit `/`, `/accounts/login/`, `/admin/`, and `/health/`. SQLite is used by default. Set `DATABASE_URL` to a PostgreSQL connection string for deployment. Never commit secrets or `.env`.
 
+### Admin account creation and recovery
+
+Use Django's normal interactive command first:
+
+```bash
+python manage.py migrate
+python manage.py createsuperuser
+```
+
+It prompts for username, email and password. If it fails, confirm the command is using the intended database (the local SQLite database unless `DATABASE_URL` is set), migrations completed, and that the username is not already taken. If the account exists but its password is lost, reset it with:
+
+```bash
+python manage.py changepassword YOUR_USERNAME
+```
+
+The project also includes a tested, secure bootstrap command. It asks for the password twice using hidden terminal input and applies Django's configured password validators:
+
+```bash
+python manage.py bootstrap_admin --username YOUR_USERNAME --email YOUR_EMAIL
+```
+
+If the username belongs to an existing ordinary account, the command refuses to elevate it by default. Only after verifying that it is your account, explicitly promote it with:
+
+```bash
+python manage.py bootstrap_admin --username YOUR_USERNAME --promote-existing
+```
+
+This promotion preserves the existing password. Never run it for a student account. If you need to reset the promoted account's password, use `changepassword`.
+
+**For the deployed site:** run the command against the same production database configured by the app, not your local SQLite database. One safe approach is to run it from your own trusted terminal with the production `DATABASE_URL` and required Django environment variables loaded, then unset those variables afterward. Do not paste database credentials or admin passwords into GitHub, chat, shell command arguments, or committed files. The command creates an account in the selected database; it does not create a database or deploy the site.
+
 `render.yaml` is an initial blueprint; configure the Supabase connection string and actual Render hostname in service environment variables.
 
 ## Question review workflow
