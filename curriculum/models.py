@@ -45,67 +45,52 @@ class StudyFocus(models.Model):
         NORMAL = "normal", "Normal — optional activities available"
         LIGHT = "light", "Light — quick activity emphasis"
         PAUSED = "paused", "Pause extras — class work comes first"
-
     mode = models.CharField(max_length=12, choices=Mode.choices, default=Mode.NORMAL)
     title = models.CharField(max_length=160, default="Study at your own pace")
-    message = models.TextField(
-        blank=True,
-        default="Optional study activities are here when useful. There are no quotas, streaks, or penalties for taking a break.",
-        help_text="Learner-facing guidance. Keep it supportive and never use guilt or compulsory targets.",
-    )
+    message = models.TextField(blank=True, default="Optional study activities are here when useful. There are no quotas, streaks, or penalties for taking a break.", help_text="Learner-facing guidance. Keep it supportive and never use guilt or compulsory targets.")
     updated_at = models.DateTimeField(auto_now=True)
-
     class Meta:
         verbose_name = "study focus and workload guidance"
         verbose_name_plural = "study focus and workload guidance"
-
     def save(self, *args, **kwargs):
         self.pk = 1
         if StudyFocus.objects.filter(pk=1).exists():
             kwargs.pop("force_insert", None)
             kwargs["force_update"] = True
         super().save(*args, **kwargs)
-
     @classmethod
     def current(cls):
         focus, _ = cls.objects.get_or_create(pk=1)
         return focus
-
-    def __str__(self):
-        return self.title
+    def __str__(self): return self.title
 
 
 class StudyResource(models.Model):
     class Status(models.TextChoices):
         REVIEW = "review", "Needs review"
+        CORRECTION = "correction", "Needs correction"
         PUBLISHED = "published", "Published"
         REJECTED = "rejected", "Not approved"
-
     class ResourceType(models.TextChoices):
         NOTES = "notes", "Study notes"
         VIDEO = "video", "Video"
         ARTICLE = "article", "Article / reading"
         DOCUMENT = "document", "Document / slides"
         OTHER = "other", "Other resource"
-
     topic = models.ForeignKey(Topic, on_delete=models.CASCADE, related_name="study_resources")
-    submitted_by = models.ForeignKey(
-        settings.AUTH_USER_MODEL, on_delete=models.SET_NULL,
-        null=True, blank=True, related_name="study_resource_submissions",
-    )
+    submitted_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True, related_name="study_resource_submissions")
     title = models.CharField(max_length=180)
     description = models.TextField()
     resource_type = models.CharField(max_length=12, choices=ResourceType.choices, default=ResourceType.NOTES)
     resource_url = models.URLField(help_text="Link to a shared document, article, video, or other learning resource.")
     status = models.CharField(max_length=12, choices=Status.choices, default=Status.REVIEW)
+    review_note = models.CharField(max_length=500, blank=True)
+    reviewed_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True, related_name="resource_submission_reviews")
+    reviewed_at = models.DateTimeField(null=True, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
-
-    class Meta:
-        ordering = ["-created_at", "title"]
-
-    def __str__(self):
-        return self.title
+    class Meta: ordering = ["-created_at", "title"]
+    def __str__(self): return self.title
 
 
 class Announcement(models.Model):
@@ -115,17 +100,12 @@ class Announcement(models.Model):
     is_published = models.BooleanField(default=False)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
-
-    class Meta:
-        ordering = ["-created_at"]
-
-    def __str__(self):
-        return self.title
+    class Meta: ordering = ["-created_at"]
+    def __str__(self): return self.title
 
 
 class ResourceProvenance(models.Model):
     """Source/access and rights declaration attached to a shared study resource."""
-
     class RightsStatus(models.TextChoices):
         UNKNOWN = "unknown", "Not yet established"
         LINK_ONLY = "link_only", "Share link only — no copy/reupload permission claimed"
@@ -133,10 +113,7 @@ class ResourceProvenance(models.Model):
         OPEN_LICENSE = "open_license", "Open licence stated (review licence terms)"
         PUBLIC_DOMAIN = "public_domain", "Public domain stated (review basis)"
         RESTRICTED = "restricted", "Restricted / do not distribute"
-
-    resource = models.OneToOneField(
-        StudyResource, on_delete=models.CASCADE, related_name="provenance"
-    )
+    resource = models.OneToOneField(StudyResource, on_delete=models.CASCADE, related_name="provenance")
     author_or_organisation = models.CharField(max_length=200, blank=True)
     edition = models.CharField(max_length=120, blank=True)
     publication_date = models.CharField(max_length=80, blank=True, help_text="Year or date, if known; do not guess.")
@@ -144,31 +121,20 @@ class ResourceProvenance(models.Model):
     rights_status = models.CharField(max_length=20, choices=RightsStatus.choices, default=RightsStatus.UNKNOWN)
     rights_notes = models.TextField(blank=True, help_text="Licence, permission details, limitations, or why status is uncertain.")
     rights_checked = models.BooleanField(default=False)
-    reviewed_by = models.ForeignKey(
-        settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True,
-        related_name="resource_provenance_reviews",
-    )
+    reviewed_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True, related_name="resource_provenance_reviews")
     reviewed_at = models.DateTimeField(null=True, blank=True)
-
     class Meta:
         verbose_name = "study resource source and rights record"
         verbose_name_plural = "study resource source and rights records"
-
     def can_be_published(self):
-        return self.rights_status in {
-            self.RightsStatus.LINK_ONLY,
-            self.RightsStatus.PERMISSION,
-            self.RightsStatus.OPEN_LICENSE,
-            self.RightsStatus.PUBLIC_DOMAIN,
-        }
-
-    def __str__(self):
-        return f"Source and rights for {self.resource.title}"
+        return self.rights_status in {self.RightsStatus.LINK_ONLY, self.RightsStatus.PERMISSION, self.RightsStatus.OPEN_LICENSE, self.RightsStatus.PUBLIC_DOMAIN}
+    def __str__(self): return f"Source and rights for {self.resource.title}"
 
 
 class TopicDiscussionPost(models.Model):
     class Status(models.TextChoices):
         REVIEW = "review", "Needs review"
+        CORRECTION = "correction", "Needs correction"
         PUBLISHED = "published", "Published"
         REJECTED = "rejected", "Not approved"
     topic = models.ForeignKey(Topic, on_delete=models.CASCADE, related_name="discussion_posts")
@@ -181,7 +147,5 @@ class TopicDiscussionPost(models.Model):
     reviewed_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True, related_name="topic_discussion_reviews")
     reviewed_at = models.DateTimeField(null=True, blank=True)
     review_note = models.CharField(max_length=500, blank=True)
-    class Meta:
-        ordering = ["-created_at"]
-    def __str__(self):
-        return self.title or f"Reply on {self.topic.title}"
+    class Meta: ordering = ["-created_at"]
+    def __str__(self): return self.title or f"Reply on {self.topic.title}"
