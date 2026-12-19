@@ -170,6 +170,32 @@ button:disabled:hover{background:#edf1ee;color:#68736d}
 .account-form .checkbox-label input{width:20px;min-width:20px;height:20px;margin:.2rem 0 0}
 .account-form .checkbox-label span{display:grid;gap:.25rem}
 @media(max-width:560px){.account-actions{display:grid}.account-actions .button,.account-actions button{width:100%}.account-actions a:not(.button){padding:.3rem 0}}
+/* Reviewer workbench: distinguish queue categories, submission evidence and decision forms. */
+.review-page{max-width:1120px}
+.review-intro{background:linear-gradient(135deg,#e6f3ed,#fff 76%);border-color:#c9dfd2}
+.review-intro>p:not(.eyebrow){max-width:850px}
+.review-queue-section{scroll-margin-top:1.25rem;margin:2rem 0}
+.review-queue-section>h2{margin:.25rem 0 .6rem}
+.review-queue-section>p:not(.muted){max-width:900px}
+.review-queue-section>.muted{max-width:900px}
+.review-queue-stats{margin-top:1.2rem}
+.review-item{padding:clamp(1rem,2.5vw,1.5rem);border-left:4px solid #9bcdb6}
+.review-item h3{margin:.45rem 0 .9rem;font-size:clamp(1.15rem,2.7vw,1.45rem)}
+.review-item>p:first-child{font-size:.9rem;line-height:1.5}
+.review-item ol{padding-left:1.5rem}
+.review-item dl{display:grid;grid-template-columns:minmax(140px,.35fr) minmax(0,1fr);gap:.35rem .8rem;padding:1rem;background:#f7faf8;border-radius:12px}
+.review-item dt{font-weight:750}
+.review-item dd{margin:0;overflow-wrap:anywhere}
+.review-actions{grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));align-items:start}
+.review-actions form{display:flex;flex-direction:column;gap:.65rem;min-width:0}
+.review-actions label{display:grid;gap:.35rem;line-height:1.4}
+.review-actions input,.review-actions textarea{width:100%;min-height:48px}
+.review-actions textarea{min-height:100px;resize:vertical}
+.review-actions button{width:100%;margin-top:auto}
+.review-item [role="alert"]{padding:.7rem .85rem;border:1px solid #e8c4be;border-radius:10px;background:#fff7f5}
+.review-item [role="note"]{padding:.7rem .85rem;border-left:3px solid #d6b66a;background:#fffaf0}
+.review-empty{border-style:dashed;background:#fbfdfb}
+@media(max-width:560px){.review-item dl{grid-template-columns:1fr;gap:.15rem}.review-item dd{margin-bottom:.65rem}.review-actions{grid-template-columns:1fr}.review-actions form{padding:.85rem}.review-item .button,.review-item button{width:100%}}
 </style>
 {% block extra_head %}{% endblock %}
 </head>
