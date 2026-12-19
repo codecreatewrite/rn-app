@@ -2,6 +2,7 @@ from getpass import getpass
 
 from django.contrib.auth import get_user_model
 from django.contrib.auth.password_validation import validate_password
+from django.core.exceptions import ValidationError
 from django.core.management.base import BaseCommand, CommandError
 
 
@@ -30,19 +31,12 @@ class Command(BaseCommand):
         existing = User.objects.filter(username=username).first()
         if existing:
             if existing.is_superuser and existing.is_staff:
-                self.stdout.write(self.style.SUCCESS(
-                    f"'{username}' already has active administrator privileges."
-                    if existing.is_active else
-                    f"'{username}' already has administrator privileges but is inactive."
-                ))
                 if not existing.is_active:
-                    raise CommandError("This account is inactive. Reactivate it through a trusted admin workflow.")
+                    raise CommandError("This administrator account is inactive. Reactivate it only through a trusted admin workflow.")
+                self.stdout.write(self.style.SUCCESS(f"'{username}' already has administrator privileges."))
                 return
             if not options["promote_existing"]:
-                raise CommandError(
-                    f"Account '{username}' already exists. To deliberately promote it, "
-                    "rerun with --promote-existing after verifying you own the account."
-                )
+                raise CommandError(f"Account '{username}' already exists. Verify ownership, then rerun with --promote-existing to deliberately elevate it.")
             existing.is_staff = True
             existing.is_superuser = True
             existing.is_active = True
@@ -61,9 +55,7 @@ class Command(BaseCommand):
         user = User(username=username, email=email)
         try:
             validate_password(password, user=user)
-        except Exception as exc:
-            raise CommandError(str(exc)) from exc
+        except ValidationError as exc:
+            raise CommandError(" ".join(exc.messages)) from exc
         User.objects.create_superuser(username=username, email=email, password=password)
-        self.stdout.write(self.style.SUCCESS(
-            f"Administrator '{username}' created. Sign in at /accounts/login/ and open /admin/."
-        ))
+        self.stdout.write(self.style.SUCCESS(f"Administrator '{username}' created. Sign in at /accounts/login/ and open /admin/."))
