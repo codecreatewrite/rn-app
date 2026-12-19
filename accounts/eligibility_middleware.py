@@ -20,5 +20,5 @@ class CohortEligibilityMiddleware:
             if not (request.user.is_staff or request.user.is_superuser):
                 cohort = getattr(request.user, "cohort", None)
                 if cohort is None or not cohort.is_active:
-                    return redirect("accounts:eligibility_required")
+                    return redirect(reverse("accounts:eligibility_required"))
         return self.get_response(request)
