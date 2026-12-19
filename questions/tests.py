@@ -103,3 +103,17 @@ class QuestionContributionTests(TestCase):
         )
         self.assertContains(response, f'id="save-question-{question.pk}"')
         self.assertContains(response, f'form="save-question-{question.pk}"')
+    def test_completed_quiz_links_directly_to_session_answer_review(self):
+        question = Question.objects.create(
+            topic=self.topic, prompt="Review this answer", options=["A", "B"],
+            correct_option=0, explanation="A is correct.", status=Question.Status.PUBLISHED,
+        )
+        response = self.client.post(
+            reverse("questions:topic_quiz", args=["rn-exam-prep", "medical-nursing", "fluid-balance"]),
+            {f"question_{question.pk}": "0", "target_minutes": "10", "action": "finish"},
+        )
+        session = response.context["saved_session"]
+        self.assertIsNotNone(session)
+        self.assertContains(response, reverse("practice:session_review", args=[session.pk]))
+        self.assertContains(response, "Review this session’s answers")
+
