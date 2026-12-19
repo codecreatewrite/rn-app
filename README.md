@@ -11,7 +11,7 @@ The repository has moved beyond the initial starter into a working Django learni
 - Curriculum tracks/subjects/topics with publication controls and learner browsing.
 - Published-question practice, answer rationales, saved attempts and resumable sessions.
 - Personal practice history, session review, topic/subject progress and explainable next-topic suggestions.
-- Question and resource contribution workflows with moderation before publication.
+- Question and resource contribution workflows with moderation before publication. Resource submissions capture author/organisation, edition/date where known, source/access notes and declared rights status; reviewer approval is blocked for missing, unclear or restricted rights. Review decisions are recorded on the provenance record.
 - Dedicated Content Reviewers group for moderation, published announcements, member profiles and opt-in directory.
 - Study library search/filtering, saved revision items, retry-missed-question practice and topic practice markers.
 - Admin bootstrap/recovery command and learner self-service password reset flow (production email requires provider configuration).
@@ -39,7 +39,7 @@ This is **not yet a completed pilot-ready release**. The build is continuing aga
 - WhatsApp group for class coordination; **no Telegram integration**.
 - Free-tier-first: no paid service without explicit approval.
 
-Free services can sleep, pause, or have limits; monitoring does not guarantee uninterrupted availability. Persistent uploads, backups/restore, production security and real deployment behaviour still need explicit validation before pilot launch.
+Free services can sleep, pause, or have limits; monitoring does not guarantee uninterrupted availability. File uploads are not enabled; the pilot currently catalogues external links. Persistent storage for future uploads, backups/restore, production security and real deployment behaviour still need explicit validation before pilot launch.
 
 ## Local development
 
@@ -99,7 +99,7 @@ The login page links to `/accounts/password-reset/`. Reset email uses the consol
 
 Learners submit questions or study resources through the site. New submissions are marked **Needs review** and remain hidden from shared practice/library content until approved. Learners can see their own submission statuses.
 
-A member of the **Content Reviewers** group or a site superuser opens `/review/`, inspects submitted content, source attribution and rights, then approves or rejects via POST-only actions. Reviewers don't need access to Django admin. Approval publishes the submission to learners, so only trusted academic reviewers should hold this role.
+A member of the **Content Reviewers** group or a site superuser opens `/review/`, inspects submitted content, source attribution and rights, then approves or rejects via POST-only actions. Resource publication requires a source/rights record and an allowed status (link-only, permission confirmed, open licence, or public domain); the reviewer identity and review time are recorded. This does not grant permission to reproduce a copyrighted file: link-only resources remain at their source. Legacy resources without provenance cannot be newly approved until their record is completed. Reviewers don't need access to Django admin. Approval publishes the submission to learners, so only trusted academic reviewers should hold this role.
 
 ## Source-of-truth project documents
 
