@@ -158,3 +158,18 @@ class ClosedEnrollmentTests(TestCase):
             self.client.get(reverse("curriculum:track_list")),
             f"{reverse('login')}?next=/study/",
         )
+
+    def test_database_rejects_case_insensitive_duplicate_email(self):
+        get_user_model().objects.create_user(username="email-owner", email="Unique.Member@example.com", password="safe-test-password")
+        from django.db import IntegrityError, transaction
+        with self.assertRaises(IntegrityError), transaction.atomic():
+            get_user_model().objects.create_user(username="email-collision", email="unique.member@EXAMPLE.com", password="safe-test-password")
+
+    def test_registration_shows_safe_error_if_database_email_constraint_races(self):
+        from unittest.mock import patch
+        from django.db import IntegrityError
+        with patch("accounts.registration_views.MemberRegistrationForm.save", side_effect=IntegrityError):
+            response = self.client.post(self.url, self.valid_payload())
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "An account already uses this email address")
+        self.assertFalse(get_user_model().objects.filter(username="newmember").exists())
