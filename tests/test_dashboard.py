@@ -15,6 +15,30 @@ class LearnerDashboardTests(TestCase):
         self.topic = Topic.objects.create(subject=self.subject, title="Fluid balance", slug="fluid-balance", is_published=True)
         self.client.login(username="dashlearner", password="safe-test-pass-123")
 
+    def test_dashboard_has_one_clear_optional_next_step(self):
+        next_topic = Topic.objects.create(
+            subject=self.subject, title="Cardiac care", slug="cardiac-care",
+            is_published=True, estimated_minutes=10,
+        )
+        response = self.client.get(reverse("dashboard"))
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'aria-label="Suggested next study step"')
+        self.assertContains(response, "A useful next step")
+        self.assertContains(response, "Start this practice")
+        self.assertContains(response, reverse("questions:topic_quiz", args=[self.track.slug, self.subject.slug, next_topic.slug]))
+
+    def test_dashboard_next_step_respects_paused_study_focus(self):
+        Topic.objects.create(subject=self.subject, title="Optional topic", slug="optional-topic", is_published=True)
+        focus = StudyFocus.current()
+        focus.mode = StudyFocus.Mode.PAUSED
+        focus.title = "School examination period"
+        focus.message = "Prioritize school exams."
+        focus.save()
+        response = self.client.get(reverse("dashboard"))
+        self.assertContains(response, "Focus on your current class work")
+        self.assertNotContains(response, "Start this practice")
+        self.assertContains(response, "Browse study tracks")
+
     def test_dashboard_shows_empty_state_and_stats(self):
         response = self.client.get(reverse("dashboard"))
         self.assertEqual(response.status_code, 200)
