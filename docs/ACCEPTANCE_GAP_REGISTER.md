@@ -151,3 +151,10 @@ The owner approved the cohort invite-code approach, no Telegram integration (Wha
 - Regression test correction: the mocked race test now supplies a valid configured cohort invite code, so it reaches the save/IntegrityError branch rather than failing earlier on eligibility validation.
 - Exact implementation commit `b92f7b3` has all three GitHub Actions workflows completed successfully on 2026-12-19: Django CI run `50524020255`, Django checks run `50524020261`, and CodeQL Security Analysis run `50524020287`.
 - This verifies the automated code and migration checks on that commit only. It does not certify production migration execution, backup/restore, real email delivery, Android acceptance, approved starter content, or pilot readiness. Continue with whole-app cross-role acceptance and the release gates above.
+
+
+## Render deployment source audit (2026-12-19) — release blocker
+
+- The connected Render workspace contains a Free web service named `rn-collective` at `https://rn-collective.onrender.com`, configured for branch `main` with auto-deploy enabled and health check `/healthz`.
+- Render's service configuration points to `https://github.com/codecreatewrite/rn-collective`, not this active build repository `https://github.com/codecreatewrite/rn-app`. The latest listed live Render deployment is commit `5d5d1a87b9ed8db12dea9bb1abf3201de8f0226e` from 2026-12-10, so it is not evidence that the current `rn-app/main` candidate is deployed.
+- Do not silently repoint or replace a live service. Owner confirmation is required before changing Render's source repository or creating a replacement service. Until then, production deployment and deployed end-to-end acceptance remain open; the app must not be described as live on the latest build.
