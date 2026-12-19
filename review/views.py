@@ -142,3 +142,23 @@ def review_submission(request, item_type, item_id, decision):
         "correction": "Correction requested. The item remains unpublished and the contributor can see your note.",
     }[decision])
     return redirect("review:dashboard")
+
+
+
+@reviewer_only
+@require_POST
+def queue_question_for_re_review(request, question_id):
+    """Move a paused question back into the standard review queue after editorial checking."""
+    with transaction.atomic():
+        question = get_object_or_404(Question.objects.select_for_update(), pk=question_id, status=Question.Status.CORRECTION)
+        question.status = Question.Status.REVIEW
+        question.review_note = "Returned to the reviewer queue after learner quality feedback re-review."
+        question.reviewed_by, question.reviewed_at = request.user, timezone.now()
+        question.save(update_fields=["status", "review_note", "reviewed_by", "reviewed_at", "updated_at"])
+        ContentReviewDecision.objects.create(
+            content_object=question, reviewer=request.user,
+            decision=ContentReviewDecision.Decision.NEEDS_CORRECTION,
+            review_note="Question returned to standard review queue for final publication decision after quality-feedback re-review.",
+        )
+    messages.success(request, "Question returned to the standard review queue. It remains unpublished until a reviewer approves it.")
+    return redirect("review:dashboard")
