@@ -60,6 +60,21 @@ class ReviewerPermissionAndWorkflowTests(TestCase):
         admin_response = self.client.get("/admin/")
         self.assertNotEqual(admin_response.status_code, 200)
 
+    def test_reviewer_cannot_manage_curriculum_or_users_in_django_admin(self):
+        self.client.force_login(self.reviewer)
+        for url in ("/admin/curriculum/track/", "/admin/curriculum/topic/", "/admin/accounts/user/", "/admin/accounts/cohort/"):
+            response = self.client.get(url)
+            self.assertNotEqual(response.status_code, 200, msg=f"Reviewer unexpectedly accessed {url}")
+
+    def test_superuser_can_open_owner_managed_admin_sections(self):
+        owner = get_user_model().objects.create_superuser(
+            username="rn-owner", email="owner@example.org", password="owner-password",
+        )
+        self.client.force_login(owner)
+        for url in ("/admin/curriculum/track/", "/admin/curriculum/topic/", "/admin/accounts/user/", "/admin/accounts/cohort/"):
+            response = self.client.get(url)
+            self.assertEqual(response.status_code, 200, msg=f"Owner cannot access {url}")
+
     def test_reviewer_approval_records_decision_actor_timestamp_and_note(self):
         self.client.force_login(self.reviewer)
         response = self.client.post(self.action_url("question", self.question.pk), {
