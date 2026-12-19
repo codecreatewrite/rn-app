@@ -142,3 +142,12 @@ The owner approved the cohort invite-code approach, no Telegram integration (Wha
 ## Reviewer independence safeguard
 
 - Reviewer self-review is a governance risk identified in the owner release-gate document. The submission review action now refuses a reviewer/admin's decision on their own question, resource, or discussion contribution; another reviewer must handle it. This guard is server-side and intended to preserve independent review. Automated regression tests currently cover own question/resource approval; full end-to-end reviewer roster, assignment, and owner governance acceptance remain pending.
+
+
+## Case-insensitive registration email integrity — CI verified (2026-12-19)
+
+- Added a database-level case-insensitive unique constraint on nonblank account email addresses, with a migration preflight that fails explicitly if existing duplicate emails are found rather than silently changing user records.
+- Registration wraps creation in a transaction and catches a uniqueness race to return a safe field-level message instead of a server error. Tests cover case-insensitive database rejection, ordinary duplicate-email validation, and the IntegrityError race boundary.
+- Regression test correction: the mocked race test now supplies a valid configured cohort invite code, so it reaches the save/IntegrityError branch rather than failing earlier on eligibility validation.
+- Exact implementation commit `b92f7b3` has all three GitHub Actions workflows completed successfully on 2026-12-19: Django CI run `50524020255`, Django checks run `50524020261`, and CodeQL Security Analysis run `50524020287`.
+- This verifies the automated code and migration checks on that commit only. It does not certify production migration execution, backup/restore, real email delivery, Android acceptance, approved starter content, or pilot readiness. Continue with whole-app cross-role acceptance and the release gates above.
