@@ -10,6 +10,9 @@ This manual runbook supplements automated Django tests and the acceptance criter
 - Create exactly one active Cohort for the intended class.
 - Use approved, non-copyright-infringing sample questions and resources only.
 - After production migrations, provision the owner against the deployed database/environment using the documented interactive `python manage.py bootstrap_admin --username OWNER_USERNAME --email OWNER_EMAIL` command. Verify sign-in at `/admin/`; do not accidentally create the account against local SQLite or another database.
+- Use a unique owner email address so password recovery is not ambiguous. Bootstrap rejects an email already assigned to a different account, including case-only variants.
+- If the intended owner account already exists, verify account ownership and active status first; use `--promote-existing` only as a deliberate one-time elevation. The command does not reactivate inactive accounts or change the existing password.
+- Password entry and confirmation are hidden interactive prompts. Run in a terminal that supports secure prompts; do not pass the password as a command-line argument, environment variable, or chat message.
 - Create one named Content Reviewer account. Reviewers should not receive staff/superuser privileges unless separately justified.
 - Keep invite secrets, SMTP passwords, database credentials and reset links out of screenshots, chat logs and public issue reports.
 
