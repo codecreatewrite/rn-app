@@ -33,6 +33,9 @@ class QuestionContributionTests(TestCase):
             "explanation": "Thirst can be an early indicator of fluid deficit.",
             "source_title": "Class notes",
             "source_url": "",
+            "origin": Question.Origin.STUDENT_SUBMITTED,
+            "origin_details": "Original student-created study item",
+            "exam_year": "", "exam_session": "", "source_page": "",
         })
         self.assertRedirects(response, self.list_url)
         question = Question.objects.get(prompt="What is an early sign of dehydration?")
