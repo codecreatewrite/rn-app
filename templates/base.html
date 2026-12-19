@@ -24,6 +24,13 @@ table{display:block;max-width:100%;overflow-x:auto;white-space:normal}th{backgro
 .dashboard-shortcuts a{display:inline-flex;align-items:center;min-height:40px;padding:.45rem .8rem;border:1px solid #c7dfd1;border-radius:999px;background:#fff;color:var(--brand-dark);font-size:.9rem;text-decoration:none}
 .dashboard-shortcuts a:hover{background:#e6f5ed;border-color:var(--brand)}
 .dashboard-section{scroll-margin-top:1rem}
+.account-form input:not([type=checkbox]):not([type=radio]),.account-form select,.account-form textarea{margin-top:.2rem}
+.account-form p{display:grid;gap:.25rem}
+.account-form .helptext{font-weight:400}
+.account-form ul.errorlist{margin:.25rem 0;padding:.5rem .75rem;list-style:none}
+.account-form .errorlist li{margin:0}
+.account-form button{margin-top:.6rem}
+@media(max-width:560px){.account-form button{width:100%}}
 /* Form and status states: make validation and disabled actions unmistakable. */
 input:disabled,select:disabled,textarea:disabled,button:disabled{opacity:.62;cursor:not-allowed;background:#edf1ee;color:#68736d}
 input[aria-invalid="true"],select[aria-invalid="true"],textarea[aria-invalid="true"],.field-error input,.field-error textarea,.field-error select{border-color:#a52b2b;box-shadow:0 0 0 1px #a52b2b}
