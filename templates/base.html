@@ -285,6 +285,44 @@ button:disabled:hover{background:#edf1ee;color:#68736d}
 .feedback-history-card .row-between{display:flex;align-items:center;justify-content:space-between;gap:.7rem;flex-wrap:wrap}
 .feedback-history-card p{overflow-wrap:anywhere}
 @media(max-width:620px){.library-filter-form{grid-template-columns:1fr}.library-filter-form .actions{grid-column:auto;display:grid}.library-filter-form .actions>*{width:100%}.library-item-card dl{grid-template-columns:1fr;gap:.1rem}.library-item-card dd{margin-bottom:.6rem}.contribution-footer-link .button{width:100%}}
+/* Opt-in cohort directory, noticeboard and reviewed discussion experience. */
+.profile-page,.community-directory-page,.noticeboard-page,.topic-discussion-page,.discussion-submissions-page,.discussion-revision-page{max-width:1080px}
+.profile-navigation,.directory-navigation{display:flex;flex-wrap:wrap;gap:.75rem;margin-bottom:1rem}
+.profile-settings-panel{border-color:#cfe3d6;background:linear-gradient(135deg,#f8fcf9,#fff 75%)}
+.profile-privacy-note{padding:.85rem 1rem;border-left:4px solid #9bcdb6;background:#f3faf6;border-radius:0 10px 10px 0;line-height:1.5}
+.directory-intro,.noticeboard-intro,.discussion-intro,.discussion-submissions-intro{margin-bottom:1.4rem}
+.directory-intro>p:not(.eyebrow),.discussion-intro>p:not(.eyebrow){max-width:850px}
+.directory-grid{align-items:stretch}
+.directory-member-card{display:flex;flex-direction:column;min-width:0;border-top:3px solid #9bcdb6}
+.directory-member-card h2{font-size:clamp(1.2rem,3vw,1.55rem);overflow-wrap:anywhere}
+.directory-member-card p{overflow-wrap:anywhere}
+.directory-empty,.noticeboard-empty,.discussion-empty{border-style:dashed;background:#fbfdfb}
+.noticeboard-item{padding:clamp(1rem,3vw,1.5rem);border-left:4px solid #9bcdb6}
+.noticeboard-item h2{margin:.3rem 0 .6rem;overflow-wrap:anywhere}
+.noticeboard-item>p:first-of-type{margin-bottom:1rem}
+.noticeboard-item div{overflow-wrap:anywhere}
+.topic-discussion-page>h2{margin:2rem 0 .7rem}
+.discussion-compose-panel{border-color:#cfe3d6;background:#fbfefc}
+.discussion-compose-form{display:grid;gap:.8rem}
+.discussion-compose-form p,.discussion-reply-form p{display:grid;gap:.35rem;margin:0}
+.discussion-compose-form input,.discussion-compose-form textarea,.discussion-reply-form textarea{width:100%;min-height:48px}
+.discussion-compose-form textarea,.discussion-reply-form textarea{min-height:130px;resize:vertical}
+.discussion-compose-form button,.discussion-reply-form button{min-height:48px}
+.discussion-post-card{padding:clamp(1rem,3vw,1.5rem);min-width:0}
+.discussion-post-card h3{overflow-wrap:anywhere}
+.discussion-post-card>p{overflow-wrap:anywhere}
+.discussion-post-card>p:first-of-type{line-height:1.7}
+.discussion-post-card h4{margin:1.25rem 0 .5rem}
+.discussion-post-card form{margin:.9rem 0}
+.discussion-report-form button{background:#e6f2ec;color:var(--brand-dark)}
+.discussion-reply-form{padding:1rem;border:1px solid var(--line);border-radius:12px;background:#f7faf8}
+.discussion-submission-card{display:flex;flex-direction:column;min-width:0}
+.discussion-submission-card h2{overflow-wrap:anywhere}
+.discussion-submission-card .status{white-space:normal}
+.discussion-submission-card .message{margin-top:auto}
+.discussion-revision-panel{border-left:4px solid #d6b66a;background:#fffaf0}
+.discussion-revision-form textarea{min-height:160px}
+@media(max-width:560px){.discussion-post-card .discussion-report-form button,.discussion-reply-form button{width:100%}.discussion-reply-form{padding:.8rem}.noticeboard-item h2{font-size:1.25rem}}
 </style>
 {% block extra_head %}{% endblock %}
 </head>
