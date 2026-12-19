@@ -37,6 +37,32 @@ class PracticeReviewTests(TestCase):
         practice_again = reverse("questions:topic_quiz", args=[self.topic.subject.track.slug, self.topic.subject.slug, self.topic.slug])
         self.assertContains(response, practice_again)
 
+    def test_review_uses_immutable_snapshot_for_source_and_question_details(self):
+        attempt = self.session.attempts.get()
+        attempt.question_snapshot = {
+            "prompt": "Snapshot prompt from practice",
+            "options": ["Snapshot option A", "Snapshot option B"],
+            "correct_option": 1,
+            "explanation": "Snapshot explanation",
+            "source_title": "Source captured during attempt",
+            "source_url": "https://example.org/verified-source",
+            "origin": Question.Origin.REVIEWER_AUTHORED,
+        }
+        attempt.save(update_fields=["question_snapshot"])
+        self.question.prompt = "Current edited question"
+        self.question.source_title = ""
+        self.question.source_url = ""
+        self.question.save(update_fields=["prompt", "source_title", "source_url"])
+
+        self.client.login(username="reviewer", password="safe-test-password")
+        response = self.client.get(reverse("practice:session_review", args=[self.session.pk]))
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Snapshot prompt from practice")
+        self.assertContains(response, "Snapshot explanation")
+        self.assertContains(response, "Source captured during attempt")
+        self.assertContains(response, "https://example.org/verified-source")
+        self.assertNotContains(response, "Current edited question")
+
     def test_other_user_cannot_review_session(self):
         get_user_model().objects.create_user(username="other", password="safe-test-password", cohort=self.cohort)
         self.client.login(username="other", password="safe-test-password")
