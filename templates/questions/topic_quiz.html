@@ -76,7 +76,7 @@
           <div class="question-options">
             {% for option in question.options %}
               <label class="question-option">
-                <input type="radio" name="question_{{ question.pk }}" value="{{ forloop.counter0 }}" {% if question.saved_selected == forloop.counter0 %}checked{% endif %} required>
+                <input type="radio" name="question_{{ question.pk }}" value="{{ forloop.counter0 }}" {% if question.saved_selected == forloop.counter0 %}checked{% endif %} {% if results %}disabled{% endif %} required>
                 <span>{{ option }}</span>
               </label>
             {% endfor %}
@@ -92,6 +92,7 @@
             {% for result in results %}
               {% if result.question.pk == question.pk %}
                 <section class="answer-feedback" aria-label="Answer explanation">
+                  <p><strong>Your answer:</strong> {{ result.selected_answer }}</p>
                   <p><strong>{% if result.correct %}Correct — well done{% else %}Not quite. Correct answer: {{ question.correct_answer }}{% endif %}</strong></p>
                   <p>{{ question.explanation }}</p>
                   {% if question.source_title %}
