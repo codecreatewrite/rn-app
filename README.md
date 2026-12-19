@@ -49,6 +49,16 @@ Every custom Django app now has tracked initial migration files generated from t
 
 For a brand-new database, run `python manage.py migrate` normally. If a database was previously created by this app before tracked migrations existed (tables were created via unmigrated-app sync), take a verified backup first, inspect its schema, and use `python manage.py migrate --fake-initial` for the initial migration rollout only when existing tables/columns genuinely match the migration definitions. Verify `showmigrations`, app behavior and a restore path before normal deploys. Never use `--fake` to bypass a failed migration or on a database with uncertain schema. After this one-time adoption, use normal `python manage.py migrate` for each release.
 
+## Running tests
+
+Run the broad suite with:
+
+```bash
+python manage.py test --settings=config.test_settings
+```
+
+The test settings disable Axes for the many unit tests that use Django's requestless `Client.login()` helper. Dedicated tests in `accounts/tests_login_security.py` explicitly enable Axes and exercise real login requests, lockout and recovery behavior. Production `config.settings` keeps Axes enabled.
+
 ## Local development
 
 1. Install Python 3.11+ and create a virtual environment.
