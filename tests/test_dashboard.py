@@ -72,3 +72,17 @@ class LearnerDashboardTests(TestCase):
         self.assertEqual([topic.pk for topic in suggestions], [next_topic.pk])
         self.assertContains(response, "Cardiac care")
         self.assertNotIn(draft.pk, [topic.pk for topic in suggestions])
+    def test_dashboard_recent_completed_session_has_review_link(self):
+        session = PracticeSession.objects.create(
+            user=self.user, topic=self.topic, status=PracticeSession.Status.COMPLETED,
+            question_count=5, score=3,
+        )
+        other = User.objects.create_user(username="dashboard-review-other", password="safe-test-pass-123")
+        PracticeSession.objects.create(
+            user=other, topic=self.topic, status=PracticeSession.Status.COMPLETED,
+            question_count=4, score=4,
+        )
+        response = self.client.get(reverse("dashboard"))
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, reverse("practice:session_review", args=[session.pk]))
+        self.assertEqual(len(response.context["recent_sessions"]), 1)
