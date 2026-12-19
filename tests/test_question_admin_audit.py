@@ -45,3 +45,13 @@ class QuestionAdminAuditTests(TestCase):
         self.question.refresh_from_db()
         self.assertIsNone(self.question.reviewed_by)
         self.assertFalse(ContentReviewDecision.objects.filter(object_id=self.question.pk).exists())
+
+    def test_admin_question_status_is_read_only_and_draft_can_enter_review_queue(self):
+        self.assertIn("status", self.question_admin.readonly_fields)
+        self.question.status = Question.Status.DRAFT
+        self.question.save(update_fields=["status"])
+        with patch.object(self.question_admin, "message_user"):
+            self.question_admin.submit_questions_for_review(self.request, Question.objects.filter(pk=self.question.pk))
+        self.question.refresh_from_db()
+        self.assertEqual(self.question.status, Question.Status.REVIEW)
+        self.assertFalse(ContentReviewDecision.objects.filter(object_id=self.question.pk).exists())
