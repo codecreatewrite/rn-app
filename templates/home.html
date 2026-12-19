@@ -1,5 +1,47 @@
-{% extends "base.html" %}{% block title %}Welcome · RN Collective{% endblock %}{% block content %}
+{% extends "base.html" %}
+{% block title %}Welcome · RN Collective{% endblock %}
+{% block content %}
 <main class="page">
-<section class="intro"><p class="eyebrow">Nursing class · Shared learning</p><h1>Learn together. Prepare with purpose.</h1><p style="max-width:680px;font-size:1.1rem">A supportive learning space for current class topics and RN qualifying exam preparation—built around reliable reviewed content, personal progress, and learning at your own pace.</p><div class="actions"><a class="button" href="{% url 'register' %}">Join with class invite code</a><a class="button secondary" href="{% url 'login' %}">Log in to your account</a></div><p class="muted">Learning areas are reserved for eligible cohort members. Public information is available here.</p></section>
-<div class="grid"><section class="card"><p class="eyebrow">Track one</p><h2>Current Class Learning</h2><p>Review class topics and practice with published, reviewed study questions.</p></section><section class="card"><p class="eyebrow">Track two</p><h2>RN Exam Preparation</h2><p>Build confidence with topic-based practice while keeping exam scope and source claims transparent.</p></section><section class="card"><p class="eyebrow">Learning by design</p><h2>Supportive, not stressful</h2><p>No public scoreboards, streak pressure, compulsory quotas, or penalties for taking a break.</p></section></div>
-</main>{% endblock %}
+  <section class="intro">
+    <p class="eyebrow">Nursing class · Shared learning</p>
+    <h1>Learn together.<br>Grow individually.</h1>
+    <p class="home-lead">A supportive learning space for current class topics and RN qualifying exam preparation—built around reviewed study content, private progress and learning at your own pace.</p>
+    <div class="actions">
+      <a class="button" href="{% url 'register' %}">Join with class invite code</a>
+      <a class="button secondary" href="{% url 'login' %}">Log in to your account</a>
+    </div>
+    <p class="muted">The learning areas are reserved for eligible members of the target class. Public information is available here.</p>
+  </section>
+
+  <section aria-label="Learning tracks">
+    <p class="eyebrow">Two connected learning tracks</p>
+    <div class="grid">
+      <article class="card home-track">
+        <span class="status">Track 01</span>
+        <h2>Current Class Learning</h2>
+        <p>Reinforce the subjects and topics your class is currently studying through concise learning objectives, approved resources, practice questions and peer learning.</p>
+      </article>
+      <article class="card home-track">
+        <span class="status">Track 02</span>
+        <h2>NMCN Exam Preparation</h2>
+        <p>Prepare continuously with topic-based revision and reviewed practice. Exam scope, question origins and source claims stay transparent—not guessed or overstated.</p>
+      </article>
+    </div>
+  </section>
+
+  <section class="panel home-principles">
+    <p class="eyebrow">Learning by design</p>
+    <h2>Supportive, not stressful</h2>
+    <div class="grid">
+      <div><h3>Fits your time</h3><p>Quick, standard and deep activities are optional guides. Save your work and return when you can.</p></div>
+      <div><h3>Progress stays private</h3><p>Your personal results are yours. No public scoreboards, streak pressure, compulsory quotas or penalties for taking a break.</p></div>
+      <div><h3>Content is reviewed</h3><p>Student contributions go through academic review. Pending material is not presented as verified learning content.</p></div>
+    </div>
+  </section>
+
+  <section class="home-disclaimer" aria-label="Educational scope">
+    <h2>Built for learning</h2>
+    <p>RN Collective is an educational class learning and preparation platform, not an official NMCN portal, a substitute for lecturers, textbooks or clinical supervision, a clinical decision-support tool, or a guarantee of examination success.</p>
+  </section>
+</main>
+{% endblock %}
