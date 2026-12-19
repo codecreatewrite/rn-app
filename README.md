@@ -101,6 +101,10 @@ Learners submit questions or study resources through the site. New submissions a
 
 A member of the **Content Reviewers** group or a site superuser opens `/review/`, inspects submitted content, source attribution and rights, then approves or rejects via POST-only actions. Resource publication requires a source/rights record and an allowed status (link-only, permission confirmed, open licence, or public domain); the reviewer identity and review time are recorded. This does not grant permission to reproduce a copyrighted file: link-only resources remain at their source. Legacy resources without provenance cannot be newly approved until their record is completed. Reviewers don't need access to Django admin. Approval publishes the submission to learners, so only trusted academic reviewers should hold this role.
 
+## Topic discussion and Q&A
+
+Published topic pages link to a cohort-gated discussion space. Learner questions and replies are held for review and are not shown to classmates until a Content Reviewer or superuser approves them. The review queue records reviewer and time. A member can report a published post or request correction; that action hides it from shared discussion and returns it to review. Discussions are topic-specific, attributed student contributions—not an open social network, official curriculum, or clinical advice. Review accuracy, respectfulness, and any factual/source claims before publishing.
+
 ## Source-of-truth project documents
 
 The project handoff package in project sources is the product/acceptance authority:
