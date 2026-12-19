@@ -15,6 +15,14 @@ class LearnerDashboardTests(TestCase):
         self.topic = Topic.objects.create(subject=self.subject, title="Fluid balance", slug="fluid-balance", is_published=True)
         self.client.login(username="dashlearner", password="safe-test-pass-123")
 
+    def test_dashboard_has_keyboard_accessible_section_shortcuts(self):
+        response = self.client.get(reverse("dashboard"))
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'aria-label="Jump to dashboard sections"')
+        for anchor in ("subject-progress", "continue-study", "recent-practice", "contribute-connect"):
+            self.assertContains(response, f'href="#{anchor}"')
+            self.assertContains(response, f'id="{anchor}"')
+
     def test_dashboard_has_one_clear_optional_next_step(self):
         next_topic = Topic.objects.create(
             subject=self.subject, title="Cardiac care", slug="cardiac-care",
