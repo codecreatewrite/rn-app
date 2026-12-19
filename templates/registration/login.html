@@ -8,7 +8,7 @@
     <p>Sign in to continue your private study progress, saved questions and resumable practice.</p>
   </section>
   <section class="panel">
-    <form method="post">
+    <form method="post" class="account-form">
       {% csrf_token %}
       {{ form.as_p }}
       <button type="submit">Log in</button>
