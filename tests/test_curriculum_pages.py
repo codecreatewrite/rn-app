@@ -2,10 +2,14 @@ from django.test import TestCase
 from django.urls import reverse
 
 from curriculum.models import Subject, Topic, Track
+from accounts.models import Cohort, User
 
 
 class CurriculumPageTests(TestCase):
     def setUp(self):
+        cohort = Cohort.objects.create(name="RN Collective 400L", is_active=True)
+        member = User.objects.create_user(username="curriculum-member", password="safe-test-password", cohort=cohort)
+        self.client.force_login(member)
         self.track = Track.objects.create(name="Class Study", slug="class-study")
         self.subject = Subject.objects.create(track=self.track, name="Adult Nursing", slug="adult-nursing")
         self.topic = Topic.objects.create(
