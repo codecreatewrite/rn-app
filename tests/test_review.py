@@ -28,7 +28,8 @@ class SubmissionReviewTests(TestCase):
             rights_notes="Review the source page; no copied file is distributed.",
         )
         self.dashboard = reverse("review:dashboard")
-        self.cohort = Cohort.objects.create(name="Review test cohort", is_active=True)\n        self.learner = User.objects.create_user(username="learner", password="safe-test-pass-123", cohort=self.cohort)
+        self.cohort = Cohort.objects.create(name="Review test cohort", is_active=True)
+        self.learner = User.objects.create_user(username="learner", password="safe-test-pass-123", cohort=self.cohort)
         self.staff = User.objects.create_user(username="staff-member", password="safe-test-pass-123", is_staff=True)
         self.reviewer = User.objects.create_user(username="reviewer", password="safe-test-pass-123")
         reviewer_group, _ = Group.objects.get_or_create(name=REVIEWER_GROUP_NAME)
