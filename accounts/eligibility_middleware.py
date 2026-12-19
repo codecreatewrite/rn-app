@@ -1,3 +1,4 @@
+from django.contrib.auth import logout
 from django.shortcuts import redirect
 from django.urls import reverse
 
@@ -15,6 +16,11 @@ class CohortEligibilityMiddleware:
 
     def __call__(self, request):
         if request.path.startswith(self.protected_prefixes):
+            if request.user.is_authenticated and not request.user.is_active:
+                # A suspended account may still have a valid browser session.
+                # Clear it here so suspension takes effect without waiting for expiry.
+                logout(request)
+                return redirect(reverse('login'))
             if not request.user.is_authenticated:
                 return redirect(f"{reverse('login')}?next={request.path}")
             if not request.user.is_superuser:
