@@ -1,0 +1,7 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>My discussion submissions · RN Collective</title></head>
+<body><main style="max-width:760px;margin:2rem auto;padding:0 1rem;font-family:system-ui,sans-serif">
+<h1>My discussion submissions</h1><p>Only you can see your pending and reviewed contributions. Anything needing correction stays hidden from classmates.</p>
+{% if posts %}<ul>{% for post in posts %}<li style="margin:1rem 0;padding:1rem;border:1px solid #ddd;border-radius:12px"><strong>{{ post.title|default:"Reply" }}</strong><p>Topic: {{ post.topic.title }} · <strong>Status: {{ post.get_status_display }}</strong></p><p>{{ post.body|linebreaks }}</p><small>Submitted {{ post.created_at|date:"M j, Y" }}</small>
+{% if post.status == "published" %}<p>Your contribution is published in the class discussion.</p>{% elif post.status == "review" %}<p>Awaiting content review.</p>{% elif post.status == "correction" %}<p><strong>Revision requested:</strong> {{ post.review_note|default:"Please review the content team's feedback." }}</p><p>It remains hidden. Submit an updated contribution in the topic discussion for another review.</p>{% else %}<p>Not approved. {% if post.review_note %}Reviewer feedback: {{ post.review_note }}{% endif %}</p>{% endif %}</li>{% endfor %}</ul>{% else %}<p>You haven't submitted any discussion posts or replies yet.</p>{% endif %}
+<p><a href="{% url 'curriculum:track_list' %}">Back to learning tracks</a></p></main></body></html>
