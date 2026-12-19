@@ -45,6 +45,19 @@ class TopicDiscussionWorkflowTests(TestCase):
         self.topic.subject.track.save(update_fields=["is_active"])
         self.assertEqual(self.client.get(self.url).status_code, 404)
 
+    def test_published_member_discussion_content_is_html_escaped(self):
+        post = TopicDiscussionPost.objects.create(
+            topic=self.topic, submitted_by=self.member,
+            title="<img src=x onerror=alert(1)>",
+            body="<script>alert(1)</script>",
+            status=TopicDiscussionPost.Status.PUBLISHED,
+        )
+        self.client.force_login(self.member)
+        response = self.client.get(self.url)
+        self.assertContains(response, "&lt;img src=x onerror=alert(1)&gt;")
+        self.assertContains(response, "&lt;script&gt;alert(1)&lt;/script&gt;")
+        self.assertNotContains(response, "<script>alert(1)</script>")
+
     def test_new_question_is_private_pending_review_until_approved(self):
         self.client.force_login(self.member)
         response = self.client.post(
