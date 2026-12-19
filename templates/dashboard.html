@@ -16,7 +16,7 @@
 <h2>Continue studying</h2>
 {% if in_progress_sessions %}<ul>{% for session in in_progress_sessions %}<li>{{ session.topic.title }} · saved {{ session.started_at|date:"M j, Y" }} · <a href="{% url 'questions:topic_quiz' session.topic.subject.track.slug session.topic.subject.slug session.topic.slug %}?session={{ session.pk }}">Resume</a></li>{% endfor %}</ul>{% else %}<p>No unfinished practice sessions. Start a topic quiz whenever you are ready.</p>{% endif %}
 <h2>Recent activity</h2>
-{% if recent_sessions %}<ul>{% for session in recent_sessions %}<li>{{ session.topic.title }} · {{ session.started_at|date:"M j, Y" }} · {{ session.score }}/{{ session.question_count }}</li>{% endfor %}</ul>
+{% if recent_sessions %}<ul>{% for session in recent_sessions %}<li>{{ session.topic.title }} · {{ session.started_at|date:"M j, Y" }} · {{ session.score }}/{{ session.question_count }}{% if session.status == "completed" %} · <a href="{% url 'practice:session_review' session.pk %}">Review answers</a>{% elif session.status == "in_progress" %} · <a href="{% url 'questions:topic_quiz' session.topic.subject.track.slug session.topic.subject.slug session.topic.slug %}?session={{ session.pk }}">Resume</a>{% endif %}</li>{% endfor %}</ul>
 {% else %}<p>Your completed practice sessions will appear here after you take a quiz.</p>{% endif %}
 <h2>Topic activity</h2>
 {% if topic_progress %}<ul>{% for topic in topic_progress %}<li><strong>{{ topic.title }}</strong> — {{ topic.subject }} · {{ topic.attempts }} completed session{{ topic.attempts|pluralize }}</li>{% endfor %}</ul>
