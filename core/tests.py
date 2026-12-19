@@ -48,10 +48,10 @@ class LearnerDashboardRenderingTests(TestCase):
         self.assertContains(register_response, "account-note")
 
     def test_profile_directory_visibility_is_opt_in_and_private_fields_are_not_rendered(self):
-        self.member.display_name = "Directory learner"
+        self.member.email = "private.contact@example.test"\n        self.member.display_name = "Directory learner"
         self.member.profile_bio = "I enjoy peer study."
         self.member.show_in_directory = False
-        self.member.save(update_fields=["display_name", "profile_bio", "show_in_directory"])
+        self.member.save(update_fields=["email", "display_name", "profile_bio", "show_in_directory"])
         self.client.force_login(self.member)
         profile = self.client.get(reverse("accounts:profile"))
         directory = self.client.get(reverse("accounts:member_directory"))
@@ -65,4 +65,4 @@ class LearnerDashboardRenderingTests(TestCase):
         directory = self.client.get(reverse("accounts:member_directory"))
         self.assertContains(directory, "Directory learner")
         self.assertContains(directory, "I enjoy peer study.")
-        self.assertNotContains(directory, "dashboard-member@example.com")
+        self.assertNotContains(directory, "private.contact@example.test")
