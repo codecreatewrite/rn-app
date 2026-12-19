@@ -111,6 +111,7 @@ def review_submission(request, item_type, item_id, decision):
     # on PostgreSQL and remains reliable on SQLite, where row-level locks are
     # not enforced: duplicate/stale reviewer posts can only win one transition.
     with transaction.atomic():
+        provenance_to_mark = None
         if item_type == "discussion":
             model = TopicDiscussionPost
             pending_item = get_object_or_404(model, pk=item_id, status=TopicDiscussionPost.Status.REVIEW)
@@ -159,8 +160,7 @@ def review_submission(request, item_type, item_id, decision):
                 if provenance is None or not provenance.can_be_published():
                     messages.error(request, "Cannot publish: source/rights details are missing, unclear, or marked restricted. Return to the submitter or reject this item.")
                     return redirect("review:dashboard")
-                provenance.rights_checked, provenance.reviewed_by, provenance.reviewed_at = True, request.user, now
-                provenance.save(update_fields=["rights_checked", "reviewed_by", "reviewed_at"])
+                provenance_to_mark = provenance
             status_map = {
                 "approve": StudyResource.Status.PUBLISHED,
                 "reject": StudyResource.Status.REJECTED,
@@ -179,6 +179,9 @@ def review_submission(request, item_type, item_id, decision):
             messages.error(request, "This submission is no longer awaiting review.")
             return redirect("review:dashboard")
         item = model.objects.get(pk=item_id)
+        if provenance_to_mark is not None:
+            provenance_to_mark.rights_checked, provenance_to_mark.reviewed_by, provenance_to_mark.reviewed_at = True, request.user, now
+            provenance_to_mark.save(update_fields=["rights_checked", "reviewed_by", "reviewed_at"])
         ContentReviewDecision.objects.create(content_object=item, reviewer=request.user, decision={
             "approve": ContentReviewDecision.Decision.APPROVED,
             "reject": ContentReviewDecision.Decision.REJECTED,
