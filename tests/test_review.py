@@ -2,7 +2,7 @@ from django.contrib.auth.models import Group
 from django.test import TestCase
 from django.urls import reverse
 
-from accounts.models import User
+from accounts.models import User, Cohort
 from curriculum.models import ResourceProvenance, Track, Subject, Topic, StudyResource, TopicDiscussionPost
 from questions.models import Question
 from review.views import REVIEWER_GROUP_NAME
@@ -28,7 +28,7 @@ class SubmissionReviewTests(TestCase):
             rights_notes="Review the source page; no copied file is distributed.",
         )
         self.dashboard = reverse("review:dashboard")
-        self.learner = User.objects.create_user(username="learner", password="safe-test-pass-123")
+        self.cohort = Cohort.objects.create(name="Review test cohort", is_active=True)\n        self.learner = User.objects.create_user(username="learner", password="safe-test-pass-123", cohort=self.cohort)
         self.staff = User.objects.create_user(username="staff-member", password="safe-test-pass-123", is_staff=True)
         self.reviewer = User.objects.create_user(username="reviewer", password="safe-test-pass-123")
         reviewer_group, _ = Group.objects.get_or_create(name=REVIEWER_GROUP_NAME)
