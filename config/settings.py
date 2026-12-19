@@ -93,10 +93,18 @@ EMAIL_HOST_USER = os.getenv("DJANGO_EMAIL_HOST_USER", "")
 EMAIL_HOST_PASSWORD = os.getenv("DJANGO_EMAIL_HOST_PASSWORD", "")
 EMAIL_USE_TLS = os.getenv("DJANGO_EMAIL_USE_TLS", "True").lower() in {"1", "true", "yes"}
 DEFAULT_FROM_EMAIL = os.getenv("DJANGO_DEFAULT_FROM_EMAIL", "RN Collective <noreply@example.com>")
-EMAIL_BACKEND = (
-    "django.core.mail.backends.smtp.EmailBackend"
-    if EMAIL_HOST and EMAIL_HOST_USER and EMAIL_HOST_PASSWORD
-    else "django.core.mail.backends.console.EmailBackend"
+def email_backend_for_configuration(debug, host, username, password):
+    if host and username and password:
+        return "django.core.mail.backends.smtp.EmailBackend"
+    # Console email is useful only in local development. Never print reset
+    # tokens into production service logs when SMTP is missing.
+    if debug:
+        return "django.core.mail.backends.console.EmailBackend"
+    return "django.core.mail.backends.dummy.EmailBackend"
+
+
+EMAIL_BACKEND = email_backend_for_configuration(
+    DEBUG, EMAIL_HOST, EMAIL_HOST_USER, EMAIL_HOST_PASSWORD
 )
 LANGUAGE_CODE = "en-us"
 TIME_ZONE = "Africa/Lagos"
