@@ -75,6 +75,19 @@ class ReviewerPermissionAndWorkflowTests(TestCase):
             response = self.client.get(url)
             self.assertEqual(response.status_code, 200, msg=f"Owner cannot access {url}")
 
+    def test_reviewer_queue_renders_review_context_and_separate_decision_forms(self):
+        self.client.force_login(self.reviewer)
+        response = self.client.get(reverse("review:dashboard"))
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Academic moderation")
+        self.assertContains(response, "Questions awaiting review")
+        self.assertContains(response, "Resources awaiting review")
+        self.assertContains(response, "Topic discussion awaiting review")
+        self.assertContains(response, "Approve and publish")
+        self.assertContains(response, "Request correction")
+        self.assertContains(response, "Reject submission")
+        self.assertNotContains(response, 'style="display:inline"')
+
     def test_reviewer_approval_records_decision_actor_timestamp_and_note(self):
         self.client.force_login(self.reviewer)
         response = self.client.post(self.action_url("question", self.question.pk), {
