@@ -66,3 +66,15 @@ class LearnerDashboardRenderingTests(TestCase):
         self.assertContains(directory, "Directory learner")
         self.assertContains(directory, "I enjoy peer study.")
         self.assertNotContains(directory, "private.contact@example.test")
+
+    def test_password_recovery_result_pages_use_consistent_neutral_account_ui(self):
+        reset_done = self.client.get(reverse("password_reset_done"))
+        reset_complete = self.client.get(reverse("password_reset_complete"))
+        self.assertEqual(reset_done.status_code, 200)
+        self.assertEqual(reset_complete.status_code, 200)
+        self.assertContains(reset_done, "recovery-result-page")
+        self.assertContains(reset_done, "If an account with that email exists")
+        self.assertContains(reset_done, "does not confirm whether an account is registered")
+        self.assertContains(reset_complete, "recovery-result-page")
+        self.assertContains(reset_complete, "Password updated")
+        self.assertContains(reset_complete, reverse("login"))
