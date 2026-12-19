@@ -1,1 +1,24 @@
-{% if resources %}<section><h2>Reviewed study resources</h2><ul>{% for resource in resources %}<li><a href="{{ resource.resource_url }}" target="_blank" rel="noopener noreferrer">{{ resource.title }}</a> <small>({{ resource.get_resource_type_display }})</small><p>{{ resource.description }}</p>{% if resource.provenance %}<p><small>Source: {{ resource.provenance.author_or_organisation|default:"Not supplied" }}{% if resource.provenance.edition %} · {{ resource.provenance.edition }}{% endif %}{% if resource.provenance.publication_date %} · {{ resource.provenance.publication_date }}{% endif %}</small></p><p><small>Sharing status reviewed: {{ resource.provenance.get_rights_status_display }}{% if resource.provenance.reviewed_by %} · reviewed{% endif %}</small></p>{% endif %}</li>{% endfor %}</ul></section>{% endif %}
+{% if resources %}
+<section>
+  <h2>Reviewed study resources</h2>
+  <ul>{% for resource in resources %}
+    <li>
+      <a href="{{ resource.resource_url }}" target="_blank" rel="noopener noreferrer">{{ resource.title }}</a> <small>({{ resource.get_resource_type_display }})</small>
+      <p>{{ resource.description }}</p>
+      {% if resource.provenance %}
+        <details><summary>Source and sharing details</summary>
+          <dl>
+            <dt>Author / organisation</dt><dd>{{ resource.provenance.author_or_organisation|default:"Not supplied" }}</dd>
+            <dt>Edition / publication date</dt><dd>{{ resource.provenance.edition|default:"Not supplied" }} · {{ resource.provenance.publication_date|default:"Date not supplied" }}</dd>
+            <dt>Source / access notes</dt><dd>{{ resource.provenance.source_access_notes|default:"No additional source/access details" }}</dd>
+            <dt>Reviewed sharing status</dt><dd>{{ resource.provenance.get_rights_status_display }}{% if resource.provenance.reviewed_by %} · checked by a reviewer{% else %} · reviewer check not recorded{% endif %}</dd>
+            {% if resource.provenance.rights_notes %}<dt>Sharing notes</dt><dd>{{ resource.provenance.rights_notes }}</dd>{% endif %}
+          </dl>
+        </details>
+      {% else %}
+        <p role="note"><small>Source and sharing details were not recorded for this item. Use the linked material according to its own access terms.</small></p>
+      {% endif %}
+    </li>
+  {% endfor %}</ul>
+</section>
+{% endif %}
