@@ -1,8 +1,8 @@
 {% extends "base.html" %}
 {% block title %}My profile · RN Collective{% endblock %}
 {% block content %}
-<main class="page narrow account-page">
-  <nav class="page-links" aria-label="Profile navigation">
+<main class="page narrow account-page profile-page">
+  <nav class="page-links profile-navigation" aria-label="Profile navigation">
     <a href="{% url 'dashboard' %}">← Dashboard</a>
     <a href="{% url 'accounts:member_directory' %}">Class directory</a>
   </nav>
@@ -11,8 +11,8 @@
     <h1>My profile</h1>
     <p>Choose what, if anything, you want classmates to see. Your username, email address and study progress are never shown in the directory.</p>
   </section>
-  <section class="panel account-panel">
-    <h2>Class directory profile</h2>
+  <section class="panel account-panel profile-settings-panel">
+    <h2>Class directory profile</h2><p class="profile-privacy-note" role="note">Visibility is off unless you explicitly opt in. Even when visible, your email, username and practice data stay private.</p>
     <p class="muted">Your display name and short bio appear only when you turn on directory visibility. You can opt out again at any time.</p>
     <form method="post" class="account-form">
       {% csrf_token %}
