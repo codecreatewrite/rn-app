@@ -74,5 +74,13 @@ Record candidate commit, browser/device, viewport, test account role, screenshot
 - P2: confusing hierarchy, awkward responsive behavior, inconsistent styling, minor accessibility/usability friction.
 - P3: cosmetic refinement that does not obstruct use.
 
+## Dashboard visual refinement — PR #6 (2026-12-19)
+
+- Dashboard hierarchy emphasizes the personal learning-space hero, primary track/library/history actions, optional next-step guidance, class-workload focus, private practice totals, subject progress, resumable sessions, recent activity and contribution/community pathways.
+- Dedicated visual hooks style feature/guidance panels, stat cards, progress cards, resume cards and contribution cards. Narrow-screen styles stack card actions and reduce crowded multi-column layouts.
+- Template retains non-coercive language: activity is private, study suggestions are optional, workload focus can pause extra study, progress is a guide rather than mastery, and no streak/compulsory target framing is introduced.
+- PR branch: `ui-dashboard-acceptance-pass-2026-12-19`; CI at commit `0e40896176462c9163923d7318a61bc84b87d6a2`: Django CI **success**, Django checks **success**, CodeQL Security Analysis **success**. PR remains draft/unmerged pending rendered and hands-on inspection.
+- Automated workflow evidence validates repository checks/security analysis only. It does not prove rendered-template visual quality, actual mobile usability, accessibility, or full learner/reviewer/owner journeys.
+
 ## Current evidence boundary
-Shared CSS and a dashboard section/card redesign exist, with template-level automated checks. This is not equivalent to a complete screen-by-screen audit or real Android, assistive-technology, production or cross-role acceptance. Keep those release gates open until evidence above is recorded.
+Shared CSS and dashboard section/card redesign exist, with CI and template-level automated checks. This is not equivalent to a complete screen-by-screen audit or real Android, assistive-technology, production or cross-role acceptance. Keep those release gates open until evidence above is recorded.
