@@ -191,3 +191,16 @@ class StudyLibraryTests(TestCase):
         self.assertContains(response, "Practiced")
         self.assertContains(response, "Fluid balance")
         self.assertNotContains(response, "Draft topic")
+
+    def test_subject_progress_includes_percentage_and_accessible_progress_bar(self):
+        from django.contrib.auth import get_user_model
+        from practice.models import PracticeSession
+        user = get_user_model().objects.create_user(username="progress-percent", password="safe-test-password")
+        second = Topic.objects.create(subject=self.subject, title="Cardiac care", slug="cardiac-care", is_published=True)
+        PracticeSession.objects.create(user=user, topic=self.topic, status=PracticeSession.Status.COMPLETED, question_count=3, score=2)
+        self.client.login(username="progress-percent", password="safe-test-password")
+        response = self.client.get(reverse("curriculum:subject_detail", args=[self.track.slug, self.subject.slug]))
+        self.assertEqual(response.context["practice_progress_percent"], 50)
+        self.assertContains(response, "(50%).")
+        self.assertContains(response, '<progress value="1" max="2"', html=False)
+
