@@ -121,3 +121,46 @@ class Announcement(models.Model):
 
     def __str__(self):
         return self.title
+
+
+class ResourceProvenance(models.Model):
+    """Source/access and rights declaration attached to a shared study resource."""
+
+    class RightsStatus(models.TextChoices):
+        UNKNOWN = "unknown", "Not yet established"
+        LINK_ONLY = "link_only", "Share link only — no copy/reupload permission claimed"
+        PERMISSION = "permission", "Permission to share confirmed by submitter"
+        OPEN_LICENSE = "open_license", "Open licence stated (review licence terms)"
+        PUBLIC_DOMAIN = "public_domain", "Public domain stated (review basis)"
+        RESTRICTED = "restricted", "Restricted / do not distribute"
+
+    resource = models.OneToOneField(
+        StudyResource, on_delete=models.CASCADE, related_name="provenance"
+    )
+    author_or_organisation = models.CharField(max_length=200, blank=True)
+    edition = models.CharField(max_length=120, blank=True)
+    publication_date = models.CharField(max_length=80, blank=True, help_text="Year or date, if known; do not guess.")
+    source_access_notes = models.TextField(help_text="Where it comes from and how classmates can access it.")
+    rights_status = models.CharField(max_length=20, choices=RightsStatus.choices, default=RightsStatus.UNKNOWN)
+    rights_notes = models.TextField(blank=True, help_text="Licence, permission details, limitations, or why status is uncertain.")
+    rights_checked = models.BooleanField(default=False)
+    reviewed_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True,
+        related_name="resource_provenance_reviews",
+    )
+    reviewed_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        verbose_name = "study resource source and rights record"
+        verbose_name_plural = "study resource source and rights records"
+
+    def can_be_published(self):
+        return self.rights_status in {
+            self.RightsStatus.LINK_ONLY,
+            self.RightsStatus.PERMISSION,
+            self.RightsStatus.OPEN_LICENSE,
+            self.RightsStatus.PUBLIC_DOMAIN,
+        }
+
+    def __str__(self):
+        return f"Source and rights for {self.resource.title}"
