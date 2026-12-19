@@ -8,7 +8,7 @@ from .models import Topic, TopicDiscussionPost
 
 @login_required
 def topic_discussion(request, track_slug, subject_slug, topic_slug):
-    topic = get_object_or_404(Topic, subject__track__slug=track_slug, subject__slug=subject_slug, slug=topic_slug, is_published=True)
+    topic = get_object_or_404(Topic.objects.select_related("subject", "subject__track"), subject__track__slug=track_slug, subject__slug=subject_slug, slug=topic_slug, subject__track__is_active=True, subject__is_active=True, is_published=True)
     published = topic.discussion_posts.filter(status=TopicDiscussionPost.Status.PUBLISHED, parent__isnull=True).select_related("submitted_by")
     posts = list(published)
     replies = list(TopicDiscussionPost.objects.filter(parent__in=posts, status=TopicDiscussionPost.Status.PUBLISHED).select_related("submitted_by"))
