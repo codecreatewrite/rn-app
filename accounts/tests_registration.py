@@ -83,6 +83,14 @@ class MemberRegistrationTests(TestCase):
         response = self.client.get("/admin/accounts/cohort/")
         self.assertEqual(response.status_code, 403)
 
+    def test_staff_without_cohort_does_not_bypass_class_eligibility(self):
+        staff = get_user_model().objects.create_user(
+            username="staff-no-cohort", password="staff-pass", is_staff=True,
+        )
+        self.client.force_login(staff)
+        response = self.client.get(reverse("curriculum:track_list"))
+        self.assertRedirects(response, reverse("accounts:eligibility_required"))
+
     @override_settings(RN_CLASS_INVITE_CODE="rotated-new-code")
     def test_rotated_invite_code_rejects_old_code_and_accepts_new_code(self):
         old_code_response = self.client.post(self.url, self.valid_payload())
