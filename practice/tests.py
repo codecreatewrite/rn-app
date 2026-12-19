@@ -3,13 +3,15 @@ from django.test import TestCase
 from django.urls import reverse
 
 from curriculum.models import Track, Subject, Topic
+from accounts.models import Cohort
 from questions.models import Question
 from .models import PracticeSession, QuestionAttempt
 
 
 class PracticeReviewTests(TestCase):
     def setUp(self):
-        self.user = get_user_model().objects.create_user(username="reviewer", password="safe-test-password")
+        cohort = Cohort.objects.create(name="RN Collective 400L", is_active=True)
+        self.user = get_user_model().objects.create_user(username="reviewer", password="safe-test-password", cohort=cohort)
         track = Track.objects.create(name="RN Prep", slug="rn-prep")
         subject = Subject.objects.create(track=track, name="Medical", slug="medical")
         self.topic = Topic.objects.create(subject=subject, title="Fluids", slug="fluids", is_published=True)
