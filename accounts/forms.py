@@ -20,6 +20,14 @@ class MemberRegistrationForm(UserCreationForm):
         model = get_user_model()
         fields = ("username", "email", "display_name", "class_invite_code", "password1", "password2")
 
+    def clean_email(self):
+        email = self.cleaned_data["email"].strip().lower()
+        if get_user_model().objects.filter(email__iexact=email).exists():
+            raise forms.ValidationError(
+                "An account already uses this email address. Sign in or use password recovery instead."
+            )
+        return email
+
     def clean_class_invite_code(self):
         supplied = self.cleaned_data["class_invite_code"]
         expected = getattr(settings, "RN_CLASS_INVITE_CODE", "")
