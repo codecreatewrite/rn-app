@@ -97,7 +97,7 @@ class QuestionContributionTests(TestCase):
             {"session": session.pk},
         )
         self.assertContains(resumed, 'value="2" checked')
-        self.assertContains(resumed, '<option value="15" selected>15 minutes</option>')
+        self.assertContains(resumed, '<option value="15" selected>15 minutes · Standard</option>')
 
     def test_topic_quiz_uses_accessible_question_card_and_answer_controls(self):
         question = Question.objects.create(
