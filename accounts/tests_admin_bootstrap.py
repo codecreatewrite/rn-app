@@ -73,3 +73,24 @@ class BootstrapAdminCommandTests(TestCase):
         call_command("bootstrap_admin", username="site-owner", stdout=StringIO())
         user.refresh_from_db()
         self.assertTrue(user.is_superuser)
+
+    def test_inactive_existing_superuser_cannot_be_bootstrapped_as_active(self):
+        user = get_user_model().objects.create_superuser(username="inactive-owner", password="owner-pass", is_active=False)
+        with self.assertRaises(CommandError):
+            call_command("bootstrap_admin", username="inactive-owner", stdout=StringIO())
+        user.refresh_from_db()
+        self.assertFalse(user.is_active)
+        self.assertTrue(user.is_staff)
+        self.assertTrue(user.is_superuser)
+
+    def test_blank_username_is_rejected_before_password_prompt(self):
+        with patch("accounts.management.commands.bootstrap_admin.getpass") as password_prompt:
+            with self.assertRaises(CommandError):
+                call_command("bootstrap_admin", username="   ", stdout=StringIO())
+        password_prompt.assert_not_called()
+
+    def test_blank_password_does_not_create_admin(self):
+        with patch("accounts.management.commands.bootstrap_admin.getpass", side_effect=["", ""]):
+            with self.assertRaises(CommandError):
+                call_command("bootstrap_admin", username="site-owner", stdout=StringIO())
+        self.assertFalse(get_user_model().objects.filter(username="site-owner").exists())
