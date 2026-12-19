@@ -119,7 +119,7 @@ The project handoff package in project sources is the product/acceptance authori
 - Build plan and acceptance tests
 - Claude implementation instructions
 
-See also `docs/PHASE1_PLAN.md`, `docs/CURRICULUM_MODEL.md`, `docs/ACCEPTANCE_GAP_REGISTER.md`, `docs/PILOT_ACCEPTANCE_RUNBOOK.md` and the setup guides in `docs/`. The runbook is the manual cross-role acceptance checklist for staging/deployed pilot. Keep documentation in sync with actual functionality; do not mark acceptance criteria complete without end-to-end evidence.
+See also `docs/PHASE1_PLAN.md`, `docs/CURRICULUM_MODEL.md`, `docs/ACCEPTANCE_GAP_REGISTER.md`, `docs/PILOT_ACCEPTANCE_RUNBOOK.md`, `docs/DATABASE_MIGRATION_RUNBOOK.md` and the setup guides in `docs/`. The runbook is the manual cross-role acceptance checklist for staging/deployed pilot. Keep documentation in sync with actual functionality; do not mark acceptance criteria complete without end-to-end evidence.
 
 ## Class eligibility and registration
 
