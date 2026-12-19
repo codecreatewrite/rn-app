@@ -7,54 +7,26 @@
     <p class="eyebrow">{{ topic.subject.name }} · Practice</p>
     <h1>{{ topic.title }}</h1>
     <p>Answer the reviewed questions below. Take your time, and use the explanations to learn—not just to score.</p>
-    {% if retry_session %}
-      <p class="status">Focused revision · questions missed in your previous session</p>
-    {% endif %}
+    {% if retry_session %}<p class="status">Focused revision · questions missed in your previous session</p>{% endif %}
   </section>
-
   {% if saved_notice %}
-    <section class="panel" role="status">
-      <h2>Answers saved</h2>
-      <p>Your selections are saved. You can return to this quiz from Practice history whenever you're ready.</p>
-      <a class="button secondary" href="{% url 'practice:history' %}">Go to practice history</a>
-    </section>
+    <section class="panel" role="status"><h2>Answers saved</h2><p>Your selections are saved. You can return to this quiz from Practice history whenever you're ready.</p><a class="button secondary" href="{% url 'practice:history' %}">Go to practice history</a></section>
   {% endif %}
-
   {% if results %}
     <section class="panel" aria-live="polite">
-      <p class="eyebrow">Session complete</p>
-      <h2>Your result: {{ score }} / {{ questions|length }}</h2>
+      <p class="eyebrow">Session complete</p><h2>Your result: {{ score }} / {{ questions|length }}</h2>
       <p>Read the explanations below. You can retry these questions at any time.</p>
-      {% if saved_session %}
-        <div class="actions">
-          <a class="button" href="{% url 'practice:session_review' saved_session.pk %}">Review this session</a>
-          <a class="button secondary" href="{% url 'practice:history' %}">Practice history</a>
-        </div>
-      {% else %}
-        <p class="muted">Sign in to save attempts to your private practice history.</p>
-      {% endif %}
+      {% if saved_session %}<div class="actions"><a class="button" href="{% url 'practice:session_review' saved_session.pk %}">Review this session</a><a class="button secondary" href="{% url 'practice:history' %}">Practice history</a></div>
+      {% else %}<p class="muted">Sign in to save attempts to your private practice history.</p>{% endif %}
     </section>
   {% endif %}
-
   {% if questions %}
-    {% if user.is_authenticated and not results %}
-      {% for question in questions %}
-        <form id="save-question-{{ question.pk }}" method="post" action="{% url 'accounts:toggle_saved_question' question.pk %}" hidden>
-          {% csrf_token %}
-          <input type="hidden" name="next" value="{{ request.get_full_path }}">
-        </form>
-      {% endfor %}
-    {% endif %}
-
+    {% if user.is_authenticated and not results %}{% for question in questions %}
+      <form id="save-question-{{ question.pk }}" method="post" action="{% url 'accounts:toggle_saved_question' question.pk %}" hidden>{% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}"></form>
+    {% endfor %}{% endif %}
     <form method="post" class="practice-form">
-      {% if retry_session %}
-        <input type="hidden" name="retry_session" value="{{ retry_session.pk }}">
-      {% endif %}
-      {% csrf_token %}
-      {% if active_session %}
-        <input type="hidden" name="session_id" value="{{ active_session.pk }}">
-      {% endif %}
-
+      {% if retry_session %}<input type="hidden" name="retry_session" value="{{ retry_session.pk }}">{% endif %}
+      {% csrf_token %}{% if active_session %}<input type="hidden" name="session_id" value="{{ active_session.pk }}">{% endif %}
       <section class="panel">
         <label for="target_minutes">Optional time guide</label>
         <select id="target_minutes" name="target_minutes">
@@ -64,67 +36,35 @@
           <option value="20" {% if target_minutes == 20 %}selected{% endif %}>20 minutes · Deep</option>
           <option value="30" {% if target_minutes == 30 %}selected{% endif %}>30 minutes · Deep</option>
         </select>
-        <p class="muted">A gentle guide, not a countdown, limit or deadline.</p>
+        <p class="muted">A gentle guide, not a countdown, limit or deadline. Save your work and come back whenever you need.</p>
       </section>
-
       {% for question in questions %}
         <fieldset class="panel question-card">
           <legend><strong>{{ forloop.counter }}. {{ question.prompt }}</strong></legend>
-          <p class="muted">
-            <small>Origin: {{ question.get_origin_display }}{% if question.exam_year %} · Year {{ question.exam_year }}{% endif %}{% if question.exam_session %} · {{ question.exam_session }}{% endif %}{% if question.source_page %} · {{ question.source_page }}{% endif %}</small>
-          </p>
-          <div class="question-options">
-            {% for option in question.options %}
-              <label class="question-option">
-                <input type="radio" name="question_{{ question.pk }}" value="{{ forloop.counter0 }}" {% if question.saved_selected == forloop.counter0 %}checked{% endif %} {% if results %}disabled{% endif %} required>
-                <span>{{ option }}</span>
-              </label>
-            {% endfor %}
-          </div>
-          {% if user.is_authenticated and not results %}
-            <p>
-              <button type="submit" form="save-question-{{ question.pk }}" class="secondary">
-                {% if question.pk in saved_question_ids %}Remove from saved revision{% else %}Save question for revision{% endif %}
-              </button>
-            </p>
-          {% endif %}
-          {% if results %}
-            {% for result in results %}
-              {% if result.question.pk == question.pk %}
-                <section class="answer-feedback" aria-label="Answer explanation">
-                  <p><strong>Your answer:</strong> {{ result.selected_answer }}</p>
-                  <p><strong>{% if result.correct %}Correct — well done{% else %}Not quite. Correct answer: {{ question.correct_answer }}{% endif %}</strong></p>
-                  <p>{{ question.explanation }}</p>
-                  {% if question.source_title %}
-                    <p class="muted"><small>Source: {{ question.source_title }}{% if question.source_url %} — <a href="{{ question.source_url }}" target="_blank" rel="noopener noreferrer">Reference</a>{% endif %}</small></p>
-                  {% endif %}
-                </section>
-              {% endif %}
-            {% endfor %}
-          {% endif %}
-          {% if user.is_authenticated and results %}
-            <p><a class="button secondary" href="{% url 'questions:quality_feedback' question.pk %}">Give feedback on this question</a></p>
-          {% endif %}
+          <p class="muted"><small>Origin: {{ question.get_origin_display }}{% if question.exam_year %} · Year {{ question.exam_year }}{% endif %}{% if question.exam_session %} · {{ question.exam_session }}{% endif %}{% if question.source_page %} · {{ question.source_page }}{% endif %}</small></p>
+          <div class="question-options">{% for option in question.options %}
+            <label class="question-option"><input type="radio" name="question_{{ question.pk }}" value="{{ forloop.counter0 }}" {% if question.saved_selected == forloop.counter0 %}checked{% endif %} {% if results %}disabled{% endif %} required><span>{{ option }}</span></label>
+          {% endfor %}</div>
+          {% if user.is_authenticated and not results %}<p><button type="submit" form="save-question-{{ question.pk }}" class="secondary">{% if question.pk in saved_question_ids %}Remove from saved revision{% else %}Save question for revision{% endif %}</button></p>{% endif %}
+          {% if results %}{% for result in results %}{% if result.question.pk == question.pk %}
+            <section class="answer-feedback" aria-label="Answer explanation"><p><strong>Your answer:</strong> {{ result.selected_answer }}</p>
+              <p><strong>{% if result.correct %}Correct — well done{% else %}Not quite. Correct answer: {{ question.correct_answer }}{% endif %}</strong></p>
+              <p>{{ question.explanation }}</p>
+              {% if question.source_title %}<p class="muted"><small>Source: {{ question.source_title }}{% if question.source_url %} — <a href="{{ question.source_url }}" target="_blank" rel="noopener noreferrer">Reference</a>{% endif %}</small></p>{% endif %}
+            </section>
+          {% endif %}{% endfor %}{% endif %}
+          {% if user.is_authenticated and results %}<p><a class="button secondary" href="{% url 'questions:quality_feedback' question.pk %}">Give feedback on this question</a></p>{% endif %}
         </fieldset>
       {% endfor %}
-
-      {% if user.is_authenticated and not results %}
-        <div class="actions">
-          <button type="submit" name="action" value="save" class="secondary">Save and resume later</button>
-          <button type="submit" name="action" value="finish">Check answers</button>
-        </div>
-      {% elif not results %}
-        <div class="actions">
-          <button type="submit" name="action" value="finish">Check answers</button>
-        </div>
-      {% endif %}
+      {% if user.is_authenticated and not results %}<div class="actions">
+        <button type="submit" name="action" value="save" class="secondary" formnovalidate>Save and resume later</button>
+        <button type="submit" name="action" value="finish">Check answers</button>
+      </div>
+      {% elif not results %}<div class="actions"><button type="submit" name="action" value="finish">Check answers</button></div>{% endif %}
     </form>
   {% else %}
-    {% if retry_session %}
-      <section class="panel"><h2>Nothing to retry</h2><p>You didn't miss any questions in that session. Great work.</p></section>
-    {% else %}
-      <section class="panel"><h2>Questions are still being reviewed</h2><p>No reviewed questions are available for this topic yet. Check back later; only academically reviewed questions appear here.</p></section>
-    {% endif %}
+    {% if retry_session %}<section class="panel"><h2>Nothing to retry</h2><p>You didn't miss any questions in that session. Great work.</p></section>
+    {% else %}<section class="panel"><h2>Questions are still being reviewed</h2><p>No reviewed questions are available for this topic yet. Check back later; only academically reviewed questions appear here.</p></section>{% endif %}
   {% endif %}
 </main>
 {% endblock %}
