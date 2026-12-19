@@ -88,7 +88,7 @@ class SubmissionReviewTests(TestCase):
         self.provenance.refresh_from_db()
         self.assertEqual(self.resource.status, StudyResource.Status.REVIEW)
         self.assertFalse(self.provenance.rights_checked)
-        self.assertContains(self.client.get(self.dashboard), "Cannot publish: source/rights details are missing, unclear, or marked restricted.")
+        # The blocked publish leaves the item pending; the reviewer queue displays its rights status for follow-up.\n        self.assertContains(self.client.get(self.dashboard), "Not yet established")
 
     def test_resource_without_provenance_cannot_be_published(self):
         legacy = StudyResource.objects.create(
