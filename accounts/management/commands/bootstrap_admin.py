@@ -29,6 +29,13 @@ class Command(BaseCommand):
             raise CommandError("Username cannot be blank.")
 
         existing = User.objects.filter(username=username).first()
+        if email:
+            duplicate_email = User.objects.filter(email__iexact=email).exclude(pk=existing.pk if existing else None).first()
+            if duplicate_email:
+                raise CommandError(
+                    f"Email address is already assigned to account '{duplicate_email.username}'. "
+                    "Verify the intended account and use a unique administrator email."
+                )
         if existing:
             if existing.is_superuser and existing.is_staff:
                 if not existing.is_active:
