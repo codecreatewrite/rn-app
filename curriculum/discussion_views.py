@@ -10,7 +10,13 @@ from .models import Topic, TopicDiscussionPost
 def topic_discussion(request, track_slug, subject_slug, topic_slug):
     topic = get_object_or_404(Topic, subject__track__slug=track_slug, subject__slug=subject_slug, slug=topic_slug, is_published=True)
     published = topic.discussion_posts.filter(status=TopicDiscussionPost.Status.PUBLISHED, parent__isnull=True).select_related("submitted_by")
-    replies = TopicDiscussionPost.objects.filter(parent__in=published, status=TopicDiscussionPost.Status.PUBLISHED).select_related("submitted_by")
+    posts = list(published)
+    replies = list(TopicDiscussionPost.objects.filter(parent__in=posts, status=TopicDiscussionPost.Status.PUBLISHED).select_related("submitted_by"))
+    replies_by_parent = {}
+    for reply in replies:
+        replies_by_parent.setdefault(reply.parent_id, []).append(reply)
+    for post in posts:
+        post.visible_replies = replies_by_parent.get(post.pk, [])
     if request.method == "POST":
         parent_id = request.POST.get("parent_id")
         parent = get_object_or_404(published, pk=parent_id) if parent_id else None
@@ -24,7 +30,7 @@ def topic_discussion(request, track_slug, subject_slug, topic_slug):
             TopicDiscussionPost.objects.create(topic=topic, parent=parent, submitted_by=request.user, title=title, body=body)
             messages.success(request, "Submitted for class review. It will appear to classmates only after a reviewer approves it.")
             return redirect("curriculum:topic_discussion", track_slug, subject_slug, topic_slug)
-    return render(request, "curriculum/topic_discussion.html", {"topic": topic, "posts": published, "replies": replies})
+    return render(request, "curriculum/topic_discussion.html", {"topic": topic, "posts": posts})
 
 
 @login_required
