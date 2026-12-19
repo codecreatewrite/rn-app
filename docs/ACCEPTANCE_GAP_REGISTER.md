@@ -103,3 +103,10 @@ The owner approved the cohort invite-code approach, no Telegram integration (Wha
 - Learner dashboard now includes keyboard-accessible in-page shortcut links for personal progress, resumable practice, recent practice and contribution/community areas; target sections have stable IDs and scroll margin. This improves navigation through the long, information-rich dashboard without deleting acceptance-required features or forcing a new layout decision.
 - Shared styling gives the shortcuts clear pill affordances and touch sizing; automated test asserts navigation labels and target IDs. Real Android/keyboard acceptance remains required.
 - Commits: `d98f2fd` (template), `c9003e1` (styles), `e6a1778` (test).
+
+
+## Account entry screen UI pass (2026-12-19)
+
+- Registration and login templates were redesigned from compressed one-line markup into clear mobile-first intro/panel hierarchy, explicit account recovery and invite-code routes, and privacy/recovery guidance. Shared account-form styles improve field spacing, help/error readability and mobile submit behavior.
+- Commits: `6fcc92e` registration content, `a673588` login content, `c08c075` account form styles, `8cca723` registration styling, `b6faee1` login styling.
+- These are template/design improvements; live registration, login, error-state, keyboard and Android checks remain acceptance tasks. Latest workflow runs are pending/in progress and no claim of green is made for this commit series yet.
