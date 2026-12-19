@@ -212,3 +212,35 @@ class SubmissionReviewTests(TestCase):
         self.assertEqual(post.title, "Revised title")
         self.assertEqual(post.body, "Revised body with source context.")
         self.assertEqual(post.review_note, "Please clarify your source.")
+
+    def test_contributor_dashboard_data_is_private_to_owner(self):
+        other = User.objects.create_user(username="another-learner", password="safe-test-pass-123", cohort=self.cohort)
+        other_question = Question.objects.create(
+            topic=self.topic, submitted_by=other, prompt="Other learner private question",
+            options=["A", "B"], correct_option=0, explanation="Private rationale",
+            status=Question.Status.CORRECTION, review_note="Private feedback for other learner",
+        )
+        other_resource = StudyResource.objects.create(
+            topic=self.topic, submitted_by=other, title="Other learner private resource",
+            description="Private resource", resource_url="https://example.com/private",
+            status=StudyResource.Status.CORRECTION, review_note="Private rights feedback",
+        )
+        TopicDiscussionPost.objects.create(
+            topic=self.topic, submitted_by=other, title="Other learner private discussion",
+            body="Private discussion text", status=TopicDiscussionPost.Status.CORRECTION,
+            review_note="Private discussion feedback",
+        )
+        self.client.login(username="learner", password="safe-test-pass-123")
+        question_page = self.client.get(reverse("questions:my_submissions"))
+        resource_page = self.client.get(reverse("curriculum:my_resources"))
+        discussion_page = self.client.get(reverse("curriculum:my_discussions"))
+        self.assertNotContains(question_page, "Other learner private question")
+        self.assertNotContains(question_page, "Private feedback for other learner")
+        self.assertNotContains(resource_page, "Other learner private resource")
+        self.assertNotContains(resource_page, "Private rights feedback")
+        self.assertNotContains(discussion_page, "Other learner private discussion")
+        self.assertNotContains(discussion_page, "Private discussion feedback")
+        self.assertEqual(self.client.get(reverse("questions:revise_question", args=[other_question.pk])).status_code, 404)
+        self.assertEqual(self.client.get(reverse("curriculum:revise_resource", args=[other_resource.pk])).status_code, 404)
+        other_post = TopicDiscussionPost.objects.get(submitted_by=other)
+        self.assertEqual(self.client.get(reverse("curriculum:revise_discussion", args=[other_post.pk])).status_code, 404)
