@@ -1,10 +1,14 @@
+from django.db.models import Prefetch
 from django.shortcuts import get_object_or_404, render
 
 from .models import Subject, Topic, Track, StudyResource
 
 
 def track_list(request):
-    tracks = Track.objects.filter(is_active=True).prefetch_related("subjects")
+    active_subjects = Subject.objects.filter(is_active=True).order_by("name")
+    tracks = Track.objects.filter(is_active=True).prefetch_related(
+        Prefetch("subjects", queryset=active_subjects)
+    )
     return render(request, "curriculum/track_list.html", {"tracks": tracks})
 
 
