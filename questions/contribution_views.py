@@ -24,7 +24,7 @@ def revise_question(request, question_id):
     question = get_object_or_404(Question, pk=question_id, submitted_by=request.user, status=Question.Status.CORRECTION)
     initial = {
         "topic": question.topic_id, "prompt": question.prompt,
-        "options_text": "\\n".join(question.options),
+        "options_text": "\n".join(question.options),
         "correct_answer_number": question.correct_option + 1,
         "explanation": question.explanation, "source_title": question.source_title,
         "source_url": question.source_url,
