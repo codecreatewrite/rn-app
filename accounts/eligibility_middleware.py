@@ -17,7 +17,7 @@ class CohortEligibilityMiddleware:
         if request.path.startswith(self.protected_prefixes):
             if not request.user.is_authenticated:
                 return redirect(f"{reverse('login')}?next={request.path}")
-            if not (request.user.is_staff or request.user.is_superuser):
+            if not request.user.is_superuser:
                 cohort = getattr(request.user, "cohort", None)
                 if cohort is None or not cohort.is_active:
                     return redirect(reverse("accounts:eligibility_required"))
