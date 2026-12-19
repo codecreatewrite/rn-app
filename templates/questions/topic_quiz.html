@@ -27,7 +27,7 @@
     <form method="post" class="practice-form">
       {% if retry_session %}<input type="hidden" name="retry_session" value="{{ retry_session.pk }}">{% endif %}
       {% csrf_token %}{% if active_session %}<input type="hidden" name="session_id" value="{{ active_session.pk }}">{% endif %}
-      <section class="panel">
+      <section class="panel practice-time-guide">
         <label for="target_minutes">Optional time guide</label>
         <select id="target_minutes" name="target_minutes">
           <option value="5" {% if target_minutes == 5 %}selected{% endif %}>5 minutes · Quick</option>
