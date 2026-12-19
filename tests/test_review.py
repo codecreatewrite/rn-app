@@ -172,6 +172,9 @@ class SubmissionReviewTests(TestCase):
             "options_text": "Option A\nOption B", "correct_answer_number": "2",
             "explanation": "Improved explanation.", "source_title": "Source update",
             "source_url": "https://example.com/source",
+            "origin": Question.Origin.STUDENT_SUBMITTED,
+            "origin_details": "Revised student-created study item",
+            "exam_year": "", "exam_session": "", "source_page": "",
         })
         self.assertRedirects(response, reverse("questions:my_submissions"))
         self.question.refresh_from_db()
