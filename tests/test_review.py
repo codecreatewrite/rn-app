@@ -99,3 +99,42 @@ class SubmissionReviewTests(TestCase):
         self.client.post(reverse("review:submission_action", args=["resource", legacy.pk, "approve"]))
         legacy.refresh_from_db()
         self.assertEqual(legacy.status, StudyResource.Status.REVIEW)
+
+    def test_reviewer_requests_question_correction_with_audit_and_private_feedback(self):
+        self.client.login(username="reviewer", password="safe-test-pass-123")
+        url = reverse("review:submission_action", args=["question", self.question.pk, "correction"])
+        response = self.client.post(url, {"review_note": "Please add a reliable source and clarify the stem."})
+        self.assertRedirects(response, self.dashboard)
+        self.question.refresh_from_db()
+        self.assertEqual(self.question.status, Question.Status.CORRECTION)
+        self.assertEqual(self.question.review_note, "Please add a reliable source and clarify the stem.")
+        self.assertEqual(self.question.reviewed_by, self.reviewer)
+        self.assertIsNotNone(self.question.reviewed_at)
+        from review.models import ContentReviewDecision
+        decision = ContentReviewDecision.objects.get(object_id=self.question.pk)
+        self.assertEqual(decision.decision, ContentReviewDecision.Decision.NEEDS_CORRECTION)
+        self.assertEqual(decision.reviewer, self.reviewer)
+        self.client.logout()
+        self.client.login(username="learner", password="safe-test-pass-123")
+        mine = self.client.get(reverse("questions:my_submissions"))
+        self.assertContains(mine, "Revision requested")
+        self.assertContains(mine, "Please add a reliable source and clarify the stem.")
+        self.assertNotContains(mine, "Review question?", msg_prefix="The feedback page should not expose other users' submissions.")
+
+    def test_correction_requires_a_note_and_does_not_publish(self):
+        self.client.login(username="reviewer", password="safe-test-pass-123")
+        self.client.post(reverse("review:submission_action", args=["resource", self.resource.pk, "correction"]), {"review_note": ""})
+        self.resource.refresh_from_db()
+        self.assertEqual(self.resource.status, StudyResource.Status.REVIEW)
+        self.assertFalse(self.resource.review_note)
+
+    def test_reviewer_requests_resource_correction_and_keeps_it_unpublished(self):
+        self.client.login(username="reviewer", password="safe-test-pass-123")
+        self.client.post(reverse("review:submission_action", args=["resource", self.resource.pk, "correction"]), {"review_note": "Please clarify licence/access restrictions."})
+        self.resource.refresh_from_db()
+        self.assertEqual(self.resource.status, StudyResource.Status.CORRECTION)
+        self.assertEqual(self.resource.review_note, "Please clarify licence/access restrictions.")
+        self.assertFalse(StudyResource.objects.filter(pk=self.resource.pk, status=StudyResource.Status.PUBLISHED).exists())
+        self.client.logout()
+        self.client.login(username="learner", password="safe-test-pass-123")
+        self.assertContains(self.client.get(reverse("curriculum:my_resources")), "Please clarify licence/access restrictions.")
