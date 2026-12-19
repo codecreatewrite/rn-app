@@ -1,13 +1,35 @@
 <!doctype html>
 <html lang="en">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>My question submissions · RN Collective</title></head>
-<body><main style="max-width:760px;margin:2rem auto;padding:0 1rem;font-family:system-ui,sans-serif">
-<p><a href="{% url 'questions:contribute_question' %}">← Contribute another question</a></p>
-<h1>My question submissions</h1>
-<p>Only you can see this list. Questions appear in shared practice after moderator review and approval.</p>
-{% if submissions %}<ul>{% for question in submissions %}<li style="margin:1rem 0;padding:1rem;border:1px solid #ddd;border-radius:12px">
-<p><strong>{{ question.prompt }}</strong></p><p>Topic: {{ question.topic.title }}</p>
-<p>Status: <strong>{{ question.get_status_display }}</strong></p>
-<p><small>Submitted {{ question.created_at|date:"j M Y" }}</small></p>
-</li>{% endfor %}</ul>{% else %}<p>You haven't submitted any questions yet.</p>{% endif %}
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My question submissions · RN Collective</title>
+<style>
+:root{color-scheme:light;--ink:#172b3a;--muted:#607487;--line:#dce6eb;--brand:#145b70;--wash:#f3f8fa;--accent:#e6f3f4}
+*{box-sizing:border-box}body{margin:0;background:var(--wash);color:var(--ink);font:16px/1.6 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+main{width:min(760px,100%);margin:0 auto;padding:clamp(1rem,4vw,2.5rem)}
+a{color:var(--brand);font-weight:650;text-decoration-thickness:1px;text-underline-offset:3px}
+.back{display:inline-flex;margin:0 0 1.25rem;padding:.55rem .8rem;border:1px solid var(--line);border-radius:10px;background:white;text-decoration:none}
+header{margin-bottom:1.5rem}h1{font-size:clamp(1.7rem,5vw,2.35rem);line-height:1.2;letter-spacing:-.03em;margin:.2rem 0 .65rem}
+.intro{color:var(--muted);margin:0;max-width:58ch}.list{list-style:none;padding:0;margin:1.5rem 0;display:grid;gap:1rem}
+.item{background:white;border:1px solid var(--line);border-radius:16px;padding:1.1rem;box-shadow:0 3px 14px #18384908}
+.item p{margin:.45rem 0}.topic,.date{font-size:.9rem;color:var(--muted)}.status{display:inline-block;padding:.2rem .65rem;border-radius:99px;background:#eef2f5;font-size:.88rem;font-weight:700}
+.feedback{margin-top:.85rem;padding:.8rem 1rem;border-left:4px solid #d58a30;background:#fff7e9;border-radius:8px}
+.action{display:inline-flex;margin-top:.65rem;background:var(--brand);color:white;padding:.65rem .9rem;border-radius:10px;text-decoration:none}
+.empty{padding:1.4rem;background:white;border:1px dashed #b8cbd5;border-radius:14px;color:var(--muted)}
+@media(min-width:600px){.item{padding:1.35rem}}
+</style>
+</head>
+<body><main>
+<a class="back" href="{% url 'questions:contribute_question' %}">← Contribute another question</a>
+<header><h1>My question submissions</h1><p class="intro">Your private contribution tracker. Submitted questions stay out of shared practice until a reviewer approves them.</p></header>
+{% if submissions %}<ul class="list">{% for question in submissions %}<li class="item">
+<p><strong>{{ question.prompt }}</strong></p><p class="topic">Topic: {{ question.topic.title }}</p>
+<p>Status: <span class="status">{{ question.get_status_display }}</span></p><p class="date">Submitted {{ question.created_at|date:"j M Y" }}</p>
+{% if question.status == "published" %}<p>Your question is now available in the practice bank.</p>
+{% elif question.status == "review" %}<p class="topic">Awaiting review by the content team.</p>
+{% elif question.status == "correction" %}<div class="feedback"><strong>Revision requested</strong><p>{{ question.review_note|default:"Please review the feedback from the content team." }}</p></div><p>It remains unpublished. Update it and send it back for review.</p><a class="action" href="{% url 'questions:revise_question' question.pk %}">Revise and resubmit</a>
+{% elif question.status == "rejected" %}<div class="feedback"><strong>Not approved</strong>{% if question.review_note %}<p>Reviewer feedback: {{ question.review_note }}</p>{% endif %}</div>
+{% else %}<p class="topic">Not yet submitted for review.</p>{% endif %}
+</li>{% endfor %}</ul>{% else %}<p class="empty">You haven't submitted any questions yet. When you contribute one, its review status and any feedback will appear here.</p>{% endif %}
+<p><a href="{% url 'home' %}">← Back to RN Collective</a></p>
 </main></body></html>
