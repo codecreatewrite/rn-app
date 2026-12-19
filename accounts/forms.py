@@ -25,13 +25,13 @@ class MemberRegistrationForm(UserCreationForm):
         expected = getattr(settings, "RN_CLASS_INVITE_CODE", "")
         if not expected or not constant_time_compare(supplied, expected):
             raise forms.ValidationError("That class invite code is not valid. Please check with the site owner.")
-        if not Cohort.objects.filter(is_active=True).exists():
-            raise forms.ValidationError("Class enrollment is currently closed. Please contact the site owner.")
+        if Cohort.objects.filter(is_active=True).count() != 1:
+            raise forms.ValidationError("Class enrollment is closed until the owner configures exactly one active cohort.")
         return supplied
 
     def save(self, commit=True):
         user = super().save(commit=False)
-        cohort = Cohort.objects.filter(is_active=True).order_by("pk").first()
+        cohort = Cohort.objects.get(is_active=True)
         user.email = self.cleaned_data["email"]
         user.display_name = self.cleaned_data["display_name"]
         user.cohort = cohort
