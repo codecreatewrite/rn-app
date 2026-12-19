@@ -75,8 +75,11 @@ def topic_quiz(request, track_slug, subject_slug, topic_slug):
         for question in questions:
             selected = answers.get(str(question.pk))
             correct = selected is not None and selected == question.correct_option
+            question.saved_selected = selected
             results.append({
-                "question": question, "selected": selected, "correct": correct,
+                "question": question, "selected": selected,
+                "selected_answer": question.options[selected] if selected is not None else "No answer selected",
+                "correct": correct,
                 "correct_option": str(question.correct_option),
             })
         if request.user.is_authenticated and questions:
