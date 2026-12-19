@@ -4,11 +4,14 @@ from django.urls import reverse
 from curriculum.models import Subject, Topic, Track
 from questions.models import Question
 from practice.models import PracticeSession, QuestionAttempt
-from accounts.models import User
+from accounts.models import User, Cohort
 
 
 class TopicQuizTests(TestCase):
     def setUp(self):
+        cohort = Cohort.objects.create(name="RN Collective 400L", is_active=True)
+        member = User.objects.create_user(username="quiz-member", password="safe-test-pass-123", cohort=cohort)
+        self.client.login(username="quiz-member", password="safe-test-pass-123")
         self.track = Track.objects.create(name="RN Exam Prep", slug="rn-exam-prep")
         self.subject = Subject.objects.create(track=self.track, name="Adult Nursing", slug="adult-nursing")
         self.topic = Topic.objects.create(subject=self.subject, title="Fluid balance", slug="fluid-balance", is_published=True)
@@ -49,7 +52,7 @@ class TopicQuizTests(TestCase):
 class SavedPracticeHistoryTests(TopicQuizTests):
     def setUp(self):
         super().setUp()
-        self.user = User.objects.create_user(username='learner', password='safe-test-pass-123')
+        self.user = User.objects.create_user(username='learner', password='safe-test-pass-123', cohort=Cohort.objects.get(name="RN Collective 400L"))
         self.client.login(username='learner', password='safe-test-pass-123')
 
     def test_logged_in_quiz_saves_session_and_attempt(self):
@@ -74,7 +77,7 @@ class SavedPracticeHistoryTests(TopicQuizTests):
 class ResumablePracticeTests(TopicQuizTests):
     def setUp(self):
         super().setUp()
-        self.user = User.objects.create_user(username="resumer", password="safe-test-pass-123")
+        self.user = User.objects.create_user(username="resumer", password="safe-test-pass-123", cohort=Cohort.objects.get(name="RN Collective 400L"))
         self.client.login(username="resumer", password="safe-test-pass-123")
 
     def test_save_answers_and_resume_quiz(self):
