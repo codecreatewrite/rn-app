@@ -151,3 +151,24 @@ class SubmissionReviewTests(TestCase):
         self.client.logout()
         self.client.login(username="learner", password="safe-test-pass-123")
         self.assertContains(self.client.get(reverse("curriculum:my_discussions")), "Please add context and a source reference.")
+
+    def test_contributor_can_revise_correction_requested_question(self):
+        self.question.submitted_by = self.learner
+        self.question.status = Question.Status.CORRECTION
+        self.question.review_note = "Please improve explanation."
+        self.question.save()
+        self.client.login(username="learner", password="safe-test-pass-123")
+        revise_url = reverse("questions:revise_question", args=[self.question.pk])
+        self.assertEqual(self.client.get(revise_url).status_code, 200)
+        response = self.client.post(revise_url, {
+            "topic": self.topic.pk, "prompt": "Revised question prompt?",
+            "options_text": "Option A\\nOption B", "correct_answer_number": "2",
+            "explanation": "Improved explanation.", "source_title": "Source update",
+            "source_url": "https://example.com/source",
+        })
+        self.assertRedirects(response, reverse("questions:my_submissions"))
+        self.question.refresh_from_db()
+        self.assertEqual(self.question.status, Question.Status.REVIEW)
+        self.assertEqual(self.question.prompt, "Revised question prompt?")
+        self.assertEqual(self.question.review_note, "Please improve explanation.")
+        self.assertEqual(self.question.submitted_by, self.learner)
