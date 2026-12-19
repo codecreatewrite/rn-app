@@ -5,6 +5,17 @@ class SmokeTests(TestCase):
     def test_home_loads(self):
         response=self.client.get(reverse("home"))
         self.assertEqual(response.status_code,200)
+    def test_public_landing_page_explains_tracks_and_educational_boundaries(self):
+        response = self.client.get(reverse("home"))
+        self.assertEqual(response.status_code, 200)
+        for phrase in (
+            "Current Class Learning", "NMCN Exam Preparation",
+            "Join with class invite code", "Log in to your account",
+            "not an official NMCN portal", "not a guarantee of examination success",
+            "No public scoreboards", "Student contributions go through academic review",
+        ):
+            self.assertContains(response, phrase)
+
     def test_health_reports_database(self):
         response=self.client.get(reverse("health"))
         self.assertEqual(response.status_code,200)
