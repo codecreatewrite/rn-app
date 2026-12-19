@@ -1,3 +1,4 @@
+from django.core.exceptions import ValidationError
 from django.contrib.auth import get_user_model
 from django.test import TestCase
 from django.urls import reverse
@@ -117,3 +118,18 @@ class QuestionContributionTests(TestCase):
         self.assertContains(response, reverse("practice:session_review", args=[session.pk]))
         self.assertContains(response, "Review this session’s answers")
 
+
+    def test_question_model_rejects_negative_correct_option(self):
+        question = Question(
+            topic=self.topic, prompt="Invalid index", options=["A", "B"],
+            correct_option=-1, explanation="Explanation.",
+        )
+        with self.assertRaises(ValidationError):
+            question.full_clean()
+
+    def test_correct_answer_property_does_not_accept_negative_index(self):
+        question = Question(
+            topic=self.topic, prompt="Invalid index", options=["A", "B"],
+            correct_option=-1, explanation="Explanation.",
+        )
+        self.assertEqual(question.correct_answer, "")
