@@ -1,23 +1,183 @@
-{% extends 'base.html' %}{% block title %}Dashboard · RN Collective{% endblock %}{% block content %}<main class="page">
-<p class="eyebrow">Your personal learning space</p><h1>Welcome to RN Collective{% if user.display_name %}, {{ user.display_name }}{% endif %}</h1>
-<p>{% if user.is_staff %}<a href="{% url 'review:dashboard' %}">Review submissions</a> · {% endif %}<a href="{% url 'accounts:saved_items' %}">My saved revision items</a> · <a href="{% url 'accounts:profile' %}">My profile</a> · <a href="{% url 'accounts:member_directory' %}">Class members</a> · <a href="{% url 'curriculum:announcements' %}">Class noticeboard</a> · <a href="{% url 'curriculum:study_library' %}">Search study library</a> · <a href="{% url 'curriculum:track_list' %}">Browse study tracks</a> · <a href="{% url 'practice:history' %}">Practice history</a> · <a href="{% url 'questions:contribute_question' %}">Contribute a question</a> · <a href="{% url 'questions:my_submissions' %}">My question submissions</a> · <a href="{% url 'curriculum:contribute_resource' %}">Share study resources</a> · <a href="{% url 'curriculum:my_resources' %}">My resources</a></p>
-<p class="muted">Learn at your own pace. Your activity is private and there are no streaks or compulsory targets.</p>\n<section aria-label="Current study workload guidance" class="panel">\n<h2>{{ study_focus.title }}</h2>\n<p>{{ study_focus.message }}</p>\n{% if study_focus.mode == "light" %}<p><strong>Light study period:</strong> quick activities are emphasized. Longer study is optional.</p>{% elif study_focus.mode == "paused" %}<p><strong>Extra study activities are paused:</strong> prioritize your current class workload. You can still access the library or practice whenever you choose.</p>{% else %}<p><strong>Normal study period:</strong> quick, standard and deep activities are available when useful.</p>{% endif %}\n</section>
-<section class="stats">
-<div class="stat"><strong>{{ session_count }}</strong><p>Completed sessions</p></div>
-<div style="border:1px solid #ddd;border-radius:12px;padding:1rem;min-width:150px"><strong>{{ question_count }}</strong><p>Questions practiced</p></div>
-</section>
-<h2>Subject progress</h2>
-<p>Completed topics are counted from your own finished practice sessions. This is a guide, not a target.</p>
-{% if subject_progress %}<ul>{% for item in subject_progress %}<li><a href="{% url 'curriculum:subject_detail' item.subject.track.slug item.subject.slug %}">{{ item.subject.name }}</a> — {{ item.completed_topics }} of {{ item.published_topics }} published topics practiced ({{ item.progress_percent }}%). <progress value="{{ item.completed_topics }}" max="{{ item.published_topics|default:1 }}" aria-label="{{ item.subject.name }} topics practiced">{{ item.progress_percent }}%</progress></li>{% endfor %}</ul>{% else %}<p>No published subjects are available yet.</p>{% endif %}
-<h2>Topics to explore next</h2><p>These are optional published topics you have not yet practiced in a completed session. Choose any one that interests you.</p>
-{% if suggested_topics %}<ul>{% for topic in suggested_topics %}<li><a href="{% url 'questions:topic_quiz' topic.subject.track.slug topic.subject.slug topic.slug %}">{{ topic.title }}</a> — {{ topic.subject.name }} · about {{ topic.estimated_minutes }} minutes</li>{% endfor %}</ul>{% else %}<p>You have practiced all currently published topics, or there are no topics available yet.</p>{% endif %}
-<h2>Continue studying</h2>
-{% if in_progress_sessions %}<ul>{% for session in in_progress_sessions %}<li>{{ session.topic.title }} · saved {{ session.started_at|date:"M j, Y" }} · <a href="{% url 'questions:topic_quiz' session.topic.subject.track.slug session.topic.subject.slug session.topic.slug %}?session={{ session.pk }}">Resume</a></li>{% endfor %}</ul>{% else %}<p>No unfinished practice sessions. Start a topic quiz whenever you are ready.</p>{% endif %}
-<h2>Recent activity</h2>
-{% if recent_sessions %}<ul>{% for session in recent_sessions %}<li>{{ session.topic.title }} · {{ session.started_at|date:"M j, Y" }} · {{ session.score }}/{{ session.question_count }}{% if session.status == "completed" %} · <a href="{% url 'practice:session_review' session.pk %}">Review answers</a>{% elif session.status == "in_progress" %} · <a href="{% url 'questions:topic_quiz' session.topic.subject.track.slug session.topic.subject.slug session.topic.slug %}?session={{ session.pk }}">Resume</a>{% endif %}</li>{% endfor %}</ul>
-{% else %}<p>Your completed practice sessions will appear here after you take a quiz.</p>{% endif %}
-<h2>Topic activity</h2>
-{% if topic_progress %}<ul>{% for topic in topic_progress %}<li><strong>{{ topic.title }}</strong> — {{ topic.subject }} · {{ topic.attempts }} completed session{{ topic.attempts|pluralize }}</li>{% endfor %}</ul>
-{% else %}<p>No topic activity yet.</p>{% endif %}
-<form method="post" action="{% url 'logout' %}">{% csrf_token %}<button type="submit">Log out</button></form>
-</main>{% endblock %}
+{% extends "base.html" %}
+{% load access_tags %}
+{% block title %}Dashboard · RN Collective{% endblock %}
+{% block content %}
+<main class="page">
+  <section class="intro">
+    <p class="eyebrow">Your personal learning space</p>
+    <h1>Welcome{% if user.display_name %}, {{ user.display_name }}{% else %} to RN Collective{% endif %}</h1>
+    <p>Learn at your own pace. Your individual activity stays private, and there are no streaks, compulsory targets or penalties for taking a break.</p>
+    <div class="actions">
+      <a class="button" href="{% url 'curriculum:track_list' %}">Browse study tracks</a>
+      <a class="button secondary" href="{% url 'curriculum:study_library' %}">Search the library</a>
+      <a class="button secondary" href="{% url 'practice:history' %}">Practice history</a>
+    </div>
+    {% user_can_review user as can_review %}
+    {% if can_review %}
+      <p><a href="{% url 'review:dashboard' %}">Open content review queue</a></p>
+    {% endif %}
+  </section>
+
+  <section aria-label="Current study workload guidance" class="panel">
+    <p class="eyebrow">Class workload guidance</p>
+    <h2>{{ study_focus.title }}</h2>
+    <p>{{ study_focus.message }}</p>
+    {% if study_focus.mode == "light" %}
+      <p><strong>Light study period:</strong> quick activities are emphasized. Longer study is optional.</p>
+    {% elif study_focus.mode == "paused" %}
+      <p><strong>Extra study activities are paused:</strong> prioritize your current class workload. You can still access the library or practice whenever you choose.</p>
+    {% else %}
+      <p><strong>Normal study period:</strong> quick, standard and deep activities are available when useful.</p>
+    {% endif %}
+  </section>
+
+  <section aria-label="Your private practice totals" class="stats">
+    <div class="stat">
+      <p class="muted">Completed sessions</p>
+      <strong>{{ session_count }}</strong>
+    </div>
+    <div class="stat">
+      <p class="muted">Questions practiced</p>
+      <strong>{{ question_count }}</strong>
+    </div>
+  </section>
+
+  <section>
+    <h2>Subject progress</h2>
+    <p class="muted">Completed topics are counted from your own finished practice sessions. This is a guide, not a target or a mastery claim.</p>
+    {% if subject_progress %}
+      <div class="grid">
+        {% for item in subject_progress %}
+          <article class="card">
+            <h3><a href="{% url 'curriculum:subject_detail' item.subject.track.slug item.subject.slug %}">{{ item.subject.name }}</a></h3>
+            <p>{{ item.completed_topics }} of {{ item.published_topics }} published topics practiced</p>
+            <progress value="{{ item.completed_topics }}" max="{{ item.published_topics|default:1 }}" aria-label="{{ item.subject.name }} topics practiced">{{ item.progress_percent }}%</progress>
+            <p class="muted">{{ item.progress_percent }}% · based on completed practice</p>
+          </article>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="card"><p>No published subjects are available yet.</p></div>
+    {% endif %}
+  </section>
+
+  <section>
+    <h2>Topics to explore next</h2>
+    <p class="muted">Optional suggestions from published topics you haven't practiced in a completed session. You can choose any topic or ignore these suggestions.</p>
+    {% if suggested_topics %}
+      <div class="grid">
+        {% for topic in suggested_topics %}
+          <article class="card">
+            <p class="eyebrow">{{ topic.subject.name }}</p>
+            <h3>{{ topic.title }}</h3>
+            <p>{{ topic.summary|default:"Open this topic to review its learning objectives and available questions." }}</p>
+            <p class="muted">About {{ topic.estimated_minutes }} minutes · guide only</p>
+            <a class="button secondary" href="{% url 'questions:topic_quiz' topic.subject.track.slug topic.subject.slug topic.slug %}">Practice this topic</a>
+          </article>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="card"><p>No suggested topics right now. You may have practiced all published topics, or content may still be under review.</p></div>
+    {% endif %}
+  </section>
+
+  <section>
+    <h2>Continue studying</h2>
+    {% if in_progress_sessions %}
+      <div class="grid">
+        {% for session in in_progress_sessions %}
+          <article class="card">
+            <span class="status">In progress</span>
+            <h3>{{ session.topic.title }}</h3>
+            <p>{{ session.topic.subject.name }} · saved {{ session.started_at|date:"M j, Y" }}</p>
+            <a class="button" href="{% url 'questions:topic_quiz' session.topic.subject.track.slug session.topic.subject.slug session.topic.slug %}?session={{ session.pk }}">Resume session</a>
+          </article>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="card"><p>No unfinished practice sessions. Start a topic quiz whenever you're ready.</p></div>
+    {% endif %}
+  </section>
+
+  <section>
+    <h2>Recent practice</h2>
+    {% if recent_sessions %}
+      <div class="card">
+        <ul>
+          {% for session in recent_sessions %}
+            <li>
+              <strong>{{ session.topic.title }}</strong> · {{ session.started_at|date:"M j, Y" }} · {{ session.score }}/{{ session.question_count }}
+              {% if session.status == "completed" %}
+                — <a href="{% url 'practice:session_review' session.pk %}">Review answers</a>
+              {% elif session.status == "in_progress" %}
+                — <a href="{% url 'questions:topic_quiz' session.topic.subject.track.slug session.topic.subject.slug session.topic.slug %}?session={{ session.pk }}">Resume</a>
+              {% endif %}
+            </li>
+          {% endfor %}
+        </ul>
+      </div>
+    {% else %}
+      <div class="card"><p>Your practice sessions will appear here when you complete or save a quiz.</p></div>
+    {% endif %}
+  </section>
+
+  <section>
+    <h2>Topic activity</h2>
+    {% if topic_progress %}
+      <div class="card">
+        <ul>
+          {% for topic in topic_progress %}
+            <li><strong>{{ topic.title }}</strong> — {{ topic.subject }} · {{ topic.attempts }} completed session{{ topic.attempts|pluralize }}</li>
+          {% endfor %}
+        </ul>
+      </div>
+    {% else %}
+      <div class="card"><p>No topic activity yet.</p></div>
+    {% endif %}
+  </section>
+
+  <section>
+    <h2>Contribute and connect</h2>
+    <div class="grid">
+      <article class="card">
+        <h3>Question contributions</h3>
+        <p>Submit a study question for academic review and track your own submissions.</p>
+        <div class="actions">
+          <a class="button secondary" href="{% url 'questions:contribute_question' %}">Contribute question</a>
+          <a href="{% url 'questions:my_submissions' %}">My submissions</a>
+        </div>
+      </article>
+      <article class="card">
+        <h3>Study resources</h3>
+        <p>Share a source link with attribution and rights details. Nothing is published before review.</p>
+        <div class="actions">
+          <a class="button secondary" href="{% url 'curriculum:contribute_resource' %}">Share a resource</a>
+          <a href="{% url 'curriculum:my_resources' %}">My resources</a>
+        </div>
+      </article>
+      <article class="card">
+        <h3>Class community</h3>
+        <p>Find opted-in classmates, read announcements and send private feedback to the team.</p>
+        <div class="actions">
+          <a class="button secondary" href="{% url 'accounts:member_directory' %}">Class members</a>
+          <a href="{% url 'curriculum:announcements' %}">Noticeboard</a>
+          <a href="{% url 'curriculum:feedback' %}">Send feedback</a>
+        </div>
+      </article>
+      <article class="card">
+        <h3>Your revision space</h3>
+        <p>Keep saved questions, topics and resources together for later revision.</p>
+        <div class="actions">
+          <a class="button secondary" href="{% url 'accounts:saved_items' %}">Saved revision items</a>
+          <a href="{% url 'accounts:profile' %}">Edit profile</a>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <form method="post" action="{% url 'logout' %}" class="actions">
+    {% csrf_token %}
+    <button type="submit" class="secondary">Log out</button>
+  </form>
+</main>
+{% endblock %}
