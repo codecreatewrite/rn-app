@@ -102,6 +102,9 @@
               {% endif %}
             {% endfor %}
           {% endif %}
+          {% if user.is_authenticated and results %}
+            <p><a class="button secondary" href="{% url 'questions:quality_feedback' question.pk %}">Give feedback on this question</a></p>
+          {% endif %}
         </fieldset>
       {% endfor %}
 
