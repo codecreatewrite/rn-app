@@ -52,6 +52,8 @@ def revise_resource(request, resource_id):
             with transaction.atomic():
                 updated = form.save(commit=False)
                 updated.status = StudyResource.Status.REVIEW
+                updated.reviewed_by = None
+                updated.reviewed_at = None
                 updated.save()
                 provenance.author_or_organisation = form.cleaned_data["author_or_organisation"]
                 provenance.edition = form.cleaned_data["edition"]
@@ -60,7 +62,9 @@ def revise_resource(request, resource_id):
                 provenance.rights_status = form.cleaned_data["rights_status"]
                 provenance.rights_notes = form.cleaned_data["rights_notes"]
                 provenance.rights_checked = False
-                provenance.save(update_fields=["author_or_organisation", "edition", "publication_date", "source_access_notes", "rights_status", "rights_notes", "rights_checked"])
+                provenance.reviewed_by = None
+                provenance.reviewed_at = None
+                provenance.save(update_fields=["author_or_organisation", "edition", "publication_date", "source_access_notes", "rights_status", "rights_notes", "rights_checked", "reviewed_by", "reviewed_at"])
             messages.success(request, "Your revised resource and rights details have been resubmitted for review. It remains unpublished until approved.")
             return redirect("curriculum:my_resources")
     else:
