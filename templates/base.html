@@ -196,6 +196,40 @@ button:disabled:hover{background:#edf1ee;color:#68736d}
 .review-item [role="note"]{padding:.7rem .85rem;border-left:3px solid #d6b66a;background:#fffaf0}
 .review-empty{border-style:dashed;background:#fbfdfb}
 @media(max-width:560px){.review-item dl{grid-template-columns:1fr;gap:.15rem}.review-item dd{margin-bottom:.65rem}.review-actions{grid-template-columns:1fr}.review-actions form{padding:.85rem}.review-item .button,.review-item button{width:100%}}
+/* Learner history, immutable review and saved-revision shelf. */
+.practice-history-page,.session-review-page,.saved-items-page{max-width:1080px}
+.history-navigation,.review-navigation{display:flex;flex-wrap:wrap;gap:.75rem;margin:0 0 1rem}
+.history-intro,.session-review-intro,.saved-items-intro{margin-bottom:1.5rem}
+.history-intro>p:not(.eyebrow),.session-review-intro>p:not(.eyebrow),.saved-items-intro>p:not(.eyebrow){max-width:820px}
+.history-grid,.saved-items-grid{align-items:stretch}
+.history-session-card,.saved-item-card{display:flex;flex-direction:column;min-width:0;gap:.25rem}
+.history-session-card h2,.saved-item-card h3{overflow-wrap:anywhere}
+.history-session-card .button{margin-top:auto}
+.history-session-card .status{white-space:normal}
+.history-empty,.saved-items-empty,.session-review-empty{border-style:dashed;background:#fbfdfb}
+.session-review-summary{border-color:#b9dcca;background:linear-gradient(135deg,#eff9f3,#fff 82%)}
+.session-review-summary h2{font-size:clamp(1.8rem,5vw,2.6rem);margin:.3rem 0}
+.session-review-summary .actions{margin-top:1.25rem}
+.session-answer-review{margin-top:2rem}
+.session-answer-review>h2{margin:.25rem 0 .6rem}
+.session-review-question{padding:clamp(1rem,3vw,1.5rem);border-left:4px solid #9bcdb6}
+.session-review-question h3{font-size:clamp(1.15rem,3vw,1.5rem);overflow-wrap:anywhere}
+.session-review-question .answer-feedback{padding:.9rem 1rem;background:#f4faf6;border:1px solid #d3e7d9;border-radius:12px}
+.session-review-question .answer-feedback p{margin:.35rem 0}
+.session-review-question details{margin-top:1.2rem}
+.saved-items-section{margin:2rem 0}
+.saved-items-section-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:1rem;margin-bottom:.7rem}
+.saved-items-section-heading h2{margin:.2rem 0 .5rem}
+.saved-items-count{display:inline-flex;align-items:center;min-height:32px;padding:.25rem .7rem;border:1px solid #cfe3d6;border-radius:999px;background:#f5fbf7;color:var(--brand-dark);font-size:.85rem;font-weight:700;white-space:nowrap}
+.saved-item-card h3{margin:.25rem 0 .5rem}
+.saved-item-actions{display:grid;gap:.6rem;margin-top:auto;padding-top:1rem}
+.saved-item-actions form{margin:0}
+.saved-item-actions .button,.saved-item-actions button{width:100%}
+.saved-question-explanation{margin:.5rem 0 1rem;padding:.8rem 1rem;border-left:3px solid #9bcdb6;background:#f5faf7;border-radius:0 10px 10px 0}
+.saved-question-explanation p{margin:.2rem 0}
+.saved-resource-card .button{overflow-wrap:anywhere}
+@media(min-width:720px){.saved-item-actions{grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr))}.saved-item-actions form{min-width:0}}
+@media(max-width:560px){.saved-items-section-heading{align-items:flex-start}.history-session-card .button,.saved-item-actions .button,.saved-item-actions button{width:100%}.session-review-summary .actions{display:grid}.session-review-summary .actions .button{width:100%}}
 </style>
 {% block extra_head %}{% endblock %}
 </head>
