@@ -18,8 +18,8 @@ class PasswordRecoveryTests(TestCase):
         response = self.client.post(reverse("password_reset"), {"email": self.user.email})
         self.assertRedirects(response, reverse("password_reset_done"))
         self.assertEqual(len(mail.outbox), 1)
-        self.assertIn("password-reset", mail.outbox[0].body.lower())
-        self.assertIn(self.user.username, mail.outbox[0].body)
+        self.assertIn("accounts/reset/", mail.outbox[0].body)
+        self.assertIn("password reset was requested", mail.outbox[0].body.lower())
 
     def test_reset_request_does_not_disclose_unknown_email(self):
         response = self.client.post(reverse("password_reset"), {"email": "unknown@example.com"})
