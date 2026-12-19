@@ -138,3 +138,7 @@ The owner approved the cohort invite-code approach, no Telegram integration (Wha
 - Compatibility was corrected in the model (`a946efca`) and migration (`eba3ad7040fda388ee3b6e1708be973fcece93c7`) using Django's `condition=` argument.
 - Exact latest commit `eba3ad7040fda388ee3b6e1708be973fcece93c7` now has Django checks run `50508292678` success, Django CI run `50508292546` success (test job completed successfully), and CodeQL run `50508292534` success.
 - This closes the dependency-upgrade CI gate for that commit only. Cross-role manual acceptance, real Android/mobile accessibility checks, production deployment/email/database backup-restore, and owner-approved pilot content/onboarding remain open. This is not pilot-readiness certification.
+
+## Reviewer independence safeguard
+
+- Reviewer self-review is a governance risk identified in the owner release-gate document. The submission review action now refuses a reviewer/admin's decision on their own question, resource, or discussion contribution; another reviewer must handle it. This guard is server-side and intended to preserve independent review. Automated regression tests currently cover own question/resource approval; full end-to-end reviewer roster, assignment, and owner governance acceptance remain pending.
