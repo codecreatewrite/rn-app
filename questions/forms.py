@@ -12,6 +12,11 @@ class QuestionContributionForm(forms.Form):
     explanation = forms.CharField(widget=forms.Textarea(attrs={"rows": 4}))
     source_title = forms.CharField(max_length=250, required=False, label="Reference / source title")
     source_url = forms.URLField(required=False, label="Reference URL")
+    origin = forms.ChoiceField(choices=Question.Origin.choices, initial=Question.Origin.STUDENT_SUBMITTED, label="Question origin")
+    origin_details = forms.CharField(max_length=250, required=False, label="Origin / provenance details", help_text="State where this came from. Never claim an actual past exam question without documentary evidence.")
+    exam_year = forms.IntegerField(required=False, min_value=1900, max_value=2100, label="Exam year (if documented)")
+    exam_session = forms.CharField(max_length=100, required=False, label="Exam session (if documented)")
+    source_page = forms.CharField(max_length=100, required=False, label="Page / question number (if documented)")
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
@@ -27,6 +32,8 @@ class QuestionContributionForm(forms.Form):
             self.add_error("correct_answer_number", "The correct answer number must match one of your choices.")
         if len(set(options)) != len(options):
             self.add_error("options_text", "Answer choices should be distinct.")
+        if cleaned.get("origin") == Question.Origin.ACTUAL_PAST_QUESTION and not (cleaned.get("source_title", "").strip() and cleaned.get("origin_details", "").strip()):
+            self.add_error("origin", "Actual past RN questions need a documented source title and provenance details.")
         cleaned["parsed_options"] = options
         return cleaned
 
@@ -40,6 +47,11 @@ class QuestionContributionForm(forms.Form):
         question.explanation = self.cleaned_data["explanation"]
         question.source_title = self.cleaned_data["source_title"]
         question.source_url = self.cleaned_data["source_url"]
+        question.origin = self.cleaned_data["origin"]
+        question.origin_details = self.cleaned_data["origin_details"]
+        question.exam_year = self.cleaned_data["exam_year"]
+        question.exam_session = self.cleaned_data["exam_session"]
+        question.source_page = self.cleaned_data["source_page"]
         question.status = Question.Status.REVIEW
         if instance is not None:
             question.reviewed_by = None
