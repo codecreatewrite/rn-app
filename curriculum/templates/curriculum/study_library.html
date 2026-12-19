@@ -1,39 +1,47 @@
-{% extends 'base.html' %}
+{% extends "base.html" %}
 {% block title %}Study library · RN Collective{% endblock %}
 {% block content %}
 <main class="page">
-  <p class="eyebrow"><a href="{% url 'dashboard' %}">Dashboard</a> / Study resources</p>
-  <h1>Study library</h1>
-  <p class="muted">Search published topics and reviewed learning materials across both study tracks. Resource source and sharing information is shown so you can understand what you are opening.</p>
+  <nav class="page-links" aria-label="Learning navigation"><a href="{% url 'dashboard' %}">← Dashboard</a><a href="{% url 'curriculum:track_list' %}">Study tracks</a></nav>
+  <section class="intro">
+    <p class="eyebrow">Reviewed learning materials</p>
+    <h1>Study library</h1>
+    <p>Search published topics and reviewed resources across both study tracks. Check the source and access notes before opening material; RN Collective links to resources rather than reproducing restricted content.</p>
+  </section>
   <section class="panel" aria-label="Library filters">
     <form method="get">
-      <p><label for="search-q">Search</label><input id="search-q" type="search" name="q" value="{{ query }}" placeholder="e.g. fluid balance, pharmacology"></p>
+      <p><label for="search-q">Search topics and resources</label><input id="search-q" type="search" name="q" value="{{ query }}" placeholder="e.g. fluid balance, pharmacology"></p>
       <p><label for="resource-type">Resource type</label><select id="resource-type" name="type"><option value="">All types</option>{% for value,label in resource_types %}<option value="{{ value }}" {% if resource_type == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></p>
       <div class="actions"><button type="submit">Search library</button>{% if query or resource_type %}<a class="button secondary" href="{% url 'curriculum:study_library' %}">Clear filters</a>{% endif %}</div>
     </form>
   </section>
-  <h2>Topics</h2>
-  {% if topics %}<div class="grid">{% for topic in topics %}
-    <section class="card"><h3>{{ topic.title }}</h3><p class="muted">{{ topic.subject.name }} · {{ topic.subject.track.name }}</p>{% if topic.summary %}<p>{{ topic.summary }}</p>{% endif %}<a class="button secondary" href="{% url 'curriculum:topic_detail' topic.subject.track.slug topic.subject.slug topic.slug %}">Open topic</a></section>
-  {% endfor %}</div>{% else %}<p class="card">No published topics match this search.</p>{% endif %}
-  <h2>Reviewed resources</h2>
-  {% if resources %}<div class="grid">{% for resource in resources %}
-    <article class="card">
-      <h3><a href="{{ resource.resource_url }}" target="_blank" rel="noopener noreferrer">{{ resource.title }}</a> <small>({{ resource.get_resource_type_display }})</small></h3>
-      <p>{{ resource.description }}</p>
-      <p><small>Topic: {{ resource.topic.title }} · {{ resource.topic.subject.name }} · {{ resource.topic.subject.track.name }}</small></p>
-      {% if resource.provenance %}
-        <details><summary>Source and sharing details</summary>
-          <dl><dt>Author / organisation</dt><dd>{{ resource.provenance.author_or_organisation|default:"Not supplied" }}</dd>
-          <dt>Edition / publication date</dt><dd>{{ resource.provenance.edition|default:"Not supplied" }} · {{ resource.provenance.publication_date|default:"Date not supplied" }}</dd>
-          <dt>Source / access notes</dt><dd>{{ resource.provenance.source_access_notes|default:"No additional source/access details" }}</dd>
-          <dt>Reviewed sharing status</dt><dd>{{ resource.provenance.get_rights_status_display }}</dd>
-          {% if resource.provenance.rights_notes %}<dt>Sharing notes</dt><dd>{{ resource.provenance.rights_notes }}</dd>{% endif %}</dl>
-        </details>
-      {% else %}<p role="note"><small>Source and sharing details were not recorded for this item. Use the linked material according to its own access terms.</small></p>{% endif %}
-      {% if user.is_authenticated %}<form method="post" action="{% url 'accounts:toggle_saved_resource' resource.pk %}">{% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}"><button class="secondary" type="submit">{% if resource.pk in saved_resource_ids %}Remove from saved{% else %}Save for revision{% endif %}</button></form>{% endif %}
-    </article>
-  {% endfor %}</div>{% else %}<p class="card">No reviewed resources match this search.</p>{% endif %}
-  <p><a href="{% url 'curriculum:contribute_resource' %}">Share a study resource for review</a></p>
+  <section aria-label="Published topics">
+    <h2>Topics</h2>
+    {% if topics %}<div class="grid">{% for topic in topics %}
+      <article class="card"><p class="eyebrow">{{ topic.subject.track.name }} · {{ topic.subject.name }}</p><h3>{{ topic.title }}</h3>{% if topic.summary %}<p>{{ topic.summary }}</p>{% endif %}<a class="button secondary" href="{% url 'curriculum:topic_detail' topic.subject.track.slug topic.subject.slug topic.slug %}">Open topic</a></article>
+    {% endfor %}</div>{% else %}<div class="card" role="status"><p>No published topics match these filters. Try a broader search or clear the filters.</p></div>{% endif %}
+  </section>
+  <section aria-label="Reviewed resources">
+    <h2>Reviewed resources</h2>
+    {% if resources %}<div class="grid">{% for resource in resources %}
+      <article class="card">
+        <p class="eyebrow">{{ resource.get_resource_type_display }}</p>
+        <h3><a href="{{ resource.resource_url }}" target="_blank" rel="noopener noreferrer">{{ resource.title }}</a></h3>
+        <p>{{ resource.description }}</p>
+        <p><small>Topic: {{ resource.topic.title }} · {{ resource.topic.subject.name }} · {{ resource.topic.subject.track.name }}</small></p>
+        {% if resource.provenance %}
+          <details><summary>Source and sharing details</summary>
+            <dl><dt>Author / organisation</dt><dd>{{ resource.provenance.author_or_organisation|default:"Not supplied" }}</dd>
+            <dt>Edition / publication date</dt><dd>{{ resource.provenance.edition|default:"Not supplied" }} · {{ resource.provenance.publication_date|default:"Date not supplied" }}</dd>
+            <dt>Source / access notes</dt><dd>{{ resource.provenance.source_access_notes|default:"No additional source/access details" }}</dd>
+            <dt>Reviewed sharing status</dt><dd>{{ resource.provenance.get_rights_status_display }}</dd>
+            {% if resource.provenance.rights_notes %}<dt>Sharing notes</dt><dd>{{ resource.provenance.rights_notes }}</dd>{% endif %}</dl>
+          </details>
+        {% else %}<p role="note"><small>Source and sharing details were not recorded for this item. Follow the linked material's own access terms.</small></p>{% endif %}
+        {% if user.is_authenticated %}<form method="post" action="{% url 'accounts:toggle_saved_resource' resource.pk %}">{% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}"><button class="secondary" type="submit">{% if resource.pk in saved_resource_ids %}Remove from saved revision{% else %}Save for revision{% endif %}</button></form>{% endif %}
+      </article>
+    {% endfor %}</div>{% else %}<div class="card" role="status"><p>No reviewed resources match these filters. Topics may still be available above, or contributors may submit resources for academic and rights review.</p></div>{% endif %}
+  </section>
+  <section class="panel"><h2>Have a useful source?</h2><p>Share a link with its attribution and rights details. A reviewer checks it before it appears in the library.</p><a class="button secondary" href="{% url 'curriculum:contribute_resource' %}">Share a study resource for review</a></section>
 </main>
 {% endblock %}
