@@ -92,3 +92,15 @@ class QuestionContributionTests(TestCase):
         )
         self.assertContains(resumed, 'value="2" checked')
         self.assertContains(resumed, '<option value="15" selected>15 minutes</option>')
+
+    def test_saved_question_control_uses_separate_form_not_nested_quiz_form(self):
+        question = Question.objects.create(
+            topic=self.topic, prompt="Bookmark this?", options=["A", "B"],
+            correct_option=0, explanation="A.", status=Question.Status.PUBLISHED,
+        )
+        response = self.client.get(
+            reverse("questions:topic_quiz", args=["rn-exam-prep", "medical-nursing", "fluid-balance"])
+        )
+        self.assertContains(response, f'id="save-question-{question.pk}"')
+        self.assertContains(response, f'form="save-question-{question.pk}"')
+        self.assertNotContains(response, f'<form method="post" action="/accounts/questions/{question.pk}/save/"')
