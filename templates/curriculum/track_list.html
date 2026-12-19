@@ -1,1 +1,37 @@
-{% extends "base.html" %}{% block title %}Study tracks · RN Collective{% endblock %}{% block content %}<main class="page"><p class="eyebrow">Your learning space</p><h1>Study tracks</h1><p class="muted">Choose a track to explore subjects and published topics. Only reviewed content is included in practice.</p><div class="grid">{% for track in tracks %}<section class="card"><h2>{{ track.name }}</h2>{% if track.description %}<p>{{ track.description }}</p>{% endif %}<ul>{% for subject in track.subjects.all %}{% if subject.is_active %}<li><a href="{% url 'curriculum:subject_detail' track.slug subject.slug %}">{{ subject.name }}</a></li>{% endif %}{% empty %}<li>Subjects will appear as the curriculum is prepared.</li>{% endfor %}</ul></section>{% empty %}<section class="card"><p>Study tracks are being prepared. Please check back soon.</p></section>{% endfor %}</div><p><a href="{% url 'dashboard' %}">Back to dashboard</a></p></main>{% endblock %}
+{% extends "base.html" %}
+{% block title %}Study tracks · RN Collective{% endblock %}
+{% block content %}
+<main class="page">
+  <section class="intro">
+    <p class="eyebrow">Your learning space</p>
+    <h1>Study tracks</h1>
+    <p class="home-lead">Two connected ways to learn: reinforce what your class is covering now and prepare steadily for the NMCN RN qualifying examination.</p>
+    <p class="muted">Topics may appear in both tracks, so shared learning activities and progress are reused rather than duplicated. Practice includes reviewed questions only.</p>
+  </section>
+  <div class="grid track-grid">
+    {% for track in tracks %}
+      <section class="card track-card">
+        <p class="eyebrow">Learning track</p>
+        <h2>{{ track.name }}</h2>
+        {% if track.description %}<p>{{ track.description }}</p>{% endif %}
+        <h3 class="track-subheading">Subjects</h3>
+        <div class="subject-links">
+          {% for subject in track.subjects.all %}
+            <a class="subject-link" href="{% url 'curriculum:subject_detail' track.slug subject.slug %}">
+              <span>{{ subject.name }}</span><span aria-hidden="true">→</span>
+            </a>
+          {% empty %}
+            <p class="muted">Subjects will appear here as the curriculum is prepared and reviewed.</p>
+          {% endfor %}
+        </div>
+      </section>
+    {% empty %}
+      <section class="card empty-state">
+        <h2>Study tracks are being prepared</h2>
+        <p>There is no published learning path to explore yet. Check back when the class content is ready.</p>
+      </section>
+    {% endfor %}
+  </div>
+  <p class="actions"><a class="button secondary" href="{% url 'dashboard' %}">Back to dashboard</a></p>
+</main>
+{% endblock %}
