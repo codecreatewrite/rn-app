@@ -10,7 +10,7 @@
 </section>
 <h2>Subject progress</h2>
 <p>Completed topics are counted from your own finished practice sessions. This is a guide, not a target.</p>
-{% if subject_progress %}<ul>{% for item in subject_progress %}<li><a href="{% url 'curriculum:subject_detail' item.subject.track.slug item.subject.slug %}">{{ item.subject.name }}</a> — {{ item.completed_topics }} of {{ item.published_topics }} published topics practiced</li>{% endfor %}</ul>{% else %}<p>No published subjects are available yet.</p>{% endif %}
+{% if subject_progress %}<ul>{% for item in subject_progress %}<li><a href="{% url 'curriculum:subject_detail' item.subject.track.slug item.subject.slug %}">{{ item.subject.name }}</a> — {{ item.completed_topics }} of {{ item.published_topics }} published topics practiced ({{ item.progress_percent }}%). <progress value="{{ item.completed_topics }}" max="{{ item.published_topics|default:1 }}" aria-label="{{ item.subject.name }} topics practiced">{{ item.progress_percent }}%</progress></li>{% endfor %}</ul>{% else %}<p>No published subjects are available yet.</p>{% endif %}
 <h2>Topics to explore next</h2><p>These are published topics you have not yet practiced in a completed session. Choose any one that interests you.</p>
 {% if suggested_topics %}<ul>{% for topic in suggested_topics %}<li><a href="{% url 'questions:topic_quiz' topic.subject.track.slug topic.subject.slug topic.slug %}">{{ topic.title }}</a> — {{ topic.subject.name }} · about {{ topic.estimated_minutes }} minutes</li>{% endfor %}</ul>{% else %}<p>You have practiced all currently published topics, or there are no topics available yet.</p>{% endif %}
 <h2>Continue studying</h2>
