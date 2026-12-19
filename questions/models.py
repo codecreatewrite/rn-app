@@ -1,4 +1,5 @@
 from django.conf import settings
+from django.core.exceptions import ValidationError
 from django.db import models
 
 from curriculum.models import Topic
@@ -31,16 +32,21 @@ class Question(models.Model):
 
     @property
     def correct_answer(self):
-        return self.options[self.correct_option] if isinstance(self.options, list) and self.correct_option < len(self.options) else ""
+        if (
+            isinstance(self.options, list)
+            and isinstance(self.correct_option, int)
+            and 0 <= self.correct_option < len(self.options)
+        ):
+            return self.options[self.correct_option]
+        return ""
 
     def __str__(self):
         return self.prompt[:80]
 
     def clean(self):
-        from django.core.exceptions import ValidationError
         if not isinstance(self.options, list) or len(self.options) < 2:
             raise ValidationError({"options": "Provide at least two answer options."})
         if any(not isinstance(option, str) or not option.strip() for option in self.options):
             raise ValidationError({"options": "Each option must be a non-empty string."})
-        if self.correct_option >= len(self.options):
+        if not isinstance(self.correct_option, int) or not 0 <= self.correct_option < len(self.options):
             raise ValidationError({"correct_option": "Correct option index must match an available option."})
