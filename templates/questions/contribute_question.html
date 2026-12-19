@@ -2,7 +2,6 @@
 <p><a href="{% url 'curriculum:track_list' %}">← Browse study tracks</a></p>
 <h1>Contribute a practice question</h1>
 <p>Share a question to help classmates prepare. Submissions are reviewed before publication.</p><p class="panel"><strong>Content integrity:</strong> Select the true origin and record only documented source details. Do not label a question as an actual past RN exam question unless you can provide verifiable evidence. AI-assisted drafts are not authoritative by default; reviewers must independently verify them.</p>
-{% if messages %}{% for message in messages %}<p role="status">{{ message }}</p>{% endfor %}{% endif %}
 <form method="post">{% csrf_token %}
 {% for field in form %}<div style="margin:1rem 0"><label for="{{ field.id_for_label }}"><strong>{{ field.label }}</strong></label><div>{{ field }}</div>{% if field.help_text %}<small>{{ field.help_text }}</small>{% endif %}{% for error in field.errors %}<p role="alert">{{ error }}</p>{% endfor %}</div>{% endfor %}
 {% for error in form.non_field_errors %}<p role="alert">{{ error }}</p>{% endfor %}
