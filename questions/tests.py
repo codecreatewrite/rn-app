@@ -4,13 +4,15 @@ from django.test import TestCase
 from django.urls import reverse
 
 from curriculum.models import Track, Subject, Topic
+from accounts.models import Cohort
 from .forms import QuestionContributionForm
 from .models import Question
 
 
 class QuestionContributionTests(TestCase):
     def setUp(self):
-        self.user = get_user_model().objects.create_user(username="learner", password="safe-test-password")
+        cohort = Cohort.objects.create(name="RN Collective 400L", is_active=True)
+        self.user = get_user_model().objects.create_user(username="learner", password="safe-test-password", cohort=cohort)
         track = Track.objects.create(name="RN Exam Prep", slug="rn-exam-prep")
         subject = Subject.objects.create(track=track, name="Medical Nursing", slug="medical-nursing")
         self.topic = Topic.objects.create(
