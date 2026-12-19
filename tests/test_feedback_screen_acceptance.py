@@ -35,7 +35,7 @@ class LearnerFeedbackScreenAcceptanceTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "Ratings describe clarity and usefulness, not correctness")
         self.assertContains(response, "Authorized reviewers investigate reports")
-        self.assertContains(response, '<legend>Rating:</legend>')
+        self.assertContains(response, '<legend>Rating</legend>')
         self.assertContains(response, 'for="id_concern"')
         self.assertContains(response, "Do not include patient-identifiable details, private records, passwords")
         self.assertNotContains(response, "Other learner question report")
