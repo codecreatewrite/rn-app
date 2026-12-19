@@ -1,5 +1,6 @@
 from django.contrib import admin
-from accounts.admin_permissions import SuperuserOnlyAdminMixin\nfrom .models import Track, Subject, Topic
+from accounts.admin_permissions import SuperuserOnlyAdminMixin
+from .models import Track, Subject, Topic
 
 
 class SubjectInline(admin.TabularInline):
