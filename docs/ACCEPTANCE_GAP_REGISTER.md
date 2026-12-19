@@ -25,10 +25,10 @@ This register reconciles the handoff ZIP v0.1 with the current `main` branch. It
 
 ## Latest CI evidence
 
-- Commit `ac9b896` (“Remove duplicate learner feedback admin registration”): Django checks and full Django CI passed.
-- Admin-boundary tests were added and CI passed before proceeding with feedback history UI.
-- Feedback history changes are now committed through `151465d`; Django checks and full suite are queued/running for the newest template/test commits. Do not call those newest changes green until the matching workflows finish.
-- A duplicate LearnerFeedback admin registration caused an earlier CI failure and was fixed. No failing code is being treated as accepted.
+- Commit `cea9487` (“Track learner feedback history and current acceptance evidence”): Django checks and full Django CI passed.
+- New security hardening, cohort-directory isolation, duplicate-email validation, dashboard redesign, security tests and related runbook updates are committed after that green baseline.
+- Matching Django checks, full test suite and CodeQL runs for the newer commits are queued or in progress; these newest changes are not certified green yet.
+- Earlier failures from duplicate feedback Admin registration and escaped-newline import issues were corrected and later green commits confirmed those fixes. No unverified newest commit is being treated as accepted.
 
 ## Acceptance gaps before pilot
 
