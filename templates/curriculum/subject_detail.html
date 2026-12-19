@@ -28,7 +28,7 @@
           {% if user.is_authenticated and topic.pk in practiced_topic_ids %}<span class="status">Practiced</span>{% endif %}
         </div>
         <h3><a href="{% url 'curriculum:topic_detail' subject.track.slug subject.slug topic.slug %}">{{ topic.title }}</a></h3>
-        <p class="muted topic-time"><icon aria-hidden="true"></icon>{{ topic.estimated_minutes }} min · Flexible guide</p>
+        <p class="muted topic-time">{{ topic.estimated_minutes }} min · Flexible guide</p>
         <div class="actions">
           <a class="button" href="{% url 'curriculum:topic_detail' subject.track.slug subject.slug topic.slug %}">Open topic</a>
           {% if user.is_authenticated %}
