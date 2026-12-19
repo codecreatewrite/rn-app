@@ -95,7 +95,7 @@ class LearnerDashboardRenderingTests(TestCase):
     def test_owner_operations_panel_is_only_rendered_for_superuser(self):
         self.client.force_login(self.member)
         learner_admin = self.client.get(reverse("admin:index"))
-        self.assertNotContains(learner_admin, "rn-admin-guide")
+        self.assertEqual(learner_admin.status_code, 302)\n        self.assertNotIn("rn-admin-guide", learner_admin.content.decode())
         owner = User.objects.create_superuser(username="owner-panel", password="safe-test-password")
         self.client.force_login(owner)
         owner_admin = self.client.get(reverse("admin:index"))
