@@ -69,3 +69,8 @@ class QuestionContributionTests(TestCase):
         })
         self.assertEqual(response.status_code, 200)
         self.assertFalse(Question.objects.filter(prompt="Sample?").exists())
+
+    def test_contribution_form_uses_shared_flash_message_region_once(self):
+        response = self.client.get(self.submit_url)
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.content.decode().count("{{ message }}"), 1)
