@@ -23,7 +23,7 @@ class LearnerDashboardTests(TestCase):
 
     def test_dashboard_counts_only_current_users_sessions(self):
         PracticeSession.objects.create(user=self.user, topic=self.topic, status=PracticeSession.Status.COMPLETED, question_count=5, score=3)
-        other = User.objects.create_user(username="other", password="safe-test-pass-123")
+        other = User.objects.create_user(username="other", password="safe-test-pass-123", cohort=cohort)
         PracticeSession.objects.create(user=other, topic=self.topic, status=PracticeSession.Status.COMPLETED, question_count=8, score=7)
         response = self.client.get(reverse("dashboard"))
         self.assertEqual(response.context["session_count"], 1)
@@ -33,7 +33,7 @@ class LearnerDashboardTests(TestCase):
 
     def test_dashboard_shows_only_my_resumable_sessions(self):
         PracticeSession.objects.create(user=self.user, topic=self.topic, status=PracticeSession.Status.IN_PROGRESS, question_count=2, saved_answers={"12": 1})
-        other = User.objects.create_user(username="other-resume", password="safe-test-pass-123")
+        other = User.objects.create_user(username="other-resume", password="safe-test-pass-123", cohort=cohort)
         PracticeSession.objects.create(user=other, topic=self.topic, status=PracticeSession.Status.IN_PROGRESS, question_count=2, saved_answers={"12": 0})
         response = self.client.get(reverse("dashboard"))
         self.assertContains(response, "Resume")
@@ -44,7 +44,7 @@ class LearnerDashboardTests(TestCase):
         draft = Topic.objects.create(subject=self.subject, title="Draft topic", slug="draft-topic", is_published=False)
         PracticeSession.objects.create(user=self.user, topic=self.topic, status=PracticeSession.Status.COMPLETED, question_count=4, score=3)
         PracticeSession.objects.create(user=self.user, topic=draft, status=PracticeSession.Status.COMPLETED, question_count=2, score=1)
-        other = User.objects.create_user(username="subject-progress-other", password="safe-test-pass-123")
+        other = User.objects.create_user(username="subject-progress-other", password="safe-test-pass-123", cohort=cohort)
         PracticeSession.objects.create(user=other, topic=second, status=PracticeSession.Status.COMPLETED, question_count=3, score=2)
         response = self.client.get(reverse("dashboard"))
         self.assertEqual(response.status_code, 200)
@@ -67,7 +67,7 @@ class LearnerDashboardTests(TestCase):
         draft = Topic.objects.create(subject=self.subject, title="Draft topic", slug="draft-topic", is_published=False)
         PracticeSession.objects.create(user=self.user, topic=self.topic, status=PracticeSession.Status.COMPLETED, question_count=4, score=3)
         PracticeSession.objects.create(user=self.user, topic=draft, status=PracticeSession.Status.COMPLETED, question_count=2, score=1)
-        other = User.objects.create_user(username="suggestions-other", password="safe-test-pass-123")
+        other = User.objects.create_user(username="suggestions-other", password="safe-test-pass-123", cohort=cohort)
         PracticeSession.objects.create(user=other, topic=next_topic, status=PracticeSession.Status.COMPLETED, question_count=3, score=2)
         response = self.client.get(reverse("dashboard"))
         self.assertEqual(response.status_code, 200)
@@ -80,7 +80,7 @@ class LearnerDashboardTests(TestCase):
             user=self.user, topic=self.topic, status=PracticeSession.Status.COMPLETED,
             question_count=5, score=3,
         )
-        other = User.objects.create_user(username="dashboard-review-other", password="safe-test-pass-123")
+        other = User.objects.create_user(username="dashboard-review-other", password="safe-test-pass-123", cohort=cohort)
         PracticeSession.objects.create(
             user=other, topic=self.topic, status=PracticeSession.Status.COMPLETED,
             question_count=4, score=4,
