@@ -9,7 +9,7 @@ from .models import Cohort
 class MemberRegistrationTests(TestCase):
     def setUp(self):
         self.cohort = Cohort.objects.create(name="RN Collective 400L", year_label="400L", is_active=True)
-        self.url = reverse("accounts:register")
+        self.url = reverse("register")
 
     def valid_payload(self, **overrides):
         payload = {
