@@ -2,7 +2,7 @@ from django.test import TestCase
 from django.urls import reverse
 
 from accounts.models import User, Cohort
-from curriculum.models import Track, Subject, Topic
+from curriculum.models import Track, Subject, Topic, StudyFocus
 from practice.models import PracticeSession
 
 
@@ -89,3 +89,33 @@ class LearnerDashboardTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, reverse("practice:session_review", args=[session.pk]))
         self.assertEqual(len(response.context["recent_sessions"]), 1)
+
+    def test_dashboard_shows_normal_optional_study_guidance(self):
+        response = self.client.get(reverse("dashboard"))
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Normal study period")
+        self.assertContains(response, "no quotas, streaks, or penalties")
+
+    def test_light_focus_emphasizes_quick_optional_activity(self):
+        focus = StudyFocus.current()
+        focus.mode = StudyFocus.Mode.LIGHT
+        focus.title = "School exam week"
+        focus.message = "Keep extra revision light while preparing for school exams."
+        focus.save()
+        response = self.client.get(reverse("dashboard"))
+        self.assertContains(response, "School exam week")
+        self.assertContains(response, "quick activities are emphasized")
+        self.assertContains(response, "Longer study is optional")
+
+    def test_paused_focus_hides_optional_topic_suggestions_without_blocking_access(self):
+        next_topic = Topic.objects.create(subject=self.subject, title="Optional next topic", slug="optional-next", is_published=True)
+        focus = StudyFocus.current()
+        focus.mode = StudyFocus.Mode.PAUSED
+        focus.title = "School examination period"
+        focus.message = "Prioritize your school exams. RN Collective extras are paused."
+        focus.save()
+        response = self.client.get(reverse("dashboard"))
+        self.assertContains(response, "Extra study activities are paused")
+        self.assertNotContains(response, "Optional next topic")
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(self.client.get(reverse("curriculum:track_list")).status_code, 200)
