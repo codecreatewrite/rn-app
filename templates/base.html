@@ -14,7 +14,7 @@
 <body>
 <header class="site-header"><div class="header-inner"><a class="brand" href="{% url 'home' %}">RN Collective <span style="font-weight:400">/ Learn together</span></a>
 <nav class="site-nav" aria-label="Main navigation">
-{% if user.is_authenticated %}<a href="{% url 'dashboard' %}">Dashboard</a><a href="{% url 'curriculum:track_list' %}">Study tracks</a><a href="{% url 'curriculum:study_library' %}">Library</a><a href="{% url 'practice:history' %}">My practice</a><a href="{% url 'curriculum:feedback' %}">Feedback</a><a href="{% url 'accounts:profile' %}">Profile</a><a href="{% url 'curriculum:feedback' %}">Feedback</a>{% user_can_review user as can_review %}{% if can_review %}<a href="{% url 'review:dashboard' %}">Review queue</a>{% endif %}
+{% if user.is_authenticated %}<a href="{% url 'dashboard' %}">Dashboard</a><a href="{% url 'curriculum:track_list' %}">Study tracks</a><a href="{% url 'curriculum:study_library' %}">Library</a><a href="{% url 'practice:history' %}">My practice</a><a href="{% url 'curriculum:feedback' %}">Feedback</a><a href="{% url 'accounts:profile' %}">Profile</a>{% user_can_review user as can_review %}{% if can_review %}<a href="{% url 'review:dashboard' %}">Review queue</a>{% endif %}
 {% else %}<a href="{% url 'home' %}">Home</a><a href="{% url 'login' %}">Log in</a><a href="{% url 'register' %}">Class registration</a>{% endif %}
 </nav></div></header>
 {% if messages %}<div class="page" style="padding-bottom:0">{% for message in messages %}<div class="message" role="status">{{ message }}</div>{% endfor %}</div>{% endif %}
