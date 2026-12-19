@@ -54,7 +54,7 @@ class Question(models.Model):
         return self.prompt[:80]
 
     def clean(self):
-        if self.origin == self.Origin.ACTUAL_PAST_QUESTION and not (self.source_title.strip() and self.origin_details.strip()):
+        if self.origin == self.Origin.ACTUAL_PAST_QUESTION and not ((self.source_title or "").strip() and (self.origin_details or "").strip()):
             raise ValidationError({"origin": "An actual past RN question requires documented source title and provenance details.", "origin_details": "Record the verifiable source, not an assumed or unverified claim."})
         if not isinstance(self.options, list) or len(self.options) < 2:
             raise ValidationError({"options": "Provide at least two answer options."})
