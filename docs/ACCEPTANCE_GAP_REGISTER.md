@@ -14,16 +14,17 @@ This register reconciles the handoff ZIP v0.1 with the current `main` branch. It
 - Question origin/provenance categories and source details are captured and displayed. Actual past RN-question labeling requires provenance fields; the app does not independently verify claims. Question attempt snapshots preserve the question and provenance as seen during practice.
 - Resource source/access and rights status are captured; publication blocks missing, unclear or restricted rights. Pilot resource model is link/catalogue-based; no uploads. A contributor declaration is not proof of permission.
 - Topic discussion/replies are moderated; published posts can be reported and hidden for re-review.
-- Eligible learners have a private feedback form for bugs, academic concerns, resource access issues and suggestions. Feedback is not exposed to classmates; the owner has a searchable, superuser-only Django Admin inbox where submitted content is read-only and status can be managed. No patient-identifiable details, passwords or private medical data should be submitted.
+- Eligible learners have a private feedback form for bugs, academic concerns, resource access issues and suggestions. Feedback is not exposed to classmates; the owner has a searchable, superuser-only Django Admin inbox where submitted content is read-only and status can be managed. Learners now see their own private feedback history and owner-managed status; automated tests cover ownership/privacy. No patient-identifiable details, passwords or private medical data should be submitted.
 - Shared responsive base styling has been applied to core learner/reviewer screens and private correction/recovery/eligibility screens; focus states, reduced-motion handling and primary touch-target sizing are in the base stylesheet. This is a progressive design pass, not whole-app or real-device acceptance.
 - Django Admin user, cohort, curriculum, content and private learner-record data access is being restricted to superusers. Question publication through Admin is routed through a review action with audit; question/resource status fields are read-only to prevent direct publication bypass. Ordinary reviewers use the dedicated review queue.
 - `docs/PILOT_ACCEPTANCE_RUNBOOK.md` and `docs/DATABASE_MIGRATION_RUNBOOK.md` document role setup, pilot flows, migration adoption, backup and recovery.
 
 ## Latest CI evidence
 
-- Commit `1ee44b8` (“Replace escaped newline with real import separator”): Django configuration checks, migration consistency, fresh database migrations and full Django test suite all passed.
-- Owner/reviewer Admin boundary coverage expanded in `ef6524c`: verifies reviewer denial and superuser access for curriculum, user and cohort Admin sections. Django checks and full suite are queued/running for this newest test commit; do not claim it green until completed.
-- Two intermediate commits briefly failed CI due to literal escaped `\\n` in Admin imports; this was corrected and the preceding commit is green. No failing code is being treated as accepted.
+- Commit `ac9b896` (“Remove duplicate learner feedback admin registration”): Django checks and full Django CI passed.
+- Admin-boundary tests were added and CI passed before proceeding with feedback history UI.
+- Feedback history changes are now committed through `151465d`; Django checks and full suite are queued/running for the newest template/test commits. Do not call those newest changes green until the matching workflows finish.
+- A duplicate LearnerFeedback admin registration caused an earlier CI failure and was fixed. No failing code is being treated as accepted.
 
 ## Acceptance gaps before pilot
 
@@ -35,7 +36,7 @@ This register reconciles the handoff ZIP v0.1 with the current `main` branch. It
 | Question review/provenance | Review queue, decision audit, origin categories and immutable attempt snapshots. | Validate source evidence and reviewer UX with a small real batch; never invent past-paper provenance. |
 | Resources and rights | Source/access and rights metadata; restricted/unknown content blocked from publication. | Owner/reviewer must independently verify rights, access restrictions and source attribution. Physical items can be catalogued without scans. |
 | Discussion moderation | Pending questions/replies, review/correction and report-to-re-review flow. | Owner to settle named moderators, attribution, report/correction policy; test student→reviewer→classmate journey. |
-| Learner feedback | Private logged-in feedback form and owner-only Admin inbox; automated tests protect submission privacy and admin access. | Owner to review and triage feedback routinely; remind learners not to submit patient-identifiable or other sensitive information. |
+| Learner feedback | Private form, learner-owned history/status and owner-only Admin inbox; automated privacy/ownership tests. | Owner to review and triage feedback routinely; remind learners not to submit patient-identifiable or other sensitive information. |
 | Curriculum / NMCN | Connected tracks and shared topics without unverified official sequencing or weighting. | Owner-approved current-class teaching sequence and authoritative NMCN scope/source needed before official content population. |
 | Workload controls | Normal, Light and Pause Extras modes; pause does not block self-directed study. | Verify deployed/mobile behavior and retain the no-pressure design. |
 | Admin usability | Standard Django Admin with owner-only data access and controlled publication actions. | Test owner bootstrap, cohort/invite configuration, content entry, moderation/audit and suspension; narrow-screen Admin usability remains unverified. |
@@ -62,7 +63,7 @@ The owner approved the cohort invite-code approach, no Telegram integration (Wha
 
 ## Working order
 
-1. Confirm expanded owner/reviewer Admin boundary tests and CI green; fix any failures.
+1. Confirm feedback-history checks and full CI green; fix any failures.
 2. Continue cross-role acceptance and audit private-data access and moderation paths.
 3. Complete whole-app mobile/accessibility audit and real Android journey.
 4. Obtain owner-approved content and rights; publish a small reviewed starter library.
