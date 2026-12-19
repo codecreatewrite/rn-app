@@ -234,6 +234,6 @@ class StudyLibraryTests(TestCase):
         self.assertContains(response, "study-library-page")
         self.assertContains(response, "library-filters")
         self.assertContains(response, "library-item-card")
-        self.assertContains(response, "Source and sharing details")
+        self.assertContains(response, "Source and sharing details were not recorded")
         self.assertContains(response, "Save for revision")
         self.assertNotContains(response, "Unreviewed fluid guide")
