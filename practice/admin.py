@@ -1,5 +1,6 @@
 from django.contrib import admin
 
+from accounts.admin_permissions import SuperuserOnlyAdminMixin
 from .models import PracticeSession, QuestionAttempt
 
 
@@ -10,7 +11,7 @@ class QuestionAttemptInline(admin.TabularInline):
 
 
 @admin.register(PracticeSession)
-class PracticeSessionAdmin(admin.ModelAdmin):
+class PracticeSessionAdmin(SuperuserOnlyAdminMixin, admin.ModelAdmin):
     list_display = ("user", "topic", "status", "score", "question_count", "started_at")
     list_filter = ("status", "topic__subject__track", "started_at")
     search_fields = ("user__username", "topic__title")
