@@ -33,6 +33,15 @@ class BootstrapAdminCommandTests(TestCase):
         self.assertTrue(user.is_superuser)
         self.assertTrue(user.check_password("existing-pass"))
 
+    def test_inactive_account_is_not_reactivated_by_promotion(self):
+        user = get_user_model().objects.create_user(username="suspended-owner", password="existing-pass", is_active=False)
+        with self.assertRaises(CommandError):
+            call_command("bootstrap_admin", username="suspended-owner", promote_existing=True, stdout=StringIO())
+        user.refresh_from_db()
+        self.assertFalse(user.is_active)
+        self.assertFalse(user.is_staff)
+        self.assertFalse(user.is_superuser)
+
     def test_rejects_password_mismatch(self):
         with patch("accounts.management.commands.bootstrap_admin.getpass", side_effect=["FirstPass!2026", "OtherPass!2026"]):
             with self.assertRaises(CommandError):
