@@ -12,8 +12,9 @@ The repository has moved beyond the initial starter into a working Django learni
 - Published-question practice, answer rationales, saved attempts and resumable sessions.
 - Personal practice history, session review, topic/subject progress and explainable next-topic suggestions.
 - Question and resource contribution workflows with moderation before publication.
-- Staff review tools, published announcements, member profiles and opt-in directory.
+- Dedicated Content Reviewers group for moderation, published announcements, member profiles and opt-in directory.
 - Study library search/filtering, saved revision items, retry-missed-question practice and topic practice markers.
+- Admin bootstrap/recovery command and learner self-service password reset flow (production email requires provider configuration).
 - Automated Django tests and GitHub Actions checks.
 
 This is **not yet a completed pilot-ready release**. The build is continuing against the handoff package's P0 requirements and end-to-end acceptance tests. Features must be verified in complete user journeys, not counted complete just because a page or model exists.
@@ -24,7 +25,7 @@ This is **not yet a completed pilot-ready release**. The build is continuing aga
 - Optional quick (~5m), standard (~10–15m) and deep (~20–30m) activities; durations are guides, not quotas.
 - Resume practice; no streak pressure, missed-day penalties, guilt reminders or forced backlog.
 - Private learner performance by default; no public score ranking.
-- Authoritative curriculum and exam claims must come from supplied/verified sources. Student contributions require review before being labelled verified.
+- Authoritative curriculum and exam claims must come from supplied/verified sources. Student contributions require review before publication.
 - Past-question provenance and redistribution rights must be recorded and respected.
 - AI is not a launch dependency; AI-generated educational content stays draft until academic review.
 - Educational scenarios are not patient-specific clinical advice or competence certification.
@@ -38,7 +39,7 @@ This is **not yet a completed pilot-ready release**. The build is continuing aga
 - WhatsApp group for class coordination; **no Telegram integration**.
 - Free-tier-first: no paid service without explicit approval.
 
-Free services can sleep, pause, or have limits; monitoring does not guarantee uninterrupted availability. Persistent uploads, backups, recovery, production security and real deployment behaviour still need explicit validation before pilot launch.
+Free services can sleep, pause, or have limits; monitoring does not guarantee uninterrupted availability. Persistent uploads, backups/restore, production security and real deployment behaviour still need explicit validation before pilot launch.
 
 ## Local development
 
@@ -49,7 +50,7 @@ Free services can sleep, pause, or have limits; monitoring does not guarantee un
 5. `python manage.py createsuperuser`
 6. `python manage.py runserver`
 
-Visit `/`, `/accounts/login/`, `/admin/`, and `/health/`. SQLite is used by default. Set `DATABASE_URL` to a PostgreSQL connection string for deployment. Never commit secrets or `.env`.
+Visit `/`, `/accounts/login/`, `/admin/`, `/review/`, and `/health/`. SQLite is used by default. Set `DATABASE_URL` to a PostgreSQL connection string for deployment. Never commit secrets or `.env`.
 
 ### Admin account creation and recovery
 
@@ -60,41 +61,41 @@ python manage.py migrate
 python manage.py createsuperuser
 ```
 
-It prompts for username, email and password. If it fails, confirm the command is using the intended database (the local SQLite database unless `DATABASE_URL` is set), migrations completed, and that the username is not already taken. If the account exists but its password is lost, reset it with:
+It prompts for username, email and password. If it fails, confirm the command is using the intended database (local SQLite unless `DATABASE_URL` is set), migrations completed, and that the username is not already taken. If the account exists but its password is lost, reset it with:
 
 ```bash
 python manage.py changepassword YOUR_USERNAME
 ```
 
-The project also includes a tested, secure bootstrap command. It asks for the password twice using hidden terminal input and applies Django's configured password validators:
+The project also includes a secure bootstrap command. It asks for the password twice using hidden terminal input and applies Django's configured password validators:
 
 ```bash
 python manage.py bootstrap_admin --username YOUR_USERNAME --email YOUR_EMAIL
 ```
 
-If the username belongs to an existing ordinary account, the command refuses to elevate it by default. Only after verifying that it is your account, explicitly promote it with:
+If the username belongs to an existing ordinary account, it refuses to elevate it by default. Only after verifying ownership, deliberately promote it with:
 
 ```bash
 python manage.py bootstrap_admin --username YOUR_USERNAME --promote-existing
 ```
 
-This promotion preserves the existing password. Never run it for a student account. If you need to reset the promoted account's password, use `changepassword`.
+Promotion preserves the password and will not reactivate an inactive account. Never run it for a student account. For deployment, run it against the production database and environment, not local SQLite. Do not paste database credentials or admin passwords into GitHub, chat, shell command arguments or committed files.
 
-**For the deployed site:** run the command against the same production database configured by the app, not your local SQLite database. One safe approach is to run it from your own trusted terminal with the production `DATABASE_URL` and required Django environment variables loaded, then unset those variables afterward. Do not paste database credentials or admin passwords into GitHub, chat, shell command arguments, or committed files. The command creates an account in the selected database; it does not create a database or deploy the site.
+### Assigning content reviewers
+
+Reviewers do not need Django staff or superuser access. As site admin, create the exact Django group `Content Reviewers` under **Authentication and Authorization → Groups**, then add trusted reviewer accounts to it. They can sign in and use `/review/` to approve/reject learner question/resource submissions. Remove group membership to revoke this role. See `docs/REVIEWER_SETUP.md`.
+
+### Learner password recovery
+
+The login page links to `/accounts/password-reset/`. Reset email uses the console backend locally. For production delivery, configure SMTP variables in Render: `DJANGO_EMAIL_HOST`, `DJANGO_EMAIL_PORT`, `DJANGO_EMAIL_HOST_USER`, `DJANGO_EMAIL_HOST_PASSWORD`, `DJANGO_EMAIL_USE_TLS`, and a verified `DJANGO_DEFAULT_FROM_EMAIL`. Without SMTP credentials, reset messages are logged to the console and will not reach learners. Verify the provider's free tier and delivery before pilot. See `docs/PASSWORD_RECOVERY_SETUP.md`.
 
 `render.yaml` is an initial blueprint; configure the Supabase connection string and actual Render hostname in service environment variables.
 
-## Question review workflow
+## Question and resource review workflow
 
-Learners can submit questions from a published topic page or visit `/practice/contribute/`. New submissions are saved as **Needs review** and are not shown in practice quizzes. Learners can see only their own submission statuses at `/practice/my-submissions/`.
+Learners submit questions or study resources through the site. New submissions are marked **Needs review** and remain hidden from shared practice/library content until approved. Learners can see their own submission statuses.
 
-A staff user with Django admin access can review submissions under **Admin → Questions**:
-1. Filter to **Needs review** and inspect the prompt, options, answer, explanation and source.
-2. Correct errors or missing details before publication.
-3. Select reviewed questions and choose **Approve selected questions for learner quizzes**. Only questions still awaiting review are published.
-4. If not ready, return selected questions to draft. Draft questions stay hidden from learners.
-
-Review educational accuracy, source attribution and rights status before approving.
+A member of the **Content Reviewers** group or a site superuser opens `/review/`, inspects submitted content, source attribution and rights, then approves or rejects via POST-only actions. Reviewers don't need access to Django admin. Approval publishes the submission to learners, so only trusted academic reviewers should hold this role.
 
 ## Source-of-truth project documents
 
@@ -104,4 +105,4 @@ The project handoff package in project sources is the product/acceptance authori
 - Build plan and acceptance tests
 - Claude implementation instructions
 
-See also `docs/PHASE1_PLAN.md` and `docs/CURRICULUM_MODEL.md`. Keep this README in sync with actual shipped functionality; do not mark acceptance criteria complete without end-to-end evidence.
+See also `docs/PHASE1_PLAN.md`, `docs/CURRICULUM_MODEL.md`, `docs/ACCEPTANCE_GAP_REGISTER.md` and the setup guides in `docs/`. Keep documentation in sync with actual functionality; do not mark acceptance criteria complete without end-to-end evidence.
