@@ -11,7 +11,7 @@ class Migration(migrations.Migration):
         migrations.AddConstraint(
             model_name="questionqualityfeedback",
             constraint=models.CheckConstraint(
-                check=Q(rating__gte=1, rating__lte=5),
+                condition=Q(rating__gte=1, rating__lte=5),
                 name="quality_feedback_rating_1_to_5",
             ),
         ),
