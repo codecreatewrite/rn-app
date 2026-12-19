@@ -149,3 +149,32 @@ class TopicDiscussionPost(models.Model):
     review_note = models.CharField(max_length=500, blank=True)
     class Meta: ordering = ["-created_at"]
     def __str__(self): return self.title or f"Reply on {self.topic.title}"
+
+
+class LearnerFeedback(models.Model):
+    class Category(models.TextChoices):
+        BUG = "bug", "Something is broken"
+        ACADEMIC = "academic", "Academic content concern"
+        RESOURCE = "resource", "Resource or access issue"
+        IDEA = "idea", "Suggestion"
+        OTHER = "other", "Other"
+
+    class Status(models.TextChoices):
+        OPEN = "open", "Open"
+        IN_PROGRESS = "in_progress", "In progress"
+        RESOLVED = "resolved", "Resolved"
+
+    submitted_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="learner_feedback")
+    category = models.CharField(max_length=12, choices=Category.choices)
+    message = models.TextField(max_length=5000)
+    status = models.CharField(max_length=12, choices=Status.choices, default=Status.OPEN)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+        verbose_name = "learner feedback"
+        verbose_name_plural = "learner feedback"
+
+    def __str__(self):
+        return f"{self.get_category_display()} feedback from {self.submitted_by} ({self.get_status_display()})"
