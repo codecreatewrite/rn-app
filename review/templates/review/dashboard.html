@@ -13,8 +13,15 @@
     </div>
   </section>
 
+  <nav class="dashboard-shortcuts" aria-label="Jump to review queues">
+    <a href="#quality-reports">Learner reports</a>
+    <a href="#editorial-rereview">Editorial re-review</a>
+    <a href="#question-review">Questions</a>
+    <a href="#discussion-review">Discussions</a>
+    <a href="#resource-review">Resources</a>
+  </nav>
 
-  <section>
+  <section id="quality-reports" class="dashboard-section">
     <h2>Learner question-quality reports</h2>
     <p class="muted">Private learner reports help identify clarity, answer-key, rationale, source or currency concerns. Ratings are not correctness votes. Investigate evidence before deciding; learner reports never publish edits or alter historic attempts.</p>
     <div class="stats"><div class="stat"><p class="muted">Open / investigating</p><strong>{{ quality_feedback_count }}</strong></div></div>
@@ -43,7 +50,7 @@
     {% empty %}<div class="card"><p>No learner quality reports waiting for investigation.</p></div>{% endfor %}
   </section>
 
-  <section>
+  <section id="editorial-rereview" class="dashboard-section">
     <h2>Questions paused for editorial re-review</h2>
     <p class="muted">These questions were taken out of practice after a concern was escalated. Re-check the source, key and explanation, then return them to the standard review queue. They stay unpublished until final approval.</p>
     {% for question in correction_questions %}
@@ -63,7 +70,7 @@
     {% empty %}<div class="card"><p>No questions are currently paused for editorial re-review.</p></div>{% endfor %}
   </section>
 
-  <section>
+  <section id="question-review" class="dashboard-section">
     <h2>Questions awaiting review</h2>
     <p class="muted">Confirm the answer and rationale are academically sound. Treat past-paper claims as unverified until the source details can be checked.</p>
     {% for question in questions %}
@@ -100,7 +107,7 @@
     {% endfor %}
   </section>
 
-  <section>
+  <section id="discussion-review" class="dashboard-section">
     <h2>Topic discussion awaiting review</h2>
     <p class="muted">Review for accuracy, respectfulness, privacy and source/context. Student discussion is not official clinical guidance.</p>
     {% for post in discussions %}
@@ -136,7 +143,7 @@
     {% endfor %}
   </section>
 
-  <section>
+  <section id="resource-review" class="dashboard-section">
     <h2>Resources awaiting review</h2>
     <p class="muted">Check the source and the actual rights/access terms. A submitter's declaration is not proof of permission. Link-only resources must stay at the original source.</p>
     {% for resource in resources %}
