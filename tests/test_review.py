@@ -172,3 +172,27 @@ class SubmissionReviewTests(TestCase):
         self.assertEqual(self.question.prompt, "Revised question prompt?")
         self.assertEqual(self.question.review_note, "Please improve explanation.")
         self.assertEqual(self.question.submitted_by, self.learner)
+
+    def test_contributor_can_revise_resource_and_rights_after_correction(self):
+        self.resource.submitted_by = self.learner
+        self.resource.status = StudyResource.Status.CORRECTION
+        self.resource.review_note = "Please add a fuller rights note."
+        self.resource.save()
+        self.client.login(username="learner", password="safe-test-pass-123")
+        revise_url = reverse("curriculum:revise_resource", args=[self.resource.pk])
+        self.assertEqual(self.client.get(revise_url).status_code, 200)
+        response = self.client.post(revise_url, {
+            "topic": self.topic.pk, "title": "Revised resource", "resource_type": "notes",
+            "description": "Updated description", "resource_url": "https://example.com/updated",
+            "author_or_organisation": "Updated publisher", "edition": "2nd",
+            "publication_date": "2026", "source_access_notes": "New access context",
+            "rights_status": "link_only", "rights_notes": "Link to source only, no copying.",
+        })
+        self.assertRedirects(response, reverse("curriculum:my_resources"))
+        self.resource.refresh_from_db()
+        self.provenance.refresh_from_db()
+        self.assertEqual(self.resource.status, StudyResource.Status.REVIEW)
+        self.assertEqual(self.resource.title, "Revised resource")
+        self.assertEqual(self.resource.review_note, "Please add a fuller rights note.")
+        self.assertEqual(self.provenance.author_or_organisation, "Updated publisher")
+        self.assertFalse(self.provenance.rights_checked)
