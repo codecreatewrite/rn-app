@@ -2,6 +2,7 @@ from django.contrib.auth.decorators import login_required
 from django.shortcuts import get_object_or_404, render
 
 from curriculum.models import Subject, Topic, StudyFocus
+from questions.models import Question
 from .models import PracticeSession
 
 
@@ -87,6 +88,12 @@ def session_review(request, session_id):
         attempt.review_explanation = snapshot.get("explanation", attempt.question.explanation)
         attempt.review_source_title = snapshot.get("source_title", attempt.question.source_title)
         attempt.review_source_url = snapshot.get("source_url", attempt.question.source_url)
+        origin_value = snapshot.get("origin", attempt.question.origin)
+        attempt.review_origin = dict(Question.Origin.choices).get(origin_value, "Origin not recorded")
+        attempt.review_origin_details = snapshot.get("origin_details", attempt.question.origin_details)
+        attempt.review_exam_year = snapshot.get("exam_year", attempt.question.exam_year)
+        attempt.review_exam_session = snapshot.get("exam_session", attempt.question.exam_session)
+        attempt.review_source_page = snapshot.get("source_page", attempt.question.source_page)
         attempt.selected_answer = options[attempt.selected_option] if isinstance(options, list) and 0 <= attempt.selected_option < len(options) else "Unavailable choice"
     return render(request, "practice/session_review.html", {
         "session": session,
