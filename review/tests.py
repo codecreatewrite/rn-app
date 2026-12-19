@@ -163,3 +163,14 @@ class ReviewerPermissionAndWorkflowTests(TestCase):
         audit = self.decision_record(resource)
         self.assertEqual(audit.reviewer, self.reviewer)
         self.assertEqual(audit.review_note, "Publisher link checked; do not copy or upload.")
+
+    def test_suspended_reviewer_with_existing_session_is_logged_out_and_denied(self):
+        self.client.force_login(self.reviewer)
+        self.reviewer.is_active = False
+        self.reviewer.save(update_fields=["is_active"])
+
+        response = self.client.get(reverse("review:dashboard"))
+        self.assertRedirects(response, reverse("login"))
+        self.assertNotIn("_auth_user_id", self.client.session)
+        self.question.refresh_from_db()
+        self.assertEqual(self.question.status, Question.Status.REVIEW)
