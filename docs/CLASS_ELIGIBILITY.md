@@ -1,6 +1,6 @@
 # Class eligibility and invite-code operations
 
-RN Collective is a cohort-limited learning site, not open public enrollment. The public landing page and health endpoint remain public; learner dashboard, study tracks/library, practice, profile, saved items and class directory require login and active cohort membership. Django staff/superusers can access learner areas for administration. Reviewer access to the moderation queue remains role-gated separately.
+RN Collective is a cohort-limited learning site, not open public enrollment. The public landing page and health endpoint remain public; learner dashboard, study tracks/library, practice, profile, saved items and class directory require login and active cohort membership. Only superusers bypass cohort eligibility for administration. Ordinary staff and Content Reviewers must have active cohort membership to enter learner areas; reviewer queue access is separately role-gated. Reviewer access to the moderation queue remains role-gated separately.
 
 ## Registration policy
 
