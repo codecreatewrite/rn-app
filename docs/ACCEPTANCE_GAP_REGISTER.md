@@ -25,8 +25,8 @@ This register reconciles the handoff ZIP v0.1 with the current `main` branch. It
 
 ## Latest CI evidence
 
-- Latest certified main-branch candidate: commit `8709010` (Record stylesheet regression test in acceptance register).
-- GitHub Actions completed successfully for this exact SHA: Django CI run `50469909313`, Django checks run `50469909327`, and CodeQL Security Analysis run `50469909424`.
+- Latest verified main-branch candidate: commit `95a4c36` (Record feedback eligibility hardening and tests).
+- GitHub Actions completed successfully for this exact SHA: Django CI run `50499646041`, Django checks run `50499646065`, and CodeQL Security Analysis run `50499646099`.
 - Earlier rapid-fix commits had cancelled runs; those do not count as evidence. The three successful checks above are the current verified green baseline.
 - Green CI confirms automated checks on this commit; it does not replace deployment, real Android, SMTP, backup/restore, content-rights or cross-role manual acceptance.
 
@@ -36,7 +36,7 @@ This register reconciles the handoff ZIP v0.1 with the current `main` branch. It
 |---|---|---|
 | Registration and eligibility | Invite-code cohort enrollment, closed/rotated code handling, server-side cohort gates, duplicate-email rejection and same-cohort directory privacy have automated coverage. | Manually test deployed registration, invite rotation, existing-member access and profile opt-in. Decide whether additional identity/email verification is needed; current code is not identity proof. |
 | Password recovery | Token reset flow, neutral unknown-email response and automated tests. | Configure production SMTP, sender identity and verify actual delivery/recovery end-to-end. |
-| Role separation | Learner/reviewer boundaries and superuser-only Admin access, including Axes login records, have automated tests. | Confirm newest CI green and manually test owner, ordinary reviewer and eligible student workflows, including direct Admin URLs and private records. |
+| Role separation | Learner/reviewer boundaries and superuser-only Admin access, including Axes login records, have automated tests. | Confirmed green through commit `95a4c36`; manually test owner, ordinary reviewer and eligible student workflows, including direct Admin URLs and private records. |
 | Question review/provenance | Review queue, decision audit, origin categories and immutable attempt snapshots. | Validate source evidence and reviewer UX with a small real batch; never invent past-paper provenance. |
 | Resources and rights | Source/access and rights metadata; restricted/unknown content blocked from publication. | Owner/reviewer must independently verify rights, access restrictions and source attribution. Physical items can be catalogued without scans. |
 | Discussion moderation | Pending questions/replies, review/correction and report-to-re-review flow. | Owner to settle named moderators, attribution, report/correction policy; test student→reviewer→classmate journey. |
