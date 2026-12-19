@@ -121,6 +121,32 @@ class ReviewerPermissionAndWorkflowTests(TestCase):
         self.assertEqual(audit.reviewer, self.reviewer)
         self.assertEqual(audit.review_note, post.review_note)
 
+    def test_reviewer_cannot_decide_own_question_or_resource_submission(self):
+        own_question = Question.objects.create(
+            topic=self.topic, submitted_by=self.reviewer, prompt="Reviewer authored question",
+            options=["A", "B"], correct_option=0, explanation="A is correct.",
+            status=Question.Status.REVIEW,
+        )
+        own_resource = StudyResource.objects.create(
+            topic=self.topic, submitted_by=self.reviewer, title="Reviewer resource",
+            description="Self-submitted resource", resource_url="https://example.org/self",
+            status=StudyResource.Status.REVIEW,
+        )
+        ResourceProvenance.objects.create(
+            resource=own_resource, source_access_notes="Publisher link",
+            rights_status=ResourceProvenance.RightsStatus.LINK_ONLY,
+        )
+        self.client.force_login(self.reviewer)
+        for item_type, item_id in (("question", own_question.pk), ("resource", own_resource.pk)):
+            response = self.client.post(self.action_url(item_type, item_id, "approve"))
+            self.assertRedirects(response, reverse("review:dashboard"))
+        own_question.refresh_from_db()
+        own_resource.refresh_from_db()
+        self.assertEqual(own_question.status, Question.Status.REVIEW)
+        self.assertEqual(own_resource.status, StudyResource.Status.REVIEW)
+        self.assertFalse(ContentReviewDecision.objects.filter(object_id=own_question.pk).exists())
+        self.assertFalse(ContentReviewDecision.objects.filter(object_id=own_resource.pk).exists())
+
     def test_resource_approval_blocks_missing_or_unclear_rights(self):
         resource = StudyResource.objects.create(
             topic=self.topic, submitted_by=self.member, title="Unclear rights",
