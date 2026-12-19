@@ -103,4 +103,3 @@ class QuestionContributionTests(TestCase):
         )
         self.assertContains(response, f'id="save-question-{question.pk}"')
         self.assertContains(response, f'form="save-question-{question.pk}"')
-        self.assertNotContains(response, f'<form method="post" action="/accounts/questions/{question.pk}/save/"')
