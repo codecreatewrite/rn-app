@@ -88,3 +88,11 @@ The owner approved the cohort invite-code approach, no Telegram integration (Wha
 - Automated learner and reviewer tests are added. Awaiting latest CI validation and cross-role manual acceptance. Aggregate ratings are not presented as correctness or popularity rankings.
 
 - Re-review lifecycle gap closed: a question escalated from learner quality feedback to `CORRECTION` now appears in a dedicated reviewer queue; an authorized reviewer can return it to the standard review queue, where it stays unpublished until final approval. This handoff has an audit entry and automated role/status tests.
+
+
+## Whole-app UI/accessibility audit checklist (2026-12-19)
+
+- Added `docs/WHOLE_APP_UI_ACCEPTANCE_AUDIT.md`, grounded in handoff acceptance tests, MVP specification and build plan. It inventories public/account, learner, reviewer and owner screens; defines P0–P3 UI defect severity; and records narrow Android, keyboard/screen-reader, full journey and cross-role privacy evidence requirements.
+- This is a structured acceptance plan, not evidence that screens have passed. Existing shared CSS, dashboard redesign and template-level tests remain incremental design work only.
+- Latest workflow evidence for commit `667174a`: Django checks run `50500482450` success and CodeQL run `50500482417` success. Django CI run `50500482458` is still in progress at this update; do not call this commit fully green until that run concludes successfully.
+- New UI audit doc commit: `bb81865`. Its own workflow checks must be observed before recording it as verified green.
