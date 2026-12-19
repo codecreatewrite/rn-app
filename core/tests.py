@@ -48,7 +48,8 @@ class LearnerDashboardRenderingTests(TestCase):
         self.assertContains(register_response, "account-note")
 
     def test_profile_directory_visibility_is_opt_in_and_private_fields_are_not_rendered(self):
-        self.member.email = "private.contact@example.test"\n        self.member.display_name = "Directory learner"
+        self.member.email = "private.contact@example.test"
+        self.member.display_name = "Directory learner"
         self.member.profile_bio = "I enjoy peer study."
         self.member.show_in_directory = False
         self.member.save(update_fields=["email", "display_name", "profile_bio", "show_in_directory"])
