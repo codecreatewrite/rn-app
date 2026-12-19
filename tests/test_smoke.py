@@ -22,3 +22,15 @@ class SmokeTests(TestCase):
         self.assertIn("table{display:block;max-width:100%;overflow-x:auto", stylesheet)
         self.assertIn("form button+button", stylesheet)
         self.assertIn("blockquote{margin:1rem 0", stylesheet)
+
+    def test_shared_stylesheet_has_form_validation_and_status_accessibility_states(self):
+        from pathlib import Path
+        from django.conf import settings
+
+        stylesheet = (Path(settings.BASE_DIR) / "templates" / "base.html").read_text()
+        self.assertIn("input:disabled,select:disabled,textarea:disabled,button:disabled", stylesheet)
+        self.assertIn('input[aria-invalid="true"]', stylesheet)
+        self.assertIn(".helptext,.form-help,.field-help", stylesheet)
+        self.assertIn("fieldset{border:1px solid var(--line)", stylesheet)
+        self.assertIn("[role=\"status\"]{overflow-wrap:anywhere}", stylesheet)
+        self.assertIn("button:focus-visible,.button:focus-visible", stylesheet)
