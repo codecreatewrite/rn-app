@@ -1,14 +1,15 @@
 from django.test import TestCase
 from django.urls import reverse
 
-from accounts.models import User
+from accounts.models import User, Cohort
 from curriculum.models import Track, Subject, Topic
 from practice.models import PracticeSession
 
 
 class LearnerDashboardTests(TestCase):
     def setUp(self):
-        self.user = User.objects.create_user(username="dashlearner", password="safe-test-pass-123")
+        cohort = Cohort.objects.create(name="RN Collective 400L", is_active=True)
+        self.user = User.objects.create_user(username="dashlearner", password="safe-test-pass-123", cohort=cohort)
         self.track = Track.objects.create(name="RN Prep", slug="rn-prep")
         self.subject = Subject.objects.create(track=self.track, name="Adult Nursing", slug="adult-nursing")
         self.topic = Topic.objects.create(subject=self.subject, title="Fluid balance", slug="fluid-balance", is_published=True)
