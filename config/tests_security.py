@@ -20,7 +20,7 @@ class ProductionSecurityConfigurationTests(SimpleTestCase):
         self.assertEqual(settings.AXES_LOCKOUT_PARAMETERS, [["username", "ip_address"]])
         self.assertTrue(settings.AXES_USE_ATTEMPT_EXPIRATION)
         self.assertTrue(settings.AXES_DISABLE_ACCESS_LOG)
-        self.assertEqual(settings.AUTHENTICATION_BACKENDS[0], "axes.backends.AxesBackend")
+        self.assertEqual(settings.AUTHENTICATION_BACKENDS[0], "axes.backends.AxesStandaloneBackend")
 
     @override_settings(SECURE_SSL_REDIRECT=True, SESSION_COOKIE_SECURE=True, CSRF_COOKIE_SECURE=True)
     def test_https_redirect_and_secure_session_csrf_cookies_can_be_enabled(self):
