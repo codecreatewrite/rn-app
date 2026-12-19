@@ -69,3 +69,10 @@ class MemberRegistrationTests(TestCase):
         self.cohort.save(update_fields=["is_active"])
         self.client.force_login(user)
         self.assertRedirects(self.client.get(reverse("curriculum:track_list")), reverse("accounts:eligibility_required"))
+
+    def test_multiple_active_cohorts_fail_closed(self):
+        Cohort.objects.create(name="Unexpected second cohort", is_active=True)
+        response = self.client.post(self.url, self.valid_payload())
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "exactly one active cohort")
+        self.assertFalse(get_user_model().objects.filter(username="newmember").exists())
