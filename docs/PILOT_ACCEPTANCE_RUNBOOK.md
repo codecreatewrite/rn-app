@@ -5,7 +5,7 @@ This manual runbook supplements automated Django tests and the acceptance criter
 ## 0. Preconditions and safety
 
 - Deploy a staging instance first where possible; do not use real student data in staging.
-- Confirm Render environment includes a unique DJANGO_SECRET_KEY, DJANGO_DEBUG=False, correct DJANGO_ALLOWED_HOSTS, Supabase DATABASE_URL, private RN_CLASS_INVITE_CODE, DJANGO_SECURE_SSL_REDIRECT=True, DJANGO_SECURE_COOKIES=True and DJANGO_SECURE_HSTS_SECONDS=31536000 (one year; include-subdomains/preload stay off until domain configuration is verified).
+- Confirm Render environment includes a unique DJANGO_SECRET_KEY, DJANGO_DEBUG=False, correct DJANGO_ALLOWED_HOSTS, Supabase DATABASE_URL, private RN_CLASS_INVITE_CODE, DJANGO_SECURE_SSL_REDIRECT=True, DJANGO_SECURE_COOKIES=True and DJANGO_SECURE_HSTS_SECONDS=31536000 (one year; include-subdomains/preload stay off until domain configuration is verified). For password recovery on Render Free, configure `RESEND_API_KEY` plus a verified `DJANGO_DEFAULT_FROM_EMAIL` sender/domain; the app uses Django Anymail's Resend REST API backend when this key is present. SMTP on ports 465/587 is blocked on Render Free. Paid Render may use SMTP on 465/587; port 25 is blocked on all plans.
 - Verify migrations complete and /health/ returns healthy.
 - Create exactly one active Cohort for the intended class.
 - Use approved, non-copyright-infringing sample questions and resources only.
@@ -109,7 +109,7 @@ Use one eligible test learner and a topic containing several published sample qu
 - [ ] Password reset form responds neutrally for known and unknown email addresses.
 - [ ] In staging with configured email delivery, reset message arrives at the account's address and token expires/invalidates as expected.
 - [ ] Learner resets password and signs in with the new password; old password fails.
-- [ ] Confirm sender domain, SMTP credentials, deliverability and free-tier limits before relying on production email.
+- [ ] Confirm sender/domain verification, API key or SMTP credentials, deliverability, provider free-tier limits and actual reset email delivery before relying on production email. On Render Free, test the HTTPS API backend; SMTP ports 465/587 are blocked.
 - [ ] Suspend test account; it cannot login or use protected learner pages. Reactivate; existing password and account data still work.
 
 ## 10. Mobile and accessibility acceptance
@@ -121,12 +121,12 @@ Test in an actual Android browser and browser responsive viewport around 360–3
 - [ ] Discussion and resource forms are usable on mobile; long content wraps safely.
 - [ ] Buttons/links are easy to tap; keyboard focus is visible; headings and form labels are meaningful.
 - [ ] Empty states, invalid form submissions, success messages and 403/404/405 responses are understandable.
-- [ ] Test slow mobile connection and a sleeping Render free instance; first-load delay is communicated/accepted for the pilot.
+- [ ] Test slow mobile connection and a sleeping Render free instance; Render Free sleeps after 15 minutes idle and can take about a minute to wake. First-load delay is communicated/accepted for the pilot; UptimeRobot monitoring does not remove cold starts or guarantee uptime.
 
 ## 11. Production resilience and go-live gate
 
-- [ ] Confirm Supabase project is free-tier suitable, connection string is private and database is reachable from Render.
-- [ ] Document and test a database backup and restore to a non-production environment before collecting real learner data.
+- [ ] Confirm Supabase project is free-tier suitable, connection string is private and database is reachable from Render. Free projects use 500 MB database storage and may pause after a week of low activity; verify current limits and recovery steps before pilot.
+- [ ] Export a Supabase Free database backup using the Supabase CLI, store it off-platform with owner-only access, and test restore to a non-production environment before collecting real learner data. Supabase Free has no automatic daily backups; backup frequency and restore evidence are owner-operated.
 - [ ] Confirm restore preserves users, cohort assignments, content, attempts, saved items and review history.
 - [ ] Confirm static assets load, HTTPS redirect, secure session/CSRF cookies and one-year HSTS are active; inspect `Strict-Transport-Security`, `X-Content-Type-Options`, `X-Frame-Options`, Referrer-Policy and Cross-Origin-Opener-Policy headers.
 - [ ] In staging, submit five failed logins for one test username and confirm Axes blocks further login for one hour; test owner recovery with `python manage.py axes_reset_username <username>` from a trusted console only. Do not expose lockout reset as a learner-facing route.
