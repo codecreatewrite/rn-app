@@ -88,7 +88,7 @@ Use one eligible test learner and a topic containing several published sample qu
 - [ ] Ordinary staff and Content Reviewers cannot access feedback records through Django Admin.
 - [ ] Feedback form reminds learners not to include patient-identifiable information, passwords or private medical details.
 
-## 8. Password recovery and account operations
+## 9. Password recovery and account operations
 
 - [ ] Password reset form responds neutrally for known and unknown email addresses.
 - [ ] In staging with configured email delivery, reset message arrives at the account's address and token expires/invalidates as expected.
@@ -96,7 +96,7 @@ Use one eligible test learner and a topic containing several published sample qu
 - [ ] Confirm sender domain, SMTP credentials, deliverability and free-tier limits before relying on production email.
 - [ ] Suspend test account; it cannot login or use protected learner pages. Reactivate; existing password and account data still work.
 
-## 9. Mobile and accessibility acceptance
+## 10. Mobile and accessibility acceptance
 
 Test in an actual Android browser and browser responsive viewport around 360–390 CSS px wide.
 
@@ -107,7 +107,7 @@ Test in an actual Android browser and browser responsive viewport around 360–3
 - [ ] Empty states, invalid form submissions, success messages and 403/404/405 responses are understandable.
 - [ ] Test slow mobile connection and a sleeping Render free instance; first-load delay is communicated/accepted for the pilot.
 
-## 10. Production resilience and go-live gate
+## 11. Production resilience and go-live gate
 
 - [ ] Confirm Supabase project is free-tier suitable, connection string is private and database is reachable from Render.
 - [ ] Document and test a database backup and restore to a non-production environment before collecting real learner data.
