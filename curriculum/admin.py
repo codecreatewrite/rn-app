@@ -1,34 +1,45 @@
 from django.contrib import admin
-from .models import Track,Subject,Topic
+from .models import Track, Subject, Topic
+
+
 class SubjectInline(admin.TabularInline):
-    model=Subject
-    extra=0
+    model = Subject
+    extra = 0
+
+
 class TopicInline(admin.TabularInline):
-    model=Topic
-    extra=0
+    model = Topic
+    extra = 0
+
+
 @admin.register(Track)
 class TrackAdmin(admin.ModelAdmin):
-    list_display=("name","slug","is_active","display_order")
-    list_filter=("is_active",)
-    search_fields=("name","description")
-    prepopulated_fields={"slug":("name",)}
-    inlines=[SubjectInline]
+    list_display = ("name", "slug", "is_active", "display_order")
+    list_filter = ("is_active",)
+    search_fields = ("name", "description")
+    prepopulated_fields = {"slug": ("name",)}
+    inlines = [SubjectInline]
+
+
 @admin.register(Subject)
 class SubjectAdmin(admin.ModelAdmin):
-    list_display=("name","track","is_active","display_order")
-    list_filter=("track","is_active")
-    search_fields=("name","description")
-    prepopulated_fields={"slug":("name",)}
-    inlines=[TopicInline]
+    list_display = ("name", "track", "is_active", "display_order")
+    list_filter = ("track", "is_active")
+    search_fields = ("name", "description")
+    prepopulated_fields = {"slug": ("name",)}
+    inlines = [TopicInline]
+
+
 @admin.register(Topic)
 class TopicAdmin(admin.ModelAdmin):
-    list_display=("title","subject","is_published","display_order","estimated_minutes")
-    list_filter=("is_published","subject__track","subject")
-    search_fields=("title","summary","learning_objectives")
-    prepopulated_fields={"slug":("title",)}
+    list_display = ("title", "subject", "is_published", "display_order", "estimated_minutes")
+    list_filter = ("is_published", "subject__track", "subject")
+    search_fields = ("title", "summary", "learning_objectives")
+    prepopulated_fields = {"slug": ("title",)}
 
 
 from .models import StudyResource, Announcement, ResourceProvenance
+
 
 class ResourceProvenanceInline(admin.StackedInline):
     model = ResourceProvenance
@@ -42,7 +53,9 @@ class StudyResourceAdmin(admin.ModelAdmin):
     list_display = ("title", "topic", "submitted_by", "resource_type", "status", "created_at")
     list_filter = ("status", "resource_type", "topic__subject__track")
     search_fields = ("title", "description", "submitted_by__username")
-    readonly_fields = ("submitted_by", "created_at", "updated_at")
+    # Content and provenance may be edited by the owner, but publication must
+    # happen in the reviewer workflow so rights checks and audit records run.
+    readonly_fields = ("status", "submitted_by", "created_at", "updated_at", "reviewed_by", "reviewed_at")
     inlines = [ResourceProvenanceInline]
 
 
@@ -52,6 +65,7 @@ class AnnouncementAdmin(admin.ModelAdmin):
     list_filter = ("is_published", "created_at")
     search_fields = ("title", "body")
     readonly_fields = ("created_by", "created_at", "updated_at")
+
 
 from .models import StudyFocus
 
