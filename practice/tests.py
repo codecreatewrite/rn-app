@@ -111,3 +111,12 @@ class PracticeReviewTests(TestCase):
         self.assertContains(response, reverse("dashboard"))
         self.assertContains(response, reverse("practice:history"))
 
+
+    def test_history_page_has_private_learning_record_and_resume_or_review_actions(self):
+        self.client.login(username="reviewer", password="safe-test-password")
+        response = self.client.get(reverse("practice:history"))
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "practice-history-page")
+        self.assertContains(response, "history-session-card")
+        self.assertContains(response, "private reflection tool")
+        self.assertContains(response, reverse("practice:session_review", args=[self.session.pk]))
