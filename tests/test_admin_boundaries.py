@@ -30,6 +30,8 @@ class OwnerOnlyAdminBoundaryTests(TestCase):
             reverse("admin:curriculum_learnerfeedback_changelist"),
             reverse("admin:questions_question_changelist"),
             reverse("admin:practice_practicesession_changelist"),
+            reverse("admin:axes_accessattempt_changelist"),
+            reverse("admin:axes_accesslog_changelist"),
         ]
 
     def test_ordinary_staff_cannot_open_owner_admin_models(self):
@@ -55,7 +57,7 @@ class OwnerOnlyAdminBoundaryTests(TestCase):
         from types import SimpleNamespace
 
         request = SimpleNamespace(user=self.staff)
-        protected_apps = {"accounts", "curriculum", "questions", "practice"}
+        protected_apps = {"accounts", "curriculum", "questions", "practice", "axes"}
         registered = [
             (model, model_admin)
             for model, model_admin in admin.site._registry.items()
