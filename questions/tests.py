@@ -64,7 +64,7 @@ class QuestionContributionTests(TestCase):
             options=["A", "B"], correct_option=0, explanation="Because.",
             status=Question.Status.REVIEW,
         )
-        other = get_user_model().objects.create_user(username="other", password="safe-test-password")
+        other = get_user_model().objects.create_user(username="other", password="safe-test-password", cohort=cohort)
         Question.objects.create(
             topic=self.topic, submitted_by=other, prompt="Someone else's question",
             options=["A", "B"], correct_option=0, explanation="Because.",
