@@ -21,14 +21,17 @@ This register reconciles the handoff ZIP v0.1 with the current `main` branch. It
 - GitHub CodeQL security-extended workflow and weekly Dependabot dependency/Actions update PRs are enabled. Updates are reviewed, not auto-merged.
 - Registration rejects duplicate email case-insensitively. Opt-in class directory is filtered to active users in the signed-in learner's cohort.
 - Learner dashboard received a responsive card/section redesign and an escaped-newline artifact and duplicate Feedback nav item were removed; template tests cover major sections and reviewer-only link visibility. Practice quiz uses accessible question cards/option controls and rationale sections; reviewer queue has separate responsive approve/correction/reject forms and source/rights context. Direct topic discussion URLs enforce active track/subject visibility; a stored-XSS regression test confirms member HTML is escaped.
+- Practice quiz supports saving partial answers despite required answer controls, then resuming with saved selections and the selected optional time guide. The Save and resume action bypasses browser required-answer validation while final Check answers remains validated.
+- Learner practice history and Study Library have clearer private-history guidance, search/filter/source/access/rights information, save-for-revision controls and explicit empty states. Dashboard shortcuts and reviewer queue shortcuts point to actual page sections and work queues.
+- Learner quality feedback screen groups its rating choices under a visible fieldset/legend and keeps the non-verdict and privacy boundaries visible. Automated screen acceptance checks verify labeled fields and exclude other learners' report content.
+- Django Admin owner operations panel is now rendered only for superusers. Ordinary staff can still reach Django Admin's generic index where Django permits it, but do not receive the RN Collective owner operations links; underlying sensitive model admins remain superuser-only.
 - `docs/PILOT_ACCEPTANCE_RUNBOOK.md` and `docs/DATABASE_MIGRATION_RUNBOOK.md` document role setup, pilot flows, migration adoption, backup and recovery.
 
 ## Latest CI evidence
 
-- Latest verified main-branch candidate: commit `95a4c36` (Record feedback eligibility hardening and tests).
-- GitHub Actions completed successfully for this exact SHA: Django CI run `50499646041`, Django checks run `50499646065`, and CodeQL Security Analysis run `50499646099`.
-- Earlier rapid-fix commits had cancelled runs; those do not count as evidence. The three successful checks above are the current verified green baseline.
-- Green CI confirms automated checks on this commit; it does not replace deployment, real Android, SMTP, backup/restore, content-rights or cross-role manual acceptance.
+- The earlier fully green baseline was `95a4c36`; it is historical and does not validate the subsequent learner UI, admin-home, partial-save or feedback-screen changes.
+- Latest candidate commits are being validated by GitHub Actions. Update this section only after Django CI, Django checks and CodeQL all complete successfully against the exact same final candidate SHA; cancelled runs are not evidence.
+- Green CI confirms automated checks on that commit; it does not replace deployment, real Android, SMTP, backup/restore, content-rights or cross-role manual acceptance.
 
 ## Acceptance gaps before pilot
 
