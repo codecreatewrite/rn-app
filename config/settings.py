@@ -3,6 +3,8 @@ from pathlib import Path
 
 import dj_database_url
 
+from .email_config import email_backend_for_configuration
+
 BASE_DIR = Path(__file__).resolve().parent.parent
 
 DEBUG = os.getenv("DJANGO_DEBUG", "False").lower() in {"1", "true", "yes"}
@@ -102,20 +104,6 @@ EMAIL_USE_TLS = os.getenv("DJANGO_EMAIL_USE_TLS", "True").lower() in {"1", "true
 RESEND_API_KEY = os.getenv("RESEND_API_KEY", "").strip()
 DEFAULT_FROM_EMAIL = os.getenv("DJANGO_DEFAULT_FROM_EMAIL", "RN Collective <noreply@example.com>")
 ANYMAIL = {"RESEND_API_KEY": RESEND_API_KEY}
-
-
-def email_backend_for_configuration(debug, host, username, password, resend_api_key=""):
-    # Render Free blocks SMTP ports 465/587. Resend's REST API uses HTTPS and
-    # remains compatible with the free web-service plan when configured.
-    if resend_api_key:
-        return "anymail.backends.resend.EmailBackend"
-    if host and username and password:
-        return "django.core.mail.backends.smtp.EmailBackend"
-    # Console email is useful only in local development. Never print reset
-    # tokens into production service logs when email is missing.
-    if debug:
-        return "django.core.mail.backends.console.EmailBackend"
-    return "django.core.mail.backends.dummy.EmailBackend"
 
 
 EMAIL_BACKEND = email_backend_for_configuration(
