@@ -227,3 +227,13 @@ class StudyLibraryTests(TestCase):
         self.assertContains(response, "50% of published topics touched by completed practice.")
         self.assertContains(response, '<progress value="1" max="2"', html=False)
 
+
+    def test_study_library_exposes_filter_results_and_source_rights_context(self):
+        response = self.client.get(reverse("curriculum:study_library"))
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "study-library-page")
+        self.assertContains(response, "library-filters")
+        self.assertContains(response, "library-item-card")
+        self.assertContains(response, "Source and sharing details")
+        self.assertContains(response, "Save for revision")
+        self.assertNotContains(response, "Unreviewed fluid guide")
