@@ -17,6 +17,26 @@ class BootstrapAdminCommandTests(TestCase):
         self.assertTrue(user.check_password("ValidPass!2026"))
         self.assertNotEqual(user.password, "ValidPass!2026")
 
+    def test_new_admin_rejects_email_already_used_by_another_account(self):
+        get_user_model().objects.create_user(
+            username="existing-email-owner", email="owner@example.com", password="safe-test-password",
+        )
+        with patch("accounts.management.commands.bootstrap_admin.getpass", side_effect=["ValidPass!2026", "ValidPass!2026"]):
+            with self.assertRaises(CommandError):
+                call_command("bootstrap_admin", username="new-admin", email="OWNER@example.com", stdout=StringIO())
+        self.assertFalse(get_user_model().objects.filter(username="new-admin").exists())
+
+    def test_promotion_rejects_email_owned_by_another_account(self):
+        target = get_user_model().objects.create_user(username="target-owner", password="existing-pass")
+        get_user_model().objects.create_user(
+            username="other-email-owner", email="owner@example.com", password="safe-test-password",
+        )
+        with self.assertRaises(CommandError):
+            call_command("bootstrap_admin", username="target-owner", email="OWNER@example.com", promote_existing=True, stdout=StringIO())
+        target.refresh_from_db()
+        self.assertFalse(target.is_staff)
+        self.assertFalse(target.is_superuser)
+
     def test_existing_account_requires_explicit_promotion(self):
         user = get_user_model().objects.create_user(username="student", password="student-pass")
         with self.assertRaises(CommandError):
