@@ -5,7 +5,7 @@ This register reconciles the handoff package v0.1 with the current main branch. 
 ## Current verified baseline
 
 - Repository: `codecreatewrite/rn-app`, branch `main`.
-- Django CI and Django checks passed through the admin bootstrap and dedicated reviewer-role changes; recheck latest password-recovery commit runs before release.
+- CI must be checked against the latest commit; recent cohort-gating changes exposed failing legacy fixtures and reverse-URL issues, which are being corrected before treating the eligibility milestone as green.
 - Learner features include curriculum browsing, published-question practice, saved/resumable sessions, personal review/progress, moderated question/resource submissions, announcements, profiles, opt-in directory, saved revision items, missed-question retry and topic progress markers.
 - Admin provisioning includes a documented `bootstrap_admin` command with hidden password entry, Django password validation, explicit existing-account promotion and regression tests.
 - Submission review uses a least-privilege `Content Reviewers` group. Reviewers can moderate without staff/admin status; superusers retain access. Assignment is documented in `docs/REVIEWER_SETUP.md` and covered by tests.
@@ -15,11 +15,11 @@ This register reconciles the handoff package v0.1 with the current main branch. 
 
 | Requirement from handoff | Current finding | Next action / gate |
 |---|---|---|
-| Eligible-member registration and class access restriction | User model supports optional cohort, but no self-registration or eligibility verification flow. Content access is not yet shown to be cohort-gated. | Owner must choose eligibility policy; then implement and test server-side enforcement. |
+| Eligible-member registration and class access restriction | Shared invite-code registration assigns a single active cohort; learner area routes are guarded server-side; cohort administration is superuser-only. Registration and access tests exist. | Set production invite secret, confirm all CI passes, manually verify deployed registration and code rotation. The shared code is a gate, not identity proof; no email verification yet. |
 | Password recovery | Reset routes, templates, token flow and tests now exist. Real email delivery remains provider/configuration dependent. | Configure and verify production email, sender identity, free-tier limits and delivery before pilot. |
 | Student / reviewer / admin separation | Dedicated `Content Reviewers` group gates moderation; site superusers retain access. Reviewers need not have staff/admin status. | Verify reviewer onboarding/removal and production role assignment; add broader admin-operation boundaries as needed. |
 | Current Class focus and NMCN preparation tracks | Track/subject/topic browsing exists, but owner-approved live class-focus controls and syllabus-backed NMCN content need end-to-end confirmation. | Do not populate official topics/weights without approved sources; implement focus controls after content/role model is settled. |
-| Weekly activity reduction/pause during school exams | No weekly-focus model or pause/reduce controls found in current curriculum model/views. | Add configurable activity guidance and admin controls without quotas or guilt mechanics. |
+| Weekly activity reduction/pause during school exams | Owner-only Study Focus admin setting supports Normal, Light, and Pause Extras guidance. Learner dashboard displays supportive guidance; Pause Extras hides optional topic suggestions but does not block self-directed learning. | Confirm tests/CI; test owner changes guidance and learners see it on mobile; ensure no compulsory targets or guilt language. |
 | Discussion / topic Q&A | No dedicated discussion/Q&A workflow found in current project URL/module inventory. | Build a small moderated topic discussion workflow as P0, or table scope adjustment for owner approval. |
 | Resource provenance and rights | Current resource submission captures topic, type, URL, description and moderation status; source/author/edition/rights/access fields are not comprehensive. | Extend resource metadata and review screens; block publishing or distribution where rights are unclear. |
 | Account suspension | Django Admin's Active flag is documented for suspend/reactivate; regression tests verify inactive accounts cannot sign in or access protected dashboard routes, and reactivation restores access without password reset. | Verify admin permission boundary and perform the same journey on deployed pilot environment; no dedicated suspension audit log yet. |
