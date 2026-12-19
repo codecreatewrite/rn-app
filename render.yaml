@@ -13,5 +13,7 @@ services:
         value: "False"
       - key: DATABASE_URL
         sync: false
+      - key: RN_CLASS_INVITE_CODE
+        sync: false
       - key: DJANGO_ALLOWED_HOSTS
         value: rn-collective.onrender.com
