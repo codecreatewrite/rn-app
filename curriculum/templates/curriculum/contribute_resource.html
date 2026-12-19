@@ -1,11 +1,10 @@
 <!doctype html>
-<html lang="en">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Share a learning resource · RN Collective</title></head>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>{% if revising %}Revise resource{% else %}Share a learning resource{% endif %} · RN Collective</title></head>
 <body><main style="max-width:760px;margin:2rem auto;padding:0 1rem;font-family:system-ui,sans-serif">
 <p><a href="{% url 'curriculum:my_resources' %}">My shared resources</a></p>
-<h1>Share study notes or a resource</h1>
+<h1>{% if revising %}Revise resource for review{% else %}Share study notes or a resource{% endif %}</h1>
 <p>Share a useful class note, reading, video, or document link. A reviewer checks every submission before it appears to classmates. Please do not upload or re-share copyrighted scans unless permission allows it. Record source, access limits and rights honestly; unknown rights are not treated as permission.</p>
+{% if revising and resource.review_note %}<p><strong>Reviewer feedback:</strong> {{ resource.review_note }}</p>{% endif %}
 {% if messages %}{% for message in messages %}<p role="status">{{ message }}</p>{% endfor %}{% endif %}
-<form method="post">{% csrf_token %}{{ form.as_p }}<button type="submit" style="padding:.8rem 1.2rem">Send for review</button></form>
-<p><a href="{% url 'home' %}">Back to RN Collective</a></p>
-</main></body></html>
+<form method="post">{% csrf_token %}{{ form.as_p }}<button type="submit" style="padding:.8rem 1.2rem">{% if revising %}Resubmit for review{% else %}Send for review{% endif %}</button></form>
+<p><a href="{% url 'home' %}">Back to RN Collective</a></p></main></body></html>
