@@ -1,26 +1,46 @@
 from django.contrib import admin, messages
+from django.db import transaction
+from django.utils import timezone
 
+from review.models import ContentReviewDecision
 from .models import Question
 
 
 @admin.register(Question)
 class QuestionAdmin(admin.ModelAdmin):
-    list_display = ("id", "topic", "submitted_by", "status", "updated_at")
+    list_display = ("id", "topic", "submitted_by", "status", "reviewed_by", "reviewed_at", "updated_at")
     list_filter = ("status", "topic__subject__track")
     search_fields = ("prompt", "explanation", "source_title", "submitted_by__username")
-    list_select_related = ("topic", "topic__subject", "submitted_by")
+    list_select_related = ("topic", "topic__subject", "submitted_by", "reviewed_by")
+    readonly_fields = ("reviewed_by", "reviewed_at")
     actions = ("approve_questions", "return_questions_to_draft")
 
-    @admin.action(description="Approve selected questions for learner quizzes")
+    @admin.action(description="Approve selected questions for learner quizzes (record audit)")
     def approve_questions(self, request, queryset):
-        eligible = queryset.filter(status=Question.Status.REVIEW)
-        count = eligible.update(status=Question.Status.PUBLISHED)
+        approved = 0
+        skipped = 0
+        with transaction.atomic():
+            for question in queryset.select_for_update():
+                if question.status != Question.Status.REVIEW:
+                    skipped += 1
+                    continue
+                question.status = Question.Status.PUBLISHED
+                question.reviewed_by = request.user
+                question.reviewed_at = timezone.now()
+                question.review_note = "Approved through Django Admin."
+                question.save(update_fields=["status", "reviewed_by", "reviewed_at", "review_note", "updated_at"])
+                ContentReviewDecision.objects.create(
+                    content_object=question,
+                    reviewer=request.user,
+                    decision=ContentReviewDecision.Decision.APPROVED,
+                    review_note="Approved through Django Admin.",
+                )
+                approved += 1
         self.message_user(
             request,
-            f"{count} question(s) approved and now available in topic practice.",
+            f"{approved} question(s) approved and now available in topic practice; reviewer and decision audit recorded.",
             messages.SUCCESS,
         )
-        skipped = queryset.count() - count
         if skipped:
             self.message_user(
                 request,
