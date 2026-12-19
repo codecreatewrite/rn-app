@@ -88,9 +88,19 @@ def topic_quiz(request, track_slug, subject_slug, topic_slug):
             active_session.attempts.all().delete()
             for item in results:
                 if item["selected"] is not None:
+                    question = item["question"]
                     QuestionAttempt.objects.create(
-                        session=active_session, question=item["question"],
+                        session=active_session, question=question,
                         selected_option=item["selected"], is_correct=item["correct"],
+                        question_snapshot={
+                            "prompt": question.prompt,
+                            "options": list(question.options),
+                            "correct_option": question.correct_option,
+                            "explanation": question.explanation,
+                            "source_title": question.source_title,
+                            "source_url": question.source_url,
+                            "updated_at": question.updated_at.isoformat(),
+                        },
                     )
             saved_session = active_session
     else:
