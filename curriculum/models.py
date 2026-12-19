@@ -164,3 +164,24 @@ class ResourceProvenance(models.Model):
 
     def __str__(self):
         return f"Source and rights for {self.resource.title}"
+
+
+class TopicDiscussionPost(models.Model):
+    class Status(models.TextChoices):
+        REVIEW = "review", "Needs review"
+        PUBLISHED = "published", "Published"
+        REJECTED = "rejected", "Not approved"
+    topic = models.ForeignKey(Topic, on_delete=models.CASCADE, related_name="discussion_posts")
+    parent = models.ForeignKey("self", on_delete=models.CASCADE, null=True, blank=True, related_name="replies")
+    submitted_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True, related_name="topic_discussion_posts")
+    title = models.CharField(max_length=180, blank=True)
+    body = models.TextField(max_length=5000)
+    status = models.CharField(max_length=12, choices=Status.choices, default=Status.REVIEW)
+    created_at = models.DateTimeField(auto_now_add=True)
+    reviewed_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True, related_name="topic_discussion_reviews")
+    reviewed_at = models.DateTimeField(null=True, blank=True)
+    review_note = models.CharField(max_length=500, blank=True)
+    class Meta:
+        ordering = ["-created_at"]
+    def __str__(self):
+        return self.title or f"Reply on {self.topic.title}"
