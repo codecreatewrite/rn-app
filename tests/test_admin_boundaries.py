@@ -28,6 +28,7 @@ class OwnerOnlyAdminBoundaryTests(TestCase):
             reverse("admin:curriculum_announcement_changelist"),
             reverse("admin:curriculum_studyfocus_changelist"),
             reverse("admin:curriculum_learnerfeedback_changelist"),
+            reverse("admin:curriculum_learnerfeedback_changelist"),
             reverse("admin:questions_question_changelist"),
             reverse("admin:practice_practicesession_changelist"),
         ]
