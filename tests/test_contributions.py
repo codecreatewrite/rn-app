@@ -73,4 +73,5 @@ class QuestionContributionTests(TestCase):
     def test_contribution_form_uses_shared_flash_message_region_once(self):
         response = self.client.get(self.submit_url)
         self.assertEqual(response.status_code, 200)
-        self.assertEqual(response.content.decode().count('class="message"'), 0)\n        # This page does not create flash messages; the shared base template owns their rendering.
+        self.assertEqual(response.content.decode().count('class="message"'), 0)
+        # This page does not create flash messages; the shared base template owns their rendering.
