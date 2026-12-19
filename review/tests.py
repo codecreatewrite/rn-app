@@ -170,7 +170,7 @@ class ReviewerPermissionAndWorkflowTests(TestCase):
         self.reviewer.save(update_fields=["is_active"])
 
         response = self.client.get(reverse("review:dashboard"))
-        self.assertRedirects(response, reverse("login"))
+        self.assertRedirects(response, f"{reverse('login')}?next=/review/")
         self.assertNotIn("_auth_user_id", self.client.session)
         self.question.refresh_from_db()
         self.assertEqual(self.question.status, Question.Status.REVIEW)
