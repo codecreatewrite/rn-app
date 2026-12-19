@@ -78,7 +78,15 @@ Use one eligible test learner and a topic containing several published sample qu
 - [ ] Confirm the visible notice says student discussion is not official clinical guidance.
 - [ ] Owner confirms attribution, moderation and escalation policy before inviting the full class.
 
-## 7. Password recovery and account operations
+## 7. Learner feedback and owner triage
+
+- [ ] Eligible learner opens Feedback from member navigation and submits a bug, academic concern, resource/access issue or suggestion.
+- [ ] Submission confirms success and remains private; another learner cannot read it or discover it through learner pages.
+- [ ] Owner can open the owner-only Django Admin feedback inbox, search/filter feedback and update its status to Open, In progress or Resolved.
+- [ ] Ordinary staff and Content Reviewers cannot access feedback records through Django Admin.
+- [ ] Feedback form reminds learners not to include patient-identifiable information, passwords or private medical details.
+
+## 8. Password recovery and account operations
 
 - [ ] Password reset form responds neutrally for known and unknown email addresses.
 - [ ] In staging with configured email delivery, reset message arrives at the account's address and token expires/invalidates as expected.
@@ -86,7 +94,7 @@ Use one eligible test learner and a topic containing several published sample qu
 - [ ] Confirm sender domain, SMTP credentials, deliverability and free-tier limits before relying on production email.
 - [ ] Suspend test account; it cannot login or use protected learner pages. Reactivate; existing password and account data still work.
 
-## 8. Mobile and accessibility acceptance
+## 9. Mobile and accessibility acceptance
 
 Test in an actual Android browser and browser responsive viewport around 360–390 CSS px wide.
 
@@ -97,7 +105,7 @@ Test in an actual Android browser and browser responsive viewport around 360–3
 - [ ] Empty states, invalid form submissions, success messages and 403/404/405 responses are understandable.
 - [ ] Test slow mobile connection and a sleeping Render free instance; first-load delay is communicated/accepted for the pilot.
 
-## 9. Production resilience and go-live gate
+## 10. Production resilience and go-live gate
 
 - [ ] Confirm Supabase project is free-tier suitable, connection string is private and database is reachable from Render.
 - [ ] Document and test a database backup and restore to a non-production environment before collecting real learner data.
@@ -117,6 +125,6 @@ Test in an actual Android browser and browser responsive viewport around 360–3
 | Question moderation | | | | Not run | |
 | Resource rights review | | | | Not run | |
 | Discussion Q&A | | | | Not run | |
-| Password recovery | | | | Not run | |
+| Learner feedback / owner triage | | | | Not run | |\n| Password recovery | | | | Not run | |
 | Mobile usability | | | | Not run | |
 | Backup / restore | | | | Not run | |
