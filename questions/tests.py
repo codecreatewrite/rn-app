@@ -99,6 +99,22 @@ class QuestionContributionTests(TestCase):
         self.assertContains(resumed, 'value="2" checked')
         self.assertContains(resumed, '<option value="15" selected>15 minutes</option>')
 
+    def test_topic_quiz_uses_accessible_question_card_and_answer_controls(self):
+        question = Question.objects.create(
+            topic=self.topic, prompt="Accessible prompt?", options=["Option A", "Option B"],
+            correct_option=1, explanation="Option B is correct.",
+            status=Question.Status.PUBLISHED,
+        )
+        response = self.client.get(
+            reverse("questions:topic_quiz", args=["rn-exam-prep", "medical-nursing", "fluid-balance"])
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'class="panel question-card"')
+        self.assertContains(response, 'class="question-option"')
+        self.assertContains(response, 'name="question_')
+        self.assertContains(response, "Optional time guide")
+        self.assertNotContains(response, 'style="margin:1rem 0;padding:1rem')
+
     def test_saved_question_control_uses_separate_form_not_nested_quiz_form(self):
         question = Question.objects.create(
             topic=self.topic, prompt="Bookmark this?", options=["A", "B"],
