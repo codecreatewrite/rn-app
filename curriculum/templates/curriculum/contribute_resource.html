@@ -4,7 +4,7 @@
 <body><main style="max-width:760px;margin:2rem auto;padding:0 1rem;font-family:system-ui,sans-serif">
 <p><a href="{% url 'curriculum:my_resources' %}">My shared resources</a></p>
 <h1>Share study notes or a resource</h1>
-<p>Share a useful class note, reading, video, or document. Please use a link classmates can access. A reviewer checks every submission before it's listed for everyone.</p>
+<p>Share a useful class note, reading, video, or document link. A reviewer checks every submission before it appears to classmates. Please do not upload or re-share copyrighted scans unless permission allows it. Record source, access limits and rights honestly; unknown rights are not treated as permission.</p>
 {% if messages %}{% for message in messages %}<p role="status">{{ message }}</p>{% endfor %}{% endif %}
 <form method="post">{% csrf_token %}{{ form.as_p }}<button type="submit" style="padding:.8rem 1.2rem">Send for review</button></form>
 <p><a href="{% url 'home' %}">Back to RN Collective</a></p>
