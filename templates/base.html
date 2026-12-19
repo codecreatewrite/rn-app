@@ -19,6 +19,17 @@ form button+button,form input[type=submit]+input[type=submit]{margin-left:.4rem}
 .alert-warning{background:var(--warning);border:1px solid #ead8a5;border-radius:12px;padding:.8rem 1rem}
 table{display:block;max-width:100%;overflow-x:auto;white-space:normal}th{background:#edf4ef;font-weight:750}tbody tr:hover{background:#f6faf7}
 @media(max-width:560px){main,.content,.container{padding-inline:1rem}h1{overflow-wrap:anywhere}table{font-size:.9rem}th,td{padding:.55rem;min-width:7rem}form button+button,form input[type=submit]+input[type=submit]{margin:.5rem 0 0;width:100%}}
+/* Form and status states: make validation and disabled actions unmistakable. */
+input:disabled,select:disabled,textarea:disabled,button:disabled{opacity:.62;cursor:not-allowed;background:#edf1ee;color:#68736d}
+input[aria-invalid="true"],select[aria-invalid="true"],textarea[aria-invalid="true"],.field-error input,.field-error textarea,.field-error select{border-color:#a52b2b;box-shadow:0 0 0 1px #a52b2b}
+.helptext,.form-help,.field-help{display:block;color:var(--muted);font-size:.9rem;margin:.25rem 0 .5rem}
+fieldset{border:1px solid var(--line);border-radius:14px;padding:1rem}
+legend{font-weight:750;padding-inline:.35rem}
+button:focus-visible,.button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #d18b20;outline-offset:3px}
+button:disabled:hover{background:#edf1ee;color:#68736d}
+[role="alert"],.error,.error-message{color:#812323}
+[role="status"]{overflow-wrap:anywhere}
+@media(max-width:560px){fieldset{padding:.8rem}legend{overflow-wrap:anywhere}.actions{gap:.5rem}.actions>*{min-width:0}}
 </style>
 {% block extra_head %}{% endblock %}
 </head>
