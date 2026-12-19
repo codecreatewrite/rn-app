@@ -45,7 +45,7 @@ class QuestionContributionTests(TestCase):
         })), question.prompt)
 
     def test_submissions_page_only_shows_current_users_questions(self):
-        other = User.objects.create_user(username="other", password="safe-test-pass-123", cohort=cohort)
+        other = User.objects.create_user(username="other", password="safe-test-pass-123", cohort=self.cohort)
         Question.objects.create(
             topic=self.topic, submitted_by=other, prompt="Private other submission",
             options=["A", "B"], correct_option=0, explanation="Explanation",
