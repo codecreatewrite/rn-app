@@ -1,13 +1,54 @@
-{% extends 'base.html' %}{% block title %}Review practice · RN Collective{% endblock %}{% block content %}<main class="page">
-<a href="{% url 'dashboard' %}">← Dashboard</a> · <a href="{% url 'practice:history' %}">Practice history</a>
-<h1>Review your practice</h1><p>{{ session.topic.title }}</p>
-<section class="panel"><h2>{{ session.score }} / {{ session.question_count }} ({{ session.percentage }}%)</h2><p>Review what you answered and the explanation. This is for learning, not ranking.</p><p><a href="{% url 'questions:topic_quiz' session.topic.subject.track.slug session.topic.subject.slug session.topic.slug %}">Practice this topic again</a></p><p><a href="{% url 'questions:topic_quiz' session.topic.subject.track.slug session.topic.subject.slug session.topic.slug %}?retry_session={{ session.pk }}">Retry only the questions you missed</a></p></section>
-{% for attempt in attempts %}<article class="card">
-<h2>{{ forloop.counter }}. {{ attempt.review_prompt }}</h2>
-<p><strong>Your answer:</strong> {{ attempt.selected_answer }}</p>
-<p><strong>Outcome:</strong> {% if attempt.is_correct %}Correct{% else %}Incorrect{% endif %}</p>
-<p><strong>Correct answer:</strong> {{ attempt.review_correct_answer }}</p>
-<p>{{ attempt.review_explanation }}</p><p><strong>Question origin:</strong> {{ attempt.review_origin }}{% if attempt.review_exam_year %} · Year {{ attempt.review_exam_year }}{% endif %}{% if attempt.review_exam_session %} · {{ attempt.review_exam_session }}{% endif %}{% if attempt.review_source_page %} · {{ attempt.review_source_page }}{% endif %}</p>{% if attempt.review_origin_details %}<p><strong>Provenance:</strong> {{ attempt.review_origin_details }}</p>{% endif %}
-{% if attempt.review_source_title %}<small>Source: {{ attempt.review_source_title }}{% if attempt.review_source_url %} — <a href="{{ attempt.review_source_url }}" target="_blank" rel="noopener">Reference</a>{% endif %}</small>{% endif %}
-</article>{% empty %}<p>No answered questions were recorded for this session.</p>{% endfor %}
-</main>{% endblock %}
+{% extends "base.html" %}
+{% block title %}Review practice · RN Collective{% endblock %}
+{% block content %}
+<main class="page">
+  <nav class="page-links" aria-label="Practice navigation">
+    <a href="{% url 'dashboard' %}">← Dashboard</a>
+    <a href="{% url 'practice:history' %}">Practice history</a>
+  </nav>
+
+  <section class="intro">
+    <p class="eyebrow">Your private learning record</p>
+    <h1>Review your practice</h1>
+    <p>{{ session.topic.title }}</p>
+    <p>Use this review to understand your choices and revisit the concepts. Your result is personal learning feedback—not a class ranking or a measure of clinical readiness.</p>
+  </section>
+
+  <section class="panel session-summary" aria-labelledby="session-result-heading">
+    <p class="eyebrow">Session summary</p>
+    <h2 id="session-result-heading">{{ session.score }} / {{ session.question_count }}</h2>
+    <p>{{ session.percentage }}% correct in this session</p>
+    <div class="actions">
+      <a class="button" href="{% url 'questions:topic_quiz' session.topic.subject.track.slug session.topic.subject.slug session.topic.slug %}">Practice this topic again</a>
+      <a class="button secondary" href="{% url 'questions:topic_quiz' session.topic.subject.track.slug session.topic.subject.slug session.topic.slug %}?retry_session={{ session.pk }}">Retry missed questions</a>
+    </div>
+    <p class="muted">You can return to your practice history whenever you want. There is no streak, deadline or required backlog.</p>
+  </section>
+
+  <section aria-labelledby="answer-review-heading">
+    <h2 id="answer-review-heading">Question-by-question review</h2>
+    <p class="muted">Each explanation and source below is the snapshot saved when you completed this session.</p>
+    {% for attempt in attempts %}
+      <article class="panel question-card" aria-labelledby="review-question-{{ forloop.counter }}">
+        <p class="eyebrow">Question {{ forloop.counter }} of {{ session.question_count }}</p>
+        <h3 id="review-question-{{ forloop.counter }}">{{ attempt.review_prompt }}</h3>
+        <div class="answer-feedback">
+          <p><strong>Your answer:</strong> {{ attempt.selected_answer }}</p>
+          <p><strong>Outcome:</strong> {% if attempt.is_correct %}Correct{% else %}Incorrect{% endif %}</p>
+          <p><strong>Correct answer:</strong> {{ attempt.review_correct_answer }}</p>
+        </div>
+        <h4>Explanation</h4>
+        <p>{{ attempt.review_explanation }}</p>
+        <details>
+          <summary>Question origin and source details</summary>
+          <p><strong>Origin:</strong> {{ attempt.review_origin }}{% if attempt.review_exam_year %} · Year {{ attempt.review_exam_year }}{% endif %}{% if attempt.review_exam_session %} · {{ attempt.review_exam_session }}{% endif %}{% if attempt.review_source_page %} · {{ attempt.review_source_page }}{% endif %}</p>
+          {% if attempt.review_origin_details %}<p><strong>Provenance:</strong> {{ attempt.review_origin_details }}</p>{% endif %}
+          {% if attempt.review_source_title %}<p><strong>Source:</strong> {{ attempt.review_source_title }}{% if attempt.review_source_url %} — <a href="{{ attempt.review_source_url }}" target="_blank" rel="noopener noreferrer">Open reference</a>{% endif %}</p>{% else %}<p class="muted">No source title was recorded for this question.</p>{% endif %}
+        </details>
+      </article>
+    {% empty %}
+      <section class="panel"><h3>No answered questions recorded</h3><p>This session has no question attempts to review.</p></section>
+    {% endfor %}
+  </section>
+</main>
+{% endblock %}
