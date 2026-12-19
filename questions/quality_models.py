@@ -38,7 +38,7 @@ class QuestionQualityFeedback(models.Model):
         ordering = ["review_status", "-updated_at"]
         constraints = [
             models.UniqueConstraint(fields=["question", "learner"], name="one_quality_feedback_per_learner_question"),
-            models.CheckConstraint(check=Q(rating__gte=1, rating__lte=5), name="quality_feedback_rating_1_to_5"),
+            models.CheckConstraint(condition=Q(rating__gte=1, rating__lte=5), name="quality_feedback_rating_1_to_5"),
         ]
 
     def clean(self):
