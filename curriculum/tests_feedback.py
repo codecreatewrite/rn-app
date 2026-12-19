@@ -15,7 +15,7 @@ class LearnerFeedbackTests(TestCase):
         response = self.client.get(reverse("curriculum:feedback"))
         self.assertRedirects(response, reverse("login") + "?next=" + reverse("curriculum:feedback"))
 
-    def test_member_can_send_private_feedback(self):
+    def test_member_can_send_private_feedback_and_see_own_history(self):
         self.client.force_login(self.member)
         response = self.client.post(reverse("curriculum:feedback"), {
             "category": "bug", "message": "The topic page does not load on my phone.",
@@ -24,7 +24,11 @@ class LearnerFeedbackTests(TestCase):
         feedback = LearnerFeedback.objects.get()
         self.assertEqual(feedback.submitted_by, self.member)
         self.assertEqual(feedback.status, LearnerFeedback.Status.OPEN)
-        self.assertContains(self.client.get(reverse("curriculum:feedback")), "Feedback is private")
+        page = self.client.get(reverse("curriculum:feedback"))
+        self.assertContains(page, "Feedback is private")
+        self.assertContains(page, "Your feedback history")
+        self.assertContains(page, "The topic page does not load on my phone.")
+        self.assertContains(page, "Open")
 
     def test_invalid_feedback_is_not_saved(self):
         self.client.force_login(self.member)
@@ -37,3 +41,4 @@ class LearnerFeedbackTests(TestCase):
         response = self.client.get(reverse("curriculum:feedback"))
         self.assertEqual(response.status_code, 200)
         self.assertNotContains(response, feedback.message)
+        self.assertNotContains(response, "Private report")
