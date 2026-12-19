@@ -2,7 +2,7 @@ from django.test import TestCase
 from django.urls import reverse
 
 from accounts.models import User, Cohort
-from curriculum.models import Subject, Topic, Track
+from curriculum.models import ResourceProvenance, Subject, Topic, Track
 from curriculum.resources import StudyResource
 
 
@@ -28,11 +28,21 @@ class StudyResourceContributionTests(TestCase):
             "resource_type": StudyResource.ResourceType.DOCUMENT,
             "description": "A concise revision deck for the topic.",
             "resource_url": "https://example.com/fluid-balance-slides",
+            "author_or_organisation": "RN Collective study group",
+            "edition": "Class revision v1",
+            "publication_date": "2026",
+            "source_access_notes": "Shared web link; no file copy attached.",
+            "rights_status": ResourceProvenance.RightsStatus.LINK_ONLY,
+            "rights_notes": "Link-only; original material remains at its source.",
         })
         self.assertRedirects(response, self.list_url)
         resource = StudyResource.objects.get(title="Fluid balance revision slides")
         self.assertEqual(resource.submitted_by, self.user)
         self.assertEqual(resource.status, StudyResource.Status.REVIEW)
+        provenance = resource.provenance
+        self.assertEqual(provenance.author_or_organisation, "RN Collective study group")
+        self.assertEqual(provenance.rights_status, ResourceProvenance.RightsStatus.LINK_ONLY)
+        self.assertFalse(provenance.rights_checked)
 
     def test_resource_list_is_private_to_submitter(self):
         other = User.objects.create_user(username="another", password="safe-test-pass-123", cohort=self.cohort)
@@ -46,9 +56,14 @@ class StudyResourceContributionTests(TestCase):
         self.assertNotContains(response, "Other person's resource")
 
     def test_only_published_resources_appear_on_topic_page(self):
-        StudyResource.objects.create(
+        approved = StudyResource.objects.create(
             topic=self.topic, title="Approved study guide", description="Reviewed resource",
             resource_url="https://example.com/approved", status=StudyResource.Status.PUBLISHED,
+        )
+        ResourceProvenance.objects.create(
+            resource=approved, author_or_organisation="Teaching team",
+            source_access_notes="Class-approved link", rights_status=ResourceProvenance.RightsStatus.LINK_ONLY,
+            rights_checked=True,
         )
         StudyResource.objects.create(
             topic=self.topic, title="Unreviewed resource", description="Waiting for review",
@@ -62,3 +77,13 @@ class StudyResourceContributionTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "Approved study guide")
         self.assertNotContains(response, "Unreviewed resource")
+
+    def test_submission_requires_source_access_details(self):
+        data = {
+            "topic": self.topic.pk, "title": "Missing source details", "resource_type": "document",
+            "description": "A resource", "resource_url": "https://example.com/resource",
+            "rights_status": ResourceProvenance.RightsStatus.UNKNOWN,
+        }
+        response = self.client.post(self.submit_url, data)
+        self.assertEqual(response.status_code, 200)
+        self.assertFalse(StudyResource.objects.filter(title="Missing source details").exists())
