@@ -71,6 +71,27 @@ class TopicDiscussionWorkflowTests(TestCase):
         reply = TopicDiscussionPost.objects.get(parent=parent)
         self.assertEqual(reply.status, TopicDiscussionPost.Status.REVIEW)
 
+    def test_replies_are_grouped_to_their_parent_and_empty_state_is_per_thread(self):
+        first = TopicDiscussionPost.objects.create(
+            topic=self.topic, submitted_by=self.reviewer, title="First question",
+            body="First body", status=TopicDiscussionPost.Status.PUBLISHED,
+        )
+        second = TopicDiscussionPost.objects.create(
+            topic=self.topic, submitted_by=self.reviewer, title="Second question",
+            body="Second body", status=TopicDiscussionPost.Status.PUBLISHED,
+        )
+        TopicDiscussionPost.objects.create(
+            topic=self.topic, parent=first, submitted_by=self.member, title="",
+            body="Reply to first", status=TopicDiscussionPost.Status.PUBLISHED,
+        )
+        self.client.force_login(self.member)
+        response = self.client.get(self.url)
+        self.assertEqual(response.status_code, 200)
+        posts = {post.pk: post for post in response.context["posts"]}
+        self.assertEqual([reply.body for reply in posts[first.pk].visible_replies], ["Reply to first"])
+        self.assertEqual(posts[second.pk].visible_replies, [])
+        self.assertContains(response, "No published replies yet.")
+
     def test_pending_parent_cannot_receive_replies(self):
         parent = TopicDiscussionPost.objects.create(
             topic=self.topic,
