@@ -4,6 +4,7 @@ from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
 from django.shortcuts import get_object_or_404, redirect, render
+from django.utils import timezone
 from django.views.decorators.http import require_POST
 
 from curriculum.models import StudyResource
@@ -35,7 +36,7 @@ def review_dashboard(request):
         "topic", "topic__subject", "submitted_by"
     )
     resources = StudyResource.objects.filter(status=StudyResource.Status.REVIEW).select_related(
-        "topic", "topic__subject", "submitted_by"
+        "topic", "topic__subject", "submitted_by", "provenance"
     )
     return render(request, "review/dashboard.html", {
         "questions": questions,
@@ -56,7 +57,18 @@ def review_submission(request, item_type, item_id, decision):
         item.status = Question.Status.PUBLISHED if decision == "approve" else Question.Status.REJECTED
     else:
         item = get_object_or_404(StudyResource, pk=item_id, status=StudyResource.Status.REVIEW)
-        item.status = StudyResource.Status.PUBLISHED if decision == "approve" else StudyResource.Status.REJECTED
+        if decision == "approve":
+            provenance = getattr(item, "provenance", None)
+            if provenance is None or not provenance.can_be_published():
+                messages.error(request, "Cannot publish: source/rights details are missing, unclear, or marked restricted. Return to the submitter or reject this item.")
+                return redirect("review:dashboard")
+            provenance.rights_checked = True
+            provenance.reviewed_by = request.user
+            provenance.reviewed_at = timezone.now()
+            provenance.save(update_fields=["rights_checked", "reviewed_by", "reviewed_at"])
+            item.status = StudyResource.Status.PUBLISHED
+        else:
+            item.status = StudyResource.Status.REJECTED
     item.save(update_fields=["status", "updated_at"])
     messages.success(request, f"Submission {'approved and published' if decision == 'approve' else 'rejected'}.")
     return redirect("review:dashboard")
