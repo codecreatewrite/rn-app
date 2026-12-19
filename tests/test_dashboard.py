@@ -119,3 +119,17 @@ class LearnerDashboardTests(TestCase):
         self.assertNotContains(response, "Optional next topic")
         self.assertEqual(response.status_code, 200)
         self.assertEqual(self.client.get(reverse("curriculum:track_list")).status_code, 200)
+
+    def test_study_focus_is_a_single_global_setting(self):
+        StudyFocus.objects.create(title="First setting", mode=StudyFocus.Mode.LIGHT)
+        StudyFocus.objects.create(title="Updated setting", mode=StudyFocus.Mode.PAUSED)
+        self.assertEqual(StudyFocus.objects.count(), 1)
+        self.assertEqual(StudyFocus.current().title, "Updated setting")
+
+    def test_study_focus_admin_is_owner_only(self):
+        staff = User.objects.create_user(username="focus-staff", password="staff-password", is_staff=True)
+        self.client.force_login(staff)
+        self.assertEqual(self.client.get("/admin/curriculum/studyfocus/").status_code, 403)
+        owner = User.objects.create_superuser(username="focus-owner", email="owner@example.com", password="owner-password")
+        self.client.force_login(owner)
+        self.assertEqual(self.client.get("/admin/curriculum/studyfocus/").status_code, 200)
