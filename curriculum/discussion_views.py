@@ -8,22 +8,9 @@ from .models import Topic, TopicDiscussionPost
 
 @login_required
 def topic_discussion(request, track_slug, subject_slug, topic_slug):
-    topic = get_object_or_404(
-        Topic,
-        subject__track__slug=track_slug,
-        subject__slug=subject_slug,
-        slug=topic_slug,
-        is_published=True,
-    )
-    published = topic.discussion_posts.filter(
-        status=TopicDiscussionPost.Status.PUBLISHED,
-        parent__isnull=True,
-    ).select_related("submitted_by")
-    replies = TopicDiscussionPost.objects.filter(
-        parent__in=published,
-        status=TopicDiscussionPost.Status.PUBLISHED,
-    ).select_related("submitted_by")
-
+    topic = get_object_or_404(Topic, subject__track__slug=track_slug, subject__slug=subject_slug, slug=topic_slug, is_published=True)
+    published = topic.discussion_posts.filter(status=TopicDiscussionPost.Status.PUBLISHED, parent__isnull=True).select_related("submitted_by")
+    replies = TopicDiscussionPost.objects.filter(parent__in=published, status=TopicDiscussionPost.Status.PUBLISHED).select_related("submitted_by")
     if request.method == "POST":
         parent_id = request.POST.get("parent_id")
         parent = get_object_or_404(published, pk=parent_id) if parent_id else None
@@ -34,46 +21,26 @@ def topic_discussion(request, track_slug, subject_slug, topic_slug):
         elif len(body) > 5000 or len(title) > 180:
             messages.error(request, "Your post is longer than the allowed limit.")
         else:
-            TopicDiscussionPost.objects.create(
-                topic=topic,
-                parent=parent,
-                submitted_by=request.user,
-                title=title,
-                body=body,
-            )
-            messages.success(
-                request,
-                "Submitted for class review. It will appear to classmates only after a reviewer approves it.",
-            )
+            TopicDiscussionPost.objects.create(topic=topic, parent=parent, submitted_by=request.user, title=title, body=body)
+            messages.success(request, "Submitted for class review. It will appear to classmates only after a reviewer approves it.")
             return redirect("curriculum:topic_discussion", track_slug, subject_slug, topic_slug)
+    return render(request, "curriculum/topic_discussion.html", {"topic": topic, "posts": published, "replies": replies})
 
-    return render(
-        request,
-        "curriculum/topic_discussion.html",
-        {"topic": topic, "posts": published, "replies": replies},
-    )
+
+@login_required
+def my_discussions(request):
+    posts = TopicDiscussionPost.objects.filter(submitted_by=request.user).select_related("topic", "topic__subject", "topic__subject__track", "parent")
+    return render(request, "curriculum/my_discussions.html", {"posts": posts})
 
 
 @login_required
 @require_POST
 def report_discussion_post(request, post_id):
-    post = get_object_or_404(
-        TopicDiscussionPost,
-        pk=post_id,
-        status=TopicDiscussionPost.Status.PUBLISHED,
-    )
+    post = get_object_or_404(TopicDiscussionPost, pk=post_id, status=TopicDiscussionPost.Status.PUBLISHED)
     post.status = TopicDiscussionPost.Status.REVIEW
     post.reviewed_by = None
     post.reviewed_at = None
     post.review_note = f"Reported by member {request.user.pk}; check for correction/moderation."
     post.save(update_fields=["status", "reviewed_by", "reviewed_at", "review_note"])
-    messages.success(
-        request,
-        "Thanks. This post has been returned to review and is hidden from the shared discussion while checked.",
-    )
-    return redirect(
-        "curriculum:topic_discussion",
-        post.topic.subject.track.slug,
-        post.topic.subject.slug,
-        post.topic.slug,
-    )
+    messages.success(request, "Thanks. This post has been returned to review and is hidden from the shared discussion while checked.")
+    return redirect("curriculum:topic_discussion", post.topic.subject.track.slug, post.topic.subject.slug, post.topic.slug)
