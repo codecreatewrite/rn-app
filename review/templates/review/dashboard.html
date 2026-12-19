@@ -1,12 +1,12 @@
 {% extends "base.html" %}
 {% block title %}Submission review · RN Collective{% endblock %}
 {% block content %}
-<main class="page">
-  <section class="intro">
+<main class="page review-page">
+  <section class="intro review-intro">
     <p class="eyebrow">Academic moderation</p>
     <h1>Submission review</h1>
     <p>Publication makes content visible to learners. Check accuracy, source evidence, respectful discussion and resource access/rights before approving. Review notes are recorded with reviewer and decision.</p>
-    <div class="stats" aria-label="Items awaiting review">
+    <div class="stats review-queue-stats" aria-label="Items awaiting review">
       <div class="stat"><p class="muted">Questions</p><strong>{{ question_count }}</strong></div>
       <div class="stat"><p class="muted">Resources</p><strong>{{ resource_count }}</strong></div>
       <div class="stat"><p class="muted">Discussion posts</p><strong>{{ discussion_count }}</strong></div>
@@ -21,12 +21,12 @@
     <a href="#resource-review">Resources</a>
   </nav>
 
-  <section id="quality-reports" class="dashboard-section">
+  <section id="quality-reports" class="dashboard-section review-queue-section">
     <h2>Learner question-quality reports</h2>
     <p class="muted">Private learner reports help identify clarity, answer-key, rationale, source or currency concerns. Ratings are not correctness votes. Investigate evidence before deciding; learner reports never publish edits or alter historic attempts.</p>
     <div class="stats"><div class="stat"><p class="muted">Open / investigating</p><strong>{{ quality_feedback_count }}</strong></div></div>
     {% for report in quality_feedback %}
-      <article class="card">
+      <article class="card review-item">
         <p class="muted">{{ report.question.topic.title }} · Question #{{ report.question.pk }} · Reporter {{ report.learner.username }} · {{ report.updated_at|date:"M j, Y" }}</p>
         <h3>{{ report.question.prompt }}</h3>
         <p><strong>Clarity/usefulness rating:</strong> {{ report.rating }} / 5</p>
@@ -47,7 +47,7 @@
           </form>
         </div>
       </article>
-    {% empty %}<div class="card"><p>No learner quality reports waiting for investigation.</p></div>{% endfor %}
+    {% empty %}<div class="card review-empty"><p>No learner quality reports waiting for investigation.</p></div>{% endfor %}
   </section>
 
   <section id="editorial-rereview" class="dashboard-section">
@@ -67,7 +67,7 @@
           <button type="submit">Return to standard review queue</button>
         </form>
       </article>
-    {% empty %}<div class="card"><p>No questions are currently paused for editorial re-review.</p></div>{% endfor %}
+    {% empty %}<div class="card review-empty"><p>No questions are currently paused for editorial re-review.</p></div>{% endfor %}
   </section>
 
   <section id="question-review" class="dashboard-section">
@@ -103,7 +103,7 @@
         </div>
       </article>
     {% empty %}
-      <div class="card"><p>No questions waiting for review.</p></div>
+      <div class="card review-empty"><p>No questions waiting for review.</p></div>
     {% endfor %}
   </section>
 
@@ -139,7 +139,7 @@
         </div>
       </article>
     {% empty %}
-      <div class="card"><p>No discussion posts waiting for review.</p></div>
+      <div class="card review-empty"><p>No discussion posts waiting for review.</p></div>
     {% endfor %}
   </section>
 
@@ -182,7 +182,7 @@
         </div>
       </article>
     {% empty %}
-      <div class="card"><p>No resources waiting for review.</p></div>
+      <div class="card review-empty"><p>No resources waiting for review.</p></div>
     {% endfor %}
   </section>
 
