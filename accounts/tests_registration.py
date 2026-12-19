@@ -168,8 +168,13 @@ class ClosedEnrollmentTests(TestCase):
     def test_registration_shows_safe_error_if_database_email_constraint_races(self):
         from unittest.mock import patch
         from django.db import IntegrityError
+        payload = {
+            "username": "newmember", "email": "member@example.com",
+            "display_name": "New Member", "class_invite_code": "some-code",
+            "password1": "Strong-Password!2026", "password2": "Strong-Password!2026",
+        }
         with patch("accounts.registration_views.MemberRegistrationForm.save", side_effect=IntegrityError):
-            response = self.client.post(self.url, self.valid_payload())
+            response = self.client.post(self.url, payload)
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "An account already uses this email address")
         self.assertFalse(get_user_model().objects.filter(username="newmember").exists())
