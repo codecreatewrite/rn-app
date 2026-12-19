@@ -79,3 +79,28 @@ class LearnerDashboardRenderingTests(TestCase):
         self.assertContains(reset_complete, "recovery-result-page")
         self.assertContains(reset_complete, "Password updated")
         self.assertContains(reset_complete, reverse("login"))
+
+    def test_public_home_and_eligibility_boundary_have_clear_page_hooks(self):
+        home = self.client.get(reverse("home"))
+        eligibility = self.client.get(reverse("eligibility_required"))
+        self.assertEqual(home.status_code, 200)
+        self.assertContains(home, "landing-page")
+        self.assertContains(home, "Two connected learning tracks")
+        self.assertContains(home, "Learn together.")
+        self.assertEqual(eligibility.status_code, 200)
+        self.assertContains(eligibility, "eligibility-page")
+        self.assertContains(eligibility, "Class access needs confirmation")
+        self.assertContains(eligibility, "You do not need to create a second account")
+
+    def test_owner_operations_panel_is_only_rendered_for_superuser(self):
+        self.client.force_login(self.member)
+        learner_admin = self.client.get(reverse("admin:index"))
+        self.assertEqual(learner_admin.status_code, 302)
+        self.assertNotIn("rn-admin-guide", learner_admin.content.decode())
+        owner = User.objects.create_superuser(username="owner-panel", password="safe-test-password")
+        self.client.force_login(owner)
+        owner_admin = self.client.get(reverse("admin:index"))
+        self.assertEqual(owner_admin.status_code, 200)
+        self.assertContains(owner_admin, "rn-admin-guide")
+        self.assertContains(owner_admin, "bootstrap_admin")
+        self.assertContains(owner_admin, "Academic review queue")
