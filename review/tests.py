@@ -174,3 +174,14 @@ class ReviewerPermissionAndWorkflowTests(TestCase):
         self.assertNotIn("_auth_user_id", self.client.session)
         self.question.refresh_from_db()
         self.assertEqual(self.question.status, Question.Status.REVIEW)
+
+    def test_review_decision_endpoint_rejects_get_requests(self):
+        self.client.force_login(self.reviewer)
+        response = self.client.get(self.action_url("question", self.question.pk))
+        self.assertEqual(response.status_code, 405)
+        self.question.refresh_from_db()
+        self.assertEqual(self.question.status, Question.Status.REVIEW)
+        self.assertFalse(ContentReviewDecision.objects.filter(
+            content_type=ContentType.objects.get_for_model(self.question),
+            object_id=self.question.pk,
+        ).exists())
