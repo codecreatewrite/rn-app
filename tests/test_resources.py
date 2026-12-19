@@ -35,7 +35,7 @@ class StudyResourceContributionTests(TestCase):
         self.assertEqual(resource.status, StudyResource.Status.REVIEW)
 
     def test_resource_list_is_private_to_submitter(self):
-        other = User.objects.create_user(username="another", password="safe-test-pass-123", cohort=cohort)
+        other = User.objects.create_user(username="another", password="safe-test-pass-123", cohort=self.cohort)
         StudyResource.objects.create(
             topic=self.topic, submitted_by=other, title="Other person's resource",
             description="Private submission", resource_url="https://example.com/other",
