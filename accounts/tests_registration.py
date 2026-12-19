@@ -1,0 +1,71 @@
+from django.contrib.auth import get_user_model
+from django.test import TestCase, override_settings
+from django.urls import reverse
+
+from .models import Cohort
+
+
+@override_settings(RN_CLASS_INVITE_CODE="cohort-join-2026")
+class MemberRegistrationTests(TestCase):
+    def setUp(self):
+        self.cohort = Cohort.objects.create(name="RN Collective 400L", year_label="400L", is_active=True)
+        self.url = reverse("accounts:register")
+
+    def valid_payload(self, **overrides):
+        payload = {
+            "username": "newmember", "email": "member@example.com",
+            "display_name": "New Member", "class_invite_code": "cohort-join-2026",
+            "password1": "Strong-Password!2026", "password2": "Strong-Password!2026",
+        }
+        payload.update(overrides)
+        return payload
+
+    def test_valid_invite_registers_assigns_active_cohort_and_logs_in(self):
+        response = self.client.post(self.url, self.valid_payload())
+        self.assertRedirects(response, reverse("dashboard"))
+        user = get_user_model().objects.get(username="newmember")
+        self.assertEqual(user.cohort, self.cohort)
+        self.assertTrue(user.check_password("Strong-Password!2026"))
+        self.assertIn("_auth_user_id", self.client.session)
+
+    def test_invalid_invite_does_not_create_account(self):
+        response = self.client.post(self.url, self.valid_payload(class_invite_code="wrong"))
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "class invite code is not valid")
+        self.assertFalse(get_user_model().objects.filter(username="newmember").exists())
+
+    def test_enrollment_closed_without_active_cohort(self):
+        self.cohort.is_active = False
+        self.cohort.save(update_fields=["is_active"])
+        response = self.client.post(self.url, self.valid_payload())
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "enrollment is currently closed")
+        self.assertFalse(get_user_model().objects.filter(username="newmember").exists())
+
+    def test_code_is_not_rendered_in_registration_form(self):
+        response = self.client.get(self.url)
+        self.assertContains(response, 'type="password"')
+        self.assertNotContains(response, "cohort-join-2026")
+
+    def test_existing_unassigned_member_is_redirected_from_class_learning(self):
+        user = get_user_model().objects.create_user(username="unassigned", password="student-pass")
+        self.client.force_login(user)
+        response = self.client.get(reverse("curriculum:track_list"))
+        self.assertRedirects(response, reverse("accounts:eligibility_required"))
+
+    def test_eligible_member_can_access_tracks_and_dashboard(self):
+        user = get_user_model().objects.create_user(username="eligible", password="student-pass", cohort=self.cohort)
+        self.client.force_login(user)
+        self.assertEqual(self.client.get(reverse("curriculum:track_list")).status_code, 200)
+        self.assertEqual(self.client.get(reverse("dashboard")).status_code, 200)
+
+    def test_public_home_and_health_remain_available_without_membership(self):
+        self.assertEqual(self.client.get(reverse("home")).status_code, 200)
+        self.assertEqual(self.client.get(reverse("health")).status_code, 200)
+
+    def test_inactive_cohort_member_loses_class_area_access(self):
+        user = get_user_model().objects.create_user(username="inactivecohort", password="student-pass", cohort=self.cohort)
+        self.cohort.is_active = False
+        self.cohort.save(update_fields=["is_active"])
+        self.client.force_login(user)
+        self.assertRedirects(self.client.get(reverse("curriculum:track_list")), reverse("accounts:eligibility_required"))
