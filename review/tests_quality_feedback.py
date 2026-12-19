@@ -57,3 +57,23 @@ class ReviewerQualityFeedbackTests(TestCase):
         self.assertEqual(self.report.review_status, QuestionQualityFeedback.ReviewStatus.OPEN)
         self.action("action", "")
         self.assertEqual(self.question.status, Question.Status.PUBLISHED)
+
+
+
+    def test_paused_question_can_return_to_queue_for_final_review(self):
+        self.client.force_login(self.reviewer)
+        self.action("action")
+        self.question.refresh_from_db()
+        self.assertEqual(self.question.status, Question.Status.CORRECTION)
+        response = self.client.post(reverse("review:queue_question_for_re_review", args=[self.question.pk]))
+        self.assertRedirects(response, reverse("review:dashboard"))
+        self.question.refresh_from_db()
+        self.assertEqual(self.question.status, Question.Status.REVIEW)
+        self.assertContains(self.client.get(reverse("review:dashboard")), "Questions awaiting review")
+        self.assertEqual(ContentReviewDecision.objects.count(), 2)
+
+    def test_only_correction_questions_can_be_returned_to_review_queue(self):
+        self.client.force_login(self.reviewer)
+        response = self.client.post(reverse("review:queue_question_for_re_review", args=[self.question.pk]))
+        self.assertEqual(response.status_code, 404)
+        self.assertEqual(self.question.status, Question.Status.PUBLISHED)
