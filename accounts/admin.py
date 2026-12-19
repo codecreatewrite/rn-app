@@ -17,15 +17,23 @@ class RNUserAdmin(SuperuserOnlyAdminMixin, UserAdmin):
     list_display = UserAdmin.list_display + ("cohort",)
 
 
-# Failed-login logs contain account names and IP addresses; keep them owner-only.
+# Failed-login records are sensitive and should be owner-only and immutable.
 from axes.models import AccessAttempt, AccessLog
+
+
+class AxesOwnerAdmin(SuperuserOnlyAdminMixin, admin.ModelAdmin):
+    list_display = ("username", "ip_address", "attempt_time")
+    search_fields = ("username", "ip_address")
+    list_filter = ("attempt_time",)
+
+    def get_readonly_fields(self, request, obj=None):
+        return tuple(field.name for field in self.model._meta.fields)
+
+    def has_add_permission(self, request):
+        return False
 
 
 for axes_model in (AccessAttempt, AccessLog):
     if axes_model in admin.site._registry:
         admin.site.unregister(axes_model)
-    admin.site.register(axes_model, type(
-        f"{axes_model.__name__}OwnerAdmin",
-        (SuperuserOnlyAdminMixin, admin.ModelAdmin),
-        {},
-    ))
+    admin.site.register(axes_model, AxesOwnerAdmin)
