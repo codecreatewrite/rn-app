@@ -6,7 +6,7 @@ from django.urls import reverse
 from accounts.models import Cohort
 from curriculum.models import ResourceProvenance, StudyResource, Topic, Track, Subject, TopicDiscussionPost
 from questions.models import Question
-from review.models import QuestionReviewDecision
+from review.models import ContentReviewDecision
 from review.views import REVIEWER_GROUP_NAME
 
 
@@ -53,15 +53,18 @@ class ReviewerPermissionAndWorkflowTests(TestCase):
         admin_response = self.client.get("/admin/")
         self.assertNotEqual(admin_response.status_code, 200)
 
-    def test_reviewer_approval_records_decision_actor_and_timestamp(self):
+    def test_reviewer_approval_records_decision_actor_timestamp_and_note(self):
         self.client.force_login(self.reviewer)
-        response = self.client.post(self.action_url("question", self.question.pk))
+        response = self.client.post(self.action_url("question", self.question.pk), {
+            "review_note": "Verified against the approved class source.",
+        })
         self.assertRedirects(response, reverse("review:dashboard"))
         self.question.refresh_from_db()
         self.assertEqual(self.question.status, Question.Status.PUBLISHED)
-        audit = QuestionReviewDecision.objects.get(question=self.question)
+        audit = ContentReviewDecision.objects.get(content_object=self.question)
         self.assertEqual(audit.reviewer, self.reviewer)
-        self.assertEqual(audit.decision, QuestionReviewDecision.Decision.APPROVED)
+        self.assertEqual(audit.decision, ContentReviewDecision.Decision.APPROVED)
+        self.assertEqual(audit.review_note, "Verified against the approved class source.")
         self.assertIsNotNone(audit.created_at)
 
     def test_reviewer_approval_publishes_discussion_and_records_audit(self):
@@ -70,12 +73,18 @@ class ReviewerPermissionAndWorkflowTests(TestCase):
             body="Can someone explain fluid balance?", status=TopicDiscussionPost.Status.REVIEW,
         )
         self.client.force_login(self.reviewer)
-        response = self.client.post(self.action_url("discussion", post.pk))
+        response = self.client.post(self.action_url("discussion", post.pk), {
+            "review_note": "Clarified and appropriate for class discussion.",
+        })
         self.assertRedirects(response, reverse("review:dashboard"))
         post.refresh_from_db()
         self.assertEqual(post.status, TopicDiscussionPost.Status.PUBLISHED)
         self.assertEqual(post.reviewed_by, self.reviewer)
         self.assertIsNotNone(post.reviewed_at)
+        self.assertEqual(post.review_note, "Clarified and appropriate for class discussion.")
+        audit = ContentReviewDecision.objects.get(content_object=post)
+        self.assertEqual(audit.reviewer, self.reviewer)
+        self.assertEqual(audit.review_note, post.review_note)
 
     def test_resource_approval_blocks_missing_or_unclear_rights(self):
         resource = StudyResource.objects.create(
@@ -91,8 +100,9 @@ class ReviewerPermissionAndWorkflowTests(TestCase):
         self.client.post(self.action_url("resource", resource.pk))
         resource.refresh_from_db()
         self.assertEqual(resource.status, StudyResource.Status.REVIEW)
+        self.assertFalse(ContentReviewDecision.objects.filter(content_object=resource).exists())
 
-    def test_resource_approval_records_rights_review(self):
+    def test_resource_approval_records_rights_review_and_decision_note(self):
         resource = StudyResource.objects.create(
             topic=self.topic, submitted_by=self.member, title="Link-only resource",
             description="External resource", resource_url="https://example.org/resource",
@@ -103,7 +113,9 @@ class ReviewerPermissionAndWorkflowTests(TestCase):
             rights_status=ResourceProvenance.RightsStatus.LINK_ONLY,
         )
         self.client.force_login(self.reviewer)
-        response = self.client.post(self.action_url("resource", resource.pk))
+        response = self.client.post(self.action_url("resource", resource.pk), {
+            "review_note": "Publisher link checked; do not copy or upload.",
+        })
         self.assertRedirects(response, reverse("review:dashboard"))
         resource.refresh_from_db()
         provenance.refresh_from_db()
@@ -111,3 +123,6 @@ class ReviewerPermissionAndWorkflowTests(TestCase):
         self.assertTrue(provenance.rights_checked)
         self.assertEqual(provenance.reviewed_by, self.reviewer)
         self.assertIsNotNone(provenance.reviewed_at)
+        audit = ContentReviewDecision.objects.get(content_object=resource)
+        self.assertEqual(audit.reviewer, self.reviewer)
+        self.assertEqual(audit.review_note, "Publisher link checked; do not copy or upload.")
