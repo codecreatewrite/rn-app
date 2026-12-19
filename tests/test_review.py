@@ -264,3 +264,24 @@ class SubmissionReviewTests(TestCase):
         self.assertEqual(self.client.get(reverse("curriculum:revise_resource", args=[other_resource.pk])).status_code, 404)
         other_post = TopicDiscussionPost.objects.get(submitted_by=other)
         self.assertEqual(self.client.get(reverse("curriculum:revise_discussion", args=[other_post.pk])).status_code, 404)
+
+
+    def test_second_reviewer_action_cannot_overwrite_terminal_decision_or_add_audit(self):
+        from review.models import ContentReviewDecision
+
+        self.client.login(username="reviewer", password="safe-test-pass-123")
+        approve_url = reverse("review:submission_action", args=["question", self.question.pk, "approve"])
+        reject_url = reverse("review:submission_action", args=["question", self.question.pk, "reject"])
+        first = self.client.post(approve_url)
+        self.assertRedirects(first, self.dashboard)
+        self.question.refresh_from_db()
+        self.assertEqual(self.question.status, Question.Status.PUBLISHED)
+        self.assertEqual(ContentReviewDecision.objects.filter(object_id=self.question.pk).count(), 1)
+
+        # Once approved, the item is no longer in the pending review queue.
+        # A later stale/duplicate form post must not silently reverse it.
+        second = self.client.post(reject_url)
+        self.assertEqual(second.status_code, 404)
+        self.question.refresh_from_db()
+        self.assertEqual(self.question.status, Question.Status.PUBLISHED)
+        self.assertEqual(ContentReviewDecision.objects.filter(object_id=self.question.pk).count(), 1)
