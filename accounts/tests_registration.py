@@ -28,6 +28,15 @@ class MemberRegistrationTests(TestCase):
         self.assertTrue(user.check_password("Strong-Password!2026"))
         self.assertIn("_auth_user_id", self.client.session)
 
+    def test_registration_rejects_duplicate_email_case_insensitively(self):
+        get_user_model().objects.create_user(
+            username="existing-email", email="member@example.com", password="safe-test-password",
+        )
+        response = self.client.post(self.url, self.valid_payload(email="MEMBER@example.com"))
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "An account already uses this email address")
+        self.assertFalse(get_user_model().objects.filter(username="newmember").exists())
+
     def test_invalid_invite_does_not_create_account(self):
         response = self.client.post(self.url, self.valid_payload(class_invite_code="wrong"))
         self.assertEqual(response.status_code, 200)
