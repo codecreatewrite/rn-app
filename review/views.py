@@ -7,7 +7,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from django.views.decorators.http import require_POST
 
-from curriculum.models import StudyResource
+from curriculum.models import StudyResource, TopicDiscussionPost
 from questions.models import Question
 
 REVIEWER_GROUP_NAME = "Content Reviewers"
@@ -38,21 +38,32 @@ def review_dashboard(request):
     resources = StudyResource.objects.filter(status=StudyResource.Status.REVIEW).select_related(
         "topic", "topic__subject", "submitted_by", "provenance"
     )
+    discussions = TopicDiscussionPost.objects.filter(status=TopicDiscussionPost.Status.REVIEW).select_related("topic", "submitted_by", "parent")
     return render(request, "review/dashboard.html", {
         "questions": questions,
         "resources": resources,
         "question_count": questions.count(),
         "resource_count": resources.count(),
+        "discussions": discussions,
+        "discussion_count": discussions.count(),
     })
 
 
 @reviewer_only
 @require_POST
 def review_submission(request, item_type, item_id, decision):
-    if decision not in {"approve", "reject"} or item_type not in {"question", "resource"}:
+    if decision not in {"approve", "reject"} or item_type not in {"question", "resource", "discussion"}:
         messages.error(request, "That review action is not valid.")
         return redirect("review:dashboard")
-    if item_type == "question":
+    if item_type == "discussion":
+        item = get_object_or_404(TopicDiscussionPost, pk=item_id, status=TopicDiscussionPost.Status.REVIEW)
+        item.status = TopicDiscussionPost.Status.PUBLISHED if decision == "approve" else TopicDiscussionPost.Status.REJECTED
+        item.reviewed_by = request.user
+        item.reviewed_at = timezone.now()
+        item.save(update_fields=["status", "reviewed_by", "reviewed_at"])
+        messages.success(request, f"Discussion submission {'approved and published' if decision == 'approve' else 'rejected'}.")
+        return redirect("review:dashboard")
+    elif item_type == "question":
         item = get_object_or_404(Question, pk=item_id, status=Question.Status.REVIEW)
         item.status = Question.Status.PUBLISHED if decision == "approve" else Question.Status.REJECTED
     else:
