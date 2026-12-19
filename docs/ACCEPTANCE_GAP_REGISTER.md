@@ -130,3 +130,11 @@ The owner approved the cohort invite-code approach, no Telegram integration (Wha
 - Resend currently lists a free transactional allowance of 3,000 emails/month, capped at 100/day; verify current provider terms, sender/domain verification and actual delivery before launch.
 - Supabase Free has 500 MB DB storage, may pause after a week of low activity, and does not include automatic daily backups. Backups must be manually exported off-platform and restore-tested.
 - Official references are recorded in docs/DATABASE_MIGRATION_RUNBOOK.md. These constraints are operational release gates, not reasons to pretend free-tier hosting is production-grade.
+
+
+## Dependency-upgrade CI evidence — 2026-12-19
+
+- Dependabot commit `2d68f7900d` upgraded Django and exposed the removed `CheckConstraint(check=...)` keyword; Django checks run `50507890123` and Django CI run `50507889952` failed. CodeQL run `50507889964` passed.
+- Compatibility was corrected in the model (`a946efca`) and migration (`eba3ad7040fda388ee3b6e1708be973fcece93c7`) using Django's `condition=` argument.
+- Exact latest commit `eba3ad7040fda388ee3b6e1708be973fcece93c7` now has Django checks run `50508292678` success, Django CI run `50508292546` success (test job completed successfully), and CodeQL run `50508292534` success.
+- This closes the dependency-upgrade CI gate for that commit only. Cross-role manual acceptance, real Android/mobile accessibility checks, production deployment/email/database backup-restore, and owner-approved pilot content/onboarding remain open. This is not pilot-readiness certification.
