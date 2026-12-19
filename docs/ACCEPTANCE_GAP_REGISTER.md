@@ -171,13 +171,14 @@ The owner approved the cohort invite-code approach, no Telegram integration (Wha
 - Render Free sleeps after inactivity; Supabase Free may pause and has no automatic daily backups. Off-platform backup/export and tested restore remain release gates.
 
 
+
 ## Whole-app UI implementation stack update (2026-12-19, draft review only)
 
-- UI passes are open as draft PRs #6–#13: dashboard, practice quiz, account entry/profile, reviewer queue, practice history/session review/saved revision, contribution/library/feedback, cohort directory/noticeboard/discussion/recovery outcomes, and public landing/eligibility/owner Admin guide.
-- The latest stacked implementation for contribution/library/feedback (PR #11 head `067320f`) passed Django CI (226 tests), Django checks and CodeQL. Practice #7 and reviewer #9 corrected heads also passed all three workflows; history/review/saved shelf #10 passed all three workflows.
-- PR #12 community/privacy/recovery pass head `029c988b781711a583c3038f03302e542e1c0fea` passed Django CI (229 tests), Django checks and CodeQL. PR #13 public/eligibility/Admin implementation head `73e3ec2150dbc09776e6edaeb0917b0c11a658bc` passed Django CI (231 tests), Django checks and CodeQL after correcting an inherited test newline issue. The latest documentation-only audit commit has fresh workflows to observe before its own verification is recorded.
-- All active candidates remain draft, unmerged and undeployed. PR #14 is the combined CI candidate on top of PR #12; verify its exact latest head before any acceptance. No real visual/Android, keyboard/screen-reader, SMTP recovery delivery, role-by-role or production acceptance is claimed. See `docs/WHOLE_APP_UI_ACCEPTANCE_AUDIT.md` for the screen inventory, exact PR evidence and manual checks.
-- Owner's next acceptance work should begin only after the draft stack is stable: inspect current candidate screens on Android at 320–360 and 390–430 CSS px, test keyboard/focus/long content and empty/error states, then perform complete learner, reviewer and owner journeys with privacy/access-denial checks.
+- Active draft PRs #6–#12 cover dashboard, practice, account entry/profile, reviewer queue, practice history/session review/saved revision, contribution/library/feedback, and cohort directory/noticeboard/discussion/recovery. PR #14 is the integrated owner/public entry and Admin UI pass on top of latest PR #12. Standalone PR #13 was closed as superseded by #14. No UI changes were merged or deployed.
+- PR #11 head `067320f329b50eca70be1fc7fd727ff829be261f` passed Django CI (226 tests), Django checks and CodeQL. PR #12 head `029c988b781711a583c3038f03302e542e1c0fea` passed Django CI (229 tests), Django checks and CodeQL. The standalone PR #13 implementation head `73e3ec2150dbc09776e6edaeb0917b0c11a658bc` passed Django CI (231 tests), Django checks and CodeQL.
+- Integrated PR #14 combines the latest #12 community/privacy changes with owner/public entry/Admin UI changes. Its latest head is `49afa910ac83491c989c0d0307867899633666fe`; fresh combined CI is in progress. Do not claim the combined stack green until that exact head completes all three workflows.
+- All active candidates remain draft, unmerged and undeployed. Passing CI is not real visual/Android, keyboard/screen-reader, SMTP recovery delivery, role-by-role or production acceptance. See `docs/WHOLE_APP_UI_ACCEPTANCE_AUDIT.md` for exact pass evidence and manual checks.
+- Owner acceptance begins after the integrated stack is stable: inspect Android widths 320–360 and 390–430 CSS px, test keyboard/focus/long content and empty/error states, then complete learner, reviewer and owner journeys with privacy/access-denial checks.
 
 ## Live deployment and release state
 
