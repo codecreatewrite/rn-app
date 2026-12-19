@@ -1,5 +1,7 @@
 from django.conf import settings
 from django.db import models
+
+
 class Track(models.Model):
     name=models.CharField(max_length=120,unique=True)
     slug=models.SlugField(max_length=140,unique=True)
@@ -8,6 +10,8 @@ class Track(models.Model):
     display_order=models.PositiveSmallIntegerField(default=0)
     class Meta: ordering=["display_order","name"]
     def __str__(self): return self.name
+
+
 class Subject(models.Model):
     track=models.ForeignKey(Track,on_delete=models.CASCADE,related_name="subjects")
     name=models.CharField(max_length=180)
@@ -19,6 +23,8 @@ class Subject(models.Model):
         ordering=["track","display_order","name"]
         constraints=[models.UniqueConstraint(fields=["track","slug"],name="unique_subject_slug_per_track")]
     def __str__(self): return f"{self.track}: {self.name}"
+
+
 class Topic(models.Model):
     subject=models.ForeignKey(Subject,on_delete=models.CASCADE,related_name="topics")
     title=models.CharField(max_length=200)
@@ -32,6 +38,38 @@ class Topic(models.Model):
         ordering=["subject","display_order","title"]
         constraints=[models.UniqueConstraint(fields=["subject","slug"],name="unique_topic_slug_per_subject")]
     def __str__(self): return self.title
+
+
+class StudyFocus(models.Model):
+    class Mode(models.TextChoices):
+        NORMAL = "normal", "Normal — optional activities available"
+        LIGHT = "light", "Light — quick activity emphasis"
+        PAUSED = "paused", "Pause extras — class work comes first"
+
+    mode = models.CharField(max_length=12, choices=Mode.choices, default=Mode.NORMAL)
+    title = models.CharField(max_length=160, default="Study at your own pace")
+    message = models.TextField(
+        blank=True,
+        default="Optional study activities are here when useful. There are no quotas, streaks, or penalties for taking a break.",
+        help_text="Learner-facing guidance. Keep it supportive and never use guilt or compulsory targets.",
+    )
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        verbose_name = "study focus and workload guidance"
+        verbose_name_plural = "study focus and workload guidance"
+
+    def save(self, *args, **kwargs):
+        self.pk = 1
+        super().save(*args, **kwargs)
+
+    @classmethod
+    def current(cls):
+        focus, _ = cls.objects.get_or_create(pk=1)
+        return focus
+
+    def __str__(self):
+        return self.title
 
 
 class StudyResource(models.Model):
