@@ -38,7 +38,7 @@ This register reconciles the handoff ZIP v0.1 with the current `main` branch. It
 | Area | Current state | Required evidence / owner input |
 |---|---|---|
 | Registration and eligibility | Invite-code cohort enrollment, closed/rotated code handling, server-side cohort gates, duplicate-email rejection and same-cohort directory privacy have automated coverage. | Manually test deployed registration, invite rotation, existing-member access and profile opt-in. Decide whether additional identity/email verification is needed; current code is not identity proof. |
-| Password recovery | Token reset flow, neutral unknown-email response and automated tests. | Configure production SMTP, sender identity and verify actual delivery/recovery end-to-end. |
+| Password recovery | Token reset flow, neutral unknown-email response, automated tests and optional Django Anymail/Resend REST API backend. | Render Free blocks outbound SMTP ports 465/587; configure a verified sender/domain and API key for HTTPS email API (or choose a paid hosting/SMTP route). Verify actual delivery and recovery end-to-end. |
 | Role separation | Learner/reviewer boundaries and superuser-only Admin access, including Axes login records, have automated tests. | Confirmed green through commit `95a4c36`; manually test owner, ordinary reviewer and eligible student workflows, including direct Admin URLs and private records. |
 | Question review/provenance | Review queue, decision audit, origin categories and immutable attempt snapshots. | Validate source evidence and reviewer UX with a small real batch; never invent past-paper provenance. |
 | Resources and rights | Source/access and rights metadata; restricted/unknown content blocked from publication. | Owner/reviewer must independently verify rights, access restrictions and source attribution. Physical items can be catalogued without scans. |
@@ -48,7 +48,7 @@ This register reconciles the handoff ZIP v0.1 with the current `main` branch. It
 | Workload controls | Normal, Light and Pause Extras modes; pause does not block self-directed study. | Verify deployed/mobile behavior and retain the no-pressure design. |
 | Admin usability | Standard Django Admin with owner-only data access and controlled publication actions. | Test owner bootstrap, cohort/invite configuration, content entry, moderation/audit and suspension; narrow-screen Admin usability remains unverified. |
 | Visual and Android acceptance | Shared design system applied progressively; dashboard has a new section/card layout and automated template/navigation checks. | Audit every learner/reviewer screen, then manually test narrow Android widths, keyboard/focus, readability, empty/error states and complete registration→practice→review→contribution journey. |
-| Database and resilience | Tracked migrations, migration checks, health route and documented recovery procedure. | Verify Render deployment, persistent DB, backup creation and restore from a real backup. For an existing unmigrated DB, inspect/backup first; use `--fake-initial` only if schema exactly matches. |
+| Database and resilience | Tracked migrations, migration checks, health route and documented recovery procedure. | Supabase Free is 500 MB, may pause after a week of low activity, and has no automatic daily backups. Set up off-platform CLI exports and test restore; verify Render deployment and DB persistence. For an existing unmigrated DB, inspect/backup first; use `--fake-initial` only if schema exactly matches. |
 | Pilot content and rights | Workflow supports owner/reviewer-approved content; no unreviewed item should appear authoritative. | Owner-approved starter topic, question batch, explanations, source details and redistribution permissions required. |
 | Security / abuse protection | Django Axes login throttling, sensitive log owner-only access, rolling failure expiry, secure cookies, HTTPS redirect, one-year HSTS, security headers, CodeQL and Dependabot are configured. | CI and CodeQL must pass; staging must verify five-failure lockout, username-only lockout and owner unlock/recovery, headers, HTTPS and HSTS. Production startup now refuses missing or development-fallback SECRET_KEY. Review Dependabot PRs before merging. |\n| Production configuration | Render Blueprint and HTTPS/session/CSRF/HSTS security flags documented. | Set production invite secret, confirm HTTPS and environment values, run Axes and app migrations safely, verify SMTP and monitoring. |
 
@@ -63,7 +63,7 @@ This register reconciles the handoff ZIP v0.1 with the current `main` branch. It
 
 1. Named academic reviewers and final reviewer powers/roster.
 2. Resource uploads remain out of pilot scope unless storage, rights and persistence are explicitly approved.
-3. Production password-reset email provider and verified delivery.
+3. Production email sender/domain and API key; Resend REST API is supported for Render Free, but owner must configure sender/domain verification and actual delivery.
 4. Approved teaching sequence, NMCN source, question provenance and redistribution rights.
 5. Final discussion moderation, attribution and report/correction policy.
 
@@ -121,3 +121,12 @@ The owner approved the cohort invite-code approach, no Telegram integration (Wha
 - Added automated landing-page assertions for track names, invite/login paths, privacy/pressure principles, academic review and disclaimer. Registration/login received the previous mobile-first hierarchy and form spacing pass.
 - Commits: `dbc810f` (landing page), `210ae7f` (styles), `baa9c38` (landing acceptance test).
 - Automated workflows are currently queued/in progress for the newest commits; not yet certified green. Real public/account journey and Android screen testing remain required.
+
+## Free-tier deployment constraints verified (2026-12-19)
+
+- Render Free web services spin down after 15 minutes idle and can take about a minute to wake. They have no shell/SSH or one-off job support; UptimeRobot cannot remove cold starts or guarantee availability.
+- Render Free blocks SMTP ports 465/587; port 25 is blocked for all plans. Production Django password recovery on Free hosting must use a provider HTTPS REST API, or the hosting/email plan must change.
+- Django Anymail with Resend REST API support is now installed/configured as an optional path: setting RESEND_API_KEY selects anymail.backends.resend.EmailBackend; without it, configured SMTP remains supported, local development uses console email, and production without credentials uses a dummy backend to avoid leaking reset tokens in logs. Provider and sender verification are still owner/deployment tasks.
+- Resend currently lists a free transactional allowance of 3,000 emails/month, capped at 100/day; verify current provider terms, sender/domain verification and actual delivery before launch.
+- Supabase Free has 500 MB DB storage, may pause after a week of low activity, and does not include automatic daily backups. Backups must be manually exported off-platform and restore-tested.
+- Official references are recorded in docs/DATABASE_MIGRATION_RUNBOOK.md. These constraints are operational release gates, not reasons to pretend free-tier hosting is production-grade.
