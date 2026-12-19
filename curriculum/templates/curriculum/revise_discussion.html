@@ -1,0 +1,6 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Revise discussion contribution · RN Collective</title></head>
+<body><main style="max-width:760px;margin:2rem auto;padding:0 1rem;font-family:system-ui,sans-serif">
+<h1>Revise your discussion contribution</h1><p><strong>Reviewer feedback:</strong> {{ post.review_note }}</p><p>Revisions are sent back to the review queue and remain hidden from classmates until approved.</p>
+<form method="post">{% csrf_token %}{% if not post.parent_id %}<label for="title">Question title</label><input id="title" name="title" maxlength="180" required value="{{ post.title }}" style="display:block;width:100%;box-sizing:border-box">{% endif %}<label for="body">Question or reply</label><textarea id="body" name="body" maxlength="5000" rows="6" required style="display:block;width:100%;box-sizing:border-box">{{ post.body }}</textarea><button type="submit">Resubmit for review</button></form>
+<p><a href="{% url 'curriculum:my_discussions' %}">Back to my submissions</a></p></main></body></html>
