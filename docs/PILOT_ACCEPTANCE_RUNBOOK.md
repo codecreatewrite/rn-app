@@ -9,7 +9,7 @@ This manual runbook supplements automated Django tests and the acceptance criter
 - Verify migrations complete and /health/ returns healthy.
 - Create exactly one active Cohort for the intended class.
 - Use approved, non-copyright-infringing sample questions and resources only.
-- Create one owner superuser and one named Content Reviewer account. Reviewers should not receive staff/superuser privileges unless separately justified.
+- After production migrations, provision the owner against the deployed database/environment using the documented interactive `python manage.py bootstrap_admin --username OWNER_USERNAME --email OWNER_EMAIL` command. Verify sign-in at `/admin/`; do not accidentally create the account against local SQLite or another database.\n- Create one named Content Reviewer account. Reviewers should not receive staff/superuser privileges unless separately justified.
 - Keep invite secrets, SMTP passwords, database credentials and reset links out of screenshots, chat logs and public issue reports.
 
 ## 1. Owner / superuser setup
