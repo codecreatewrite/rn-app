@@ -169,5 +169,12 @@ These are separate draft PRs, intentionally kept unmerged and undeployed while C
 - PR #29 was closed as superseded; its main-based dependency update had 223 tests green but did not validate all candidate UI/owner changes. PR #31 is the preferred full-stack check.
 - The remaining visible Django Axes W006 warning and login-throttling owner choice remain open release gates. No change was made to current username-only lockout behavior.
 
+## Production hosting snapshot — 2026-12-20 09:11 UTC
+
+- Read-only Render service inspection confirms service `rn-collective-app` is Free plan, Frankfurt, connected to `codecreatewrite/rn-app` branch `main`, auto-deploy on commit, health path configured as `/health/`. Latest deploy reports `live` at commit `7b73c7449ab9133d26d1cde22f11173f7c549e53`. This is the current baseline; no candidate PR has been deployed.
+- Render environment key-name audit (values not read or exposed) shows `DATABASE_URL`, Django secret/host/debug/HTTPS cookie/HSTS settings and class invite key are present. No `RESEND_API_KEY`, `DJANGO_DEFAULT_FROM_EMAIL`, or SMTP variables were listed, so production password-recovery email is not configured yet. Keep this a pilot gate; the dummy backend avoids token leakage but cannot deliver mail.
+- Render service auto-deploys main, so merging a PR into main triggers production deployment. Do not merge/deploy the candidate stack until the owner acceptance and release gates are deliberately closed.
+- Public health endpoint could not be independently fetched through the available browser probe in this check; Render's deployment state is not a substitute for a real external HTTP/health probe.
+
 ## Current evidence boundary
 Shared CSS and dashboard section/card redesign exist, with CI and template-level automated checks. This is not equivalent to a complete screen-by-screen audit or real Android, assistive-technology, production or cross-role acceptance. Keep those release gates open until evidence above is recorded.
