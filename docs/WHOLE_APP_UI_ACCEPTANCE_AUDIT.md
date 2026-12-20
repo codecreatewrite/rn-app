@@ -162,5 +162,12 @@ These are separate draft PRs, intentionally kept unmerged and undeployed while C
 - Owner login-throttling decision brief `docs/OWNER_DECISION_LOGIN_THROTTLING.md` now lays out four approaches and recommends stronger protection before pilot; no config change was made. The username-only Axes W006 risk remains open and requires an owner/operator choice plus proxy-boundary verification.
 - Original handoff ZIP acceptance criteria still govern. Green automated checks do not close owner Android visual/accessibility, full learner/reviewer/admin journeys, production password-recovery email, backup/restore, content source/rights, moderation owner, reviewer roster or pilot approval.
 
+## Validation update — integrated bootstrap stack
+
+- PR #30 exact head `b161316f72df29c6547488641aee3ee4d807b06d` now fully green: Django CI **249 tests passed**, Django checks/fresh migration validation and CodeQL (runs `50605708542`, `50605708602`, `50605708543`). This remains a draft stack; no merge/deploy.
+- PR #31 stacks the compatible non-Django dependency updates onto PR #30 so the full app is tested under the updated package set. Exact head `4b52cd0e0e6df5a3a00a28b445e1ee83b9d0af26`; checks are queued and not yet concluded.
+- PR #29 was closed as superseded; its main-based dependency update had 223 tests green but did not validate all candidate UI/owner changes. PR #31 is the preferred full-stack check.
+- The remaining visible Django Axes W006 warning and login-throttling owner choice remain open release gates. No change was made to current username-only lockout behavior.
+
 ## Current evidence boundary
 Shared CSS and dashboard section/card redesign exist, with CI and template-level automated checks. This is not equivalent to a complete screen-by-screen audit or real Android, assistive-technology, production or cross-role acceptance. Keep those release gates open until evidence above is recorded.
