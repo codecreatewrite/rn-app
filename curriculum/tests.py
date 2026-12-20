@@ -21,6 +21,23 @@ class CurriculumModelTests(TestCase):
         self.assertEqual(self.subject.topics.count(), 1)
         self.assertEqual(list(self.topic.tracks.all()), [self.track])
 
+    def test_admin_topic_form_defaults_empty_track_selection_to_canonical_subject_track(self):
+        from curriculum.admin import TopicAdminForm
+        form = TopicAdminForm(data={
+            "subject": self.subject.pk,
+            "title": "Admin-created topic",
+            "slug": "admin-created-topic",
+            "summary": "",
+            "learning_objectives": "",
+            "estimated_minutes": 15,
+            "display_order": 0,
+            "is_published": False,
+            "tracks": [],
+        })
+        self.assertTrue(form.is_valid(), form.errors)
+        topic = form.save()
+        self.assertEqual(list(topic.tracks.all()), [self.track])
+
     def test_topic_is_unpublished_by_default(self):
         self.assertFalse(self.topic.is_published)
 
