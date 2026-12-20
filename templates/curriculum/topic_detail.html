@@ -2,15 +2,15 @@
 {% block title %}{{ topic.title }} · RN Collective{% endblock %}
 {% block content %}
 <main class="page topic-detail-page">
-  <p class="eyebrow breadcrumb"><a href="{% url 'curriculum:track_list' %}">Study tracks</a> / <a href="{% url 'curriculum:subject_detail' topic.subject.track.slug topic.subject.slug %}">{{ topic.subject.name }}</a></p>
+  <p class="eyebrow breadcrumb"><a href="{% url 'curriculum:track_list' %}">Study tracks</a> / <a href="{% url 'curriculum:subject_detail' track.slug topic.subject.slug %}">{{ topic.subject.name }}</a></p>
   <section class="intro topic-intro topic-study-hero">
     <p class="eyebrow">Topic study guide</p>
     <h1>{{ topic.title }}</h1>
     <p class="muted">Estimated study time: {{ topic.estimated_minutes }} minutes · Flexible guide, not a limit</p>
     <p>Start with the overview and objectives, then use the reviewed practice questions and resources available for this topic.</p>
     <div class="actions topic-primary-actions">
-      <a class="button" href="{% url 'questions:topic_quiz' topic.subject.track.slug topic.subject.slug topic.slug %}">Practice reviewed questions</a>
-      <a class="button secondary" href="{% url 'curriculum:topic_discussion' topic.subject.track.slug topic.subject.slug topic.slug %}">Open topic discussion</a>
+      <a class="button" href="{% url 'questions:topic_quiz' track.slug topic.subject.slug topic.slug %}">Practice reviewed questions</a>
+      <a class="button secondary" href="{% url 'curriculum:topic_discussion' track.slug topic.subject.slug topic.slug %}">Open topic discussion</a>
     </div>
   </section>
   {% if topic.summary %}
@@ -26,8 +26,8 @@
     <div class="actions"><a class="button secondary" href="{% url 'questions:contribute_question' %}">Contribute a practice question</a><a class="button secondary" href="{% url 'curriculum:contribute_resource' %}">Share notes or a resource</a></div>
   </section>
   <nav aria-label="Topic navigation" class="topic-navigation topic-navigation-panel">
-    {% if previous_topic %}<a class="topic-nav-link" href="{% url 'curriculum:topic_detail' topic.subject.track.slug topic.subject.slug previous_topic.slug %}><span class="muted">Previous topic</span><strong>← {{ previous_topic.title }}</strong></a>{% else %}<span class="topic-nav-link muted">This is the first published topic in this subject.</span>{% endif %}
-    {% if next_topic %}<a class="topic-nav-link next-topic" href="{% url 'curriculum:topic_detail' topic.subject.track.slug topic.subject.slug next_topic.slug %}><span class="muted">Next topic</span><strong>{{ next_topic.title }} →</strong></a>{% else %}<span class="topic-nav-link muted">You have reached the end of the published topics.</span>{% endif %}
+    {% if previous_topic %}<a class="topic-nav-link" href="{% url 'curriculum:topic_detail' track.slug topic.subject.slug previous_topic.slug %}><span class="muted">Previous topic</span><strong>← {{ previous_topic.title }}</strong></a>{% else %}<span class="topic-nav-link muted">This is the first published topic in this subject.</span>{% endif %}
+    {% if next_topic %}<a class="topic-nav-link next-topic" href="{% url 'curriculum:topic_detail' track.slug topic.subject.slug next_topic.slug %}><span class="muted">Next topic</span><strong>{{ next_topic.title }} →</strong></a>{% else %}<span class="topic-nav-link muted">You have reached the end of the published topics.</span>{% endif %}
   </nav>
 </main>
 {% endblock %}
