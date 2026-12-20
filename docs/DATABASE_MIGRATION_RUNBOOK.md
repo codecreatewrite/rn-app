@@ -25,6 +25,19 @@ python manage.py check
 
 Then create the owner account with bootstrap_admin, configure the cohort/invite secret, and walk through the pilot acceptance runbook.
 
+## 3. Production owner bootstrap on Render Free
+
+Render Free web services do not offer shell/SSH or one-off jobs. For the owner account, use the project's secure management command from a trusted local terminal connected to the live Supabase database. This is a one-time controlled database operation, not a public web bootstrap route.
+
+- First verify the Render deploy is live on the exact commit checked out locally and deploy logs confirm its migrations completed.
+- Use Supabase Dashboard → **Connect** to copy the exact database connection string. Choose Session pooler for IPv4-compatible interactive access, or Direct connection if the local network supports IPv6. Do not use transaction pooler for this management task and do not construct the pooler hostname/username manually.
+- Keep `DATABASE_URL` and the Render `DJANGO_SECRET_KEY` in a private local environment file outside the repository with restrictive permissions. Load it into the shell, use the exact deployed source commit, and set the production Django settings values to match Render.
+- Before writing, run `python manage.py check`, `python manage.py showmigrations accounts curriculum questions practice review`, and a safe connection-identity check that prints only the DB host, database name and username—not the password or full URL. Compare these with Supabase Connect details and stop if uncertain.
+- Run `python manage.py bootstrap_admin --username OWNER_USERNAME --email OWNER_EMAIL`. The password is entered through the command's hidden interactive prompt; never pass it as an argument, environment variable, or chat message.
+- Sign in to the live `/admin/` route to verify. Keep the environment file private or remove it securely after use.
+
+Detailed commands and environment-file guidance are in README → **Creating the production owner on Render Free**. This procedure avoids depending on a paid Render Shell and avoids creating an admin in local SQLite by mistake.
+
 ## 3. One-time adoption of a pre-migration database
 
 Earlier app versions may have created custom-app tables using Django's unmigrated-app sync behavior, before the project tracked initial migration files. Do not run an ordinary first migration against such a database until its schema is checked: Django may try to create tables that already exist.
