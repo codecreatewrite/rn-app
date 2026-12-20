@@ -58,9 +58,14 @@ class LoginIPRateLimitMiddleware:
         if client_ip is None:
             return self._unavailable()
 
-        now = timezone.now()
         window_seconds = int(getattr(settings, "RN_LOGIN_RATE_LIMIT_WINDOW_SECONDS", 600))
         max_hits = int(getattr(settings, "RN_LOGIN_RATE_LIMIT_IP_MAX_HITS", 20))
+        # Bad operator configuration must not cause division errors or silently
+        # turn every login into a rate-limit response.
+        if window_seconds < 60 or max_hits < 1:
+            return self._unavailable()
+
+        now = timezone.now()
         window_number = math.floor(now.timestamp() / window_seconds)
         window_start = timezone.datetime.fromtimestamp(
             window_number * window_seconds, tz=now.tzinfo
