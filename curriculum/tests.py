@@ -93,6 +93,16 @@ class TopicReviewStateModelTests(TestCase):
         self.assertFalse(topic.is_published)
         self.assertEqual(topic.review_status, Topic.ReviewStatus.CORRECTION)
 
+    def test_explicit_unpublish_moves_topic_to_correction_state(self):
+        topic = Topic.objects.create(
+            subject=self.subject, title="Previously approved", slug="previously-approved",
+            is_published=True,
+        )
+        topic.is_published = False
+        topic.save()
+        self.assertFalse(topic.is_published)
+        self.assertEqual(topic.review_status, Topic.ReviewStatus.CORRECTION)
+
     def test_published_review_state_sets_publication_flag(self):
         topic = Topic.objects.create(
             subject=self.subject, title="Approved topic", slug="approved-topic",
