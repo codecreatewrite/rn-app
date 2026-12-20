@@ -24,6 +24,7 @@
     {% endif %}
   </section>
 
+  <section class="dashboard-focus-grid" aria-label="Current class and optional study focus">
   <section class="panel current-class-focus" aria-labelledby="current-class-focus-heading">
     <p class="eyebrow">Owner-confirmed current class focus</p>
     <h2 id="current-class-focus-heading">Current class topic</h2>
@@ -61,6 +62,8 @@
     {% endif %}
   </section>
 
+  </section>
+
   <section aria-label="Current study workload guidance" class="panel dashboard-guidance">
     <p class="eyebrow">Class workload guidance</p>
     <h2>{{ study_focus.title }}</h2>
@@ -94,9 +97,9 @@
     {% else %}<div class="card"><p>No published subjects are available yet.</p></div>{% endif %}
   </section>
 
-  <section class="dashboard-section">
-    <h2>Topics to explore next</h2>
-    <p class="muted">Optional suggestions from published topics you haven't practiced in a completed session. You can choose any topic or ignore these suggestions.</p>
+  <details class="dashboard-section dashboard-more-topics">
+    <summary><strong>Topics to explore next</strong><span class="muted"> Optional suggestions · open when you want more choices</span></summary>
+    <p class="muted">Suggestions from published topics you haven't practiced in a completed session. You can choose any topic or ignore these suggestions.</p>
     {% if suggested_topics %}
       <div class="grid">{% for topic in suggested_topics %}
         <article class="card">
@@ -107,7 +110,7 @@
         </article>
       {% endfor %}</div>
     {% else %}<div class="card"><p>No suggested topics right now. You may have practiced all published topics, or content may still be under review.</p></div>{% endif %}
-  </section>
+  </details>
 
   <section id="continue-study" class="dashboard-section">
     <h2>Continue studying</h2>
