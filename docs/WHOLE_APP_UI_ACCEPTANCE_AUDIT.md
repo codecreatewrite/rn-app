@@ -149,7 +149,7 @@ These are separate draft PRs, intentionally kept unmerged and undeployed while C
 
 ## Dependency candidate validation — final status update
 
-- Draft PR #29 (`03eace5d29aa627df930fa2e9759ce20e48ff33d`) now has exact-head checks all green: Django CI **246 tests passed** (run `50604922753`), Django checks/fresh migration validation success (run `50604922709`), and CodeQL success (run `50604922773`). It remains an unmerged main-based dependency-only candidate; package release-note/security review and owner merge acceptance are still needed.
+- Draft PR #29 (`03eace5d29aa627df930fa2e9759ce20e48ff33d`) now has exact-head checks all green: Django CI **223 tests passed** (run `50604922753`), Django checks/fresh migration validation success (run `50604922709`), and CodeQL success (run `50604922773`). It remains an unmerged main-based dependency-only candidate; package release-note/security review and owner merge acceptance are still needed.
 - Draft PR #23 latest head `45b72736b7b200f406bba06745fb03c6b91f51c0` has exact-head Django CI, Django checks and CodeQL all green (runs `50605262647`, `50605262663`, `50605262671`). This remains the consolidated UI candidate, not a live release.
 - PR #28 exact-head validation remains green (247 tests, checks/fresh migrations and CodeQL); the report's earlier 246-test note is the UI candidate baseline, not PR #28's 247-test bootstrap-guard candidate.
 - The original handoff acceptance checklist is still the controlling end-to-end definition: role journeys, content/provenance/rights, privacy, workload settings, backup/restore, health checks and pilot evidence cannot be replaced by CI-only sign-off.
