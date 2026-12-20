@@ -60,6 +60,12 @@ class ReviewerPermissionAndWorkflowTests(TestCase):
         admin_response = self.client.get("/admin/")
         self.assertNotEqual(admin_response.status_code, 200)
 
+    def test_topic_publication_is_readonly_in_admin_and_uses_review_queue_action(self):
+        from curriculum.admin import TopicAdmin
+        self.assertIn("is_published", TopicAdmin.readonly_fields)
+        self.assertIn("review_status", TopicAdmin.readonly_fields)
+        self.assertIn("submit_topics_for_review", TopicAdmin.actions)
+
     def test_reviewer_cannot_manage_curriculum_or_users_in_django_admin(self):
         self.client.force_login(self.reviewer)
         for url in ("/admin/curriculum/track/", "/admin/curriculum/topic/", "/admin/accounts/user/", "/admin/accounts/cohort/"):
