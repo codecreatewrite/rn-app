@@ -167,7 +167,7 @@ These are separate draft PRs, intentionally kept unmerged and undeployed while C
 - PR #30 exact head `b161316f72df29c6547488641aee3ee4d807b06d` now fully green: Django CI **249 tests passed**, Django checks/fresh migration validation and CodeQL (runs `50605708542`, `50605708602`, `50605708543`). This remains a draft stack; no merge/deploy.
 - PR #31 stacks the compatible non-Django dependency updates onto PR #30 so the full app is tested under the updated package set. Exact head `4b52cd0e0e6df5a3a00a28b445e1ee83b9d0af26`; checks are queued and not yet concluded.
 - PR #29 was closed as superseded; its main-based dependency update had 223 tests green but did not validate all candidate UI/owner changes. PR #31 is the preferred full-stack check.
-- The remaining visible Django Axes W006 warning and login-throttling owner choice remain open release gates. No change was made to current username-only lockout behavior.
+- The remaining visible Django Axes W006 warning and login-throttling owner choice remain open release gates. No change was made to current username-only lockout behavior. The consolidated owner decision register `docs/OWNER_PILOT_DECISION_REGISTER.md` captures reviewer roster, academic content authority, moderation, production email, security, ownership/domain, backup/restore, monitoring and pilot go/no-go decisions.
 
 ## Production hosting snapshot — 2026-12-20 09:11 UTC
 
