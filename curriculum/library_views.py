@@ -11,15 +11,15 @@ def study_library(request):
     topics = Topic.objects.filter(
         is_published=True,
         subject__is_active=True,
-        subject__track__is_active=True,
-    ).select_related("subject", "subject__track")
+        tracks__is_active=True,
+    ).select_related("subject", "subject__track").prefetch_related("tracks").distinct()
 
     resources = StudyResource.objects.filter(
         status=StudyResource.Status.PUBLISHED,
         topic__is_published=True,
         topic__subject__is_active=True,
-        topic__subject__track__is_active=True,
-    ).select_related("topic", "topic__subject", "topic__subject__track")
+        topic__tracks__is_active=True,
+    ).select_related("topic", "topic__subject", "topic__subject__track").prefetch_related("topic__tracks").distinct()
 
     if query:
         topic_match = (
@@ -27,14 +27,14 @@ def study_library(request):
             | Q(summary__icontains=query)
             | Q(learning_objectives__icontains=query)
             | Q(subject__name__icontains=query)
-            | Q(subject__track__name__icontains=query)
+            | Q(tracks__name__icontains=query)
         )
         resource_match = (
             Q(title__icontains=query)
             | Q(description__icontains=query)
             | Q(topic__title__icontains=query)
             | Q(topic__subject__name__icontains=query)
-            | Q(topic__subject__track__name__icontains=query)
+            | Q(topic__tracks__name__icontains=query)
         )
         topics = topics.filter(topic_match)
         resources = resources.filter(resource_match)
