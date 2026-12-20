@@ -107,7 +107,7 @@ class PublicEntryAndRecoveryUIAcceptanceTests(TestCase):
         profile = self.client.get(reverse("accounts:profile"))
         directory = self.client.get(reverse("accounts:member_directory"))
         self.assertEqual(profile.status_code, 200)
-        self.assertContains(profile, "profile-privacy-note")
+        self.assertContains(profile, "Your display name and short bio appear only when you turn on directory visibility.")
         self.assertContains(profile, "Show my profile in the class directory")
         self.assertEqual(directory.status_code, 200)
         self.assertNotContains(directory, "Directory learner")
