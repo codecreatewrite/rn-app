@@ -424,6 +424,23 @@ class CurrentClassFocusDashboardTests(TestCase):
         self.assertContains(response, "Open current class topic")
         self.assertContains(response, "A useful next step · optional")
 
+    def test_dashboard_current_class_focus_uses_shared_topic_membership_not_canonical_subject_track(self):
+        exam_track = Track.objects.create(name="NMCN Preparation", slug="nmcn-prep")
+        exam_subject = Subject.objects.create(track=exam_track, name="Shared Subject", slug="shared-subject")
+        shared_topic = Topic.objects.create(
+            subject=exam_subject, title="Shared class topic", slug="shared-class-topic",
+            summary="Shared from the canonical exam topic.", is_published=True,
+        )
+        shared_topic.tracks.add(self.track)
+        focus = StudyFocus.current()
+        focus.current_class_topic = shared_topic
+        focus.save()
+        self.client.force_login(self.member)
+        response = self.client.get(reverse("dashboard"))
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Shared class topic")
+        self.assertContains(response, reverse("curriculum:topic_detail", args=[self.track.slug, exam_subject.slug, shared_topic.slug]))
+
     def test_dashboard_hides_current_class_topic_when_unpublished_or_track_not_designated(self):
         self.topic.is_published = False
         self.topic.save()
