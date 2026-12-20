@@ -18,7 +18,7 @@
   <section class="library-results library-topic-results" aria-label="Published topics">
     <h2>Topics</h2>
     {% if topics %}<div class="grid">{% for topic in topics %}
-      <article class="card library-item-card"><p class="eyebrow">{{ topic.subject.track.name }} · {{ topic.subject.name }}</p><h3>{{ topic.title }}</h3>{% if topic.summary %}<p>{{ topic.summary }}</p>{% endif %}<a class="button secondary" href="{% url 'curriculum:topic_detail' topic.subject.track.slug topic.subject.slug topic.slug %}">Open topic</a></article>
+      <article class="card library-item-card"><p class="eyebrow">{{ topic.primary_track.name }} · {{ topic.subject.name }}</p><h3>{{ topic.title }}</h3>{% if topic.summary %}<p>{{ topic.summary }}</p>{% endif %}<a class="button secondary" href="{% url 'curriculum:topic_detail' topic.primary_track.slug topic.subject.slug topic.slug %}">Open topic</a></article>
     {% endfor %}</div>{% else %}<div class="card library-empty" role="status"><p>No published topics match these filters. Try a broader search or clear the filters.</p></div>{% endif %}
   </section>
   <section class="library-results library-resource-results" aria-label="Reviewed resources">
@@ -28,7 +28,7 @@
         <p class="eyebrow">{{ resource.get_resource_type_display }}</p>
         <h3><a href="{{ resource.resource_url }}" target="_blank" rel="noopener noreferrer">{{ resource.title }}</a></h3>
         <p>{{ resource.description }}</p>
-        <p><small>Topic: {{ resource.topic.title }} · {{ resource.topic.subject.name }} · {{ resource.topic.subject.track.name }}</small></p>
+        <p><small>Topic: {{ resource.topic.title }} · {{ resource.topic.subject.name }} · {{ resource.topic.primary_track.name }}</small></p>
         {% if resource.provenance %}
           <details><summary>Source and sharing details</summary>
             <dl><dt>Author / organisation</dt><dd>{{ resource.provenance.author_or_organisation|default:"Not supplied" }}</dd>
