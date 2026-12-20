@@ -1,6 +1,7 @@
 from django.contrib import admin, messages
 from django import forms
 from django.core.exceptions import ValidationError
+from django.utils import timezone
 from accounts.admin_permissions import SuperuserOnlyAdminMixin
 from .models import Track, Subject, Topic
 
@@ -81,7 +82,7 @@ class TopicAdmin(SuperuserOnlyAdminMixin, admin.ModelAdmin):
             review_status__in=[Topic.ReviewStatus.DRAFT, Topic.ReviewStatus.CORRECTION],
             is_published=False,
         )
-        count = eligible.update(review_status=Topic.ReviewStatus.REVIEW)
+        count = eligible.update(review_status=Topic.ReviewStatus.REVIEW, updated_at=timezone.now())
         self.message_user(
             request,
             f"{count} topic(s) sent to academic review; they remain unpublished until approved.",
