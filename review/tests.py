@@ -77,9 +77,13 @@ class ReviewerPermissionAndWorkflowTests(TestCase):
 
     def test_reviewer_queue_renders_review_context_and_separate_decision_forms(self):
         self.client.force_login(self.reviewer)
+        topic = self.make_topic_for_review()
         response = self.client.get(reverse("review:dashboard"))
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "Academic moderation")
+        self.assertContains(response, "Learning topics awaiting academic review")
+        self.assertContains(response, topic.title)
+        self.assertContains(response, topic.source_title)
         self.assertContains(response, "Questions awaiting review")
         self.assertContains(response, "Resources awaiting review")
         self.assertContains(response, "Topic discussion awaiting review")
