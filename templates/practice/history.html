@@ -15,7 +15,7 @@
     <div class="grid history-grid">
       {% for session in sessions %}
         <article class="card history-session history-session-card">
-          <p class="eyebrow">{{ session.topic.subject.name }} · {{ session.topic.subject.track.name }}</p>
+          <p class="eyebrow">{{ session.topic.subject.name }} · {{ session.topic.primary_track.name }}</p>
           <h2>{{ session.topic.title }}</h2>
           <p class="muted">{{ session.started_at|date:"M j, Y · H:i" }}</p>
           <p><strong>Result:</strong> {{ session.score }} / {{ session.question_count }} ({{ session.percentage }}%)</p>
@@ -24,7 +24,7 @@
           {% if session.status == "completed" %}
             <a class="button secondary" href="{% url 'practice:session_review' session.pk %}">Review answers and explanations</a>
           {% elif session.status == "in_progress" %}
-            <a class="button" href="{% url 'questions:topic_quiz' session.topic.subject.track.slug session.topic.subject.slug session.topic.slug %}?session={{ session.pk }}">Resume practice</a>
+            <a class="button" href="{% url 'questions:topic_quiz' session.topic.primary_track.slug session.topic.subject.slug session.topic.slug %}?session={{ session.pk }}">Resume practice</a>
           {% endif %}
         </article>
       {% endfor %}
