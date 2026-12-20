@@ -19,6 +19,15 @@
   {% if objectives %}
     <section class="panel topic-content-panel"><p class="eyebrow">What you should work toward</p><h2>Learning objectives</h2><ul class="objective-list">{% for objective in objectives %}<li>{{ objective }}</li>{% endfor %}</ul></section>
   {% endif %}
+  {% if topic.source_title or topic.source_url %}
+    <section class="panel topic-source-panel" aria-label="Topic source and provenance">
+      <p class="eyebrow">Academic reference</p><h2>Source and context</h2>
+      <p><strong>{{ topic.source_title|default:"Source link" }}</strong>{% if topic.source_organization %} · {{ topic.source_organization }}{% endif %}{% if topic.source_edition %} · {{ topic.source_edition }}{% endif %}{% if topic.source_year %} · {{ topic.source_year }}{% endif %}{% if topic.source_page %} · {{ topic.source_page }}{% endif %}</p>
+      {% if topic.source_notes %}<p>{{ topic.source_notes|linebreaks }}</p>{% endif %}
+      <p class="muted">Content origin: {{ topic.get_origin_display }} · Reviewed and approved for this track</p>
+      {% if topic.source_url %}<p><a href="{{ topic.source_url }}" target="_blank" rel="noopener noreferrer">Open source reference</a></p>{% endif %}
+    </section>
+  {% endif %}
   {% include "curriculum/topic_resources.html" %}
   <section class="panel contribution-panel topic-contribution-cta">
     <p class="eyebrow">Learn together</p><h2>Contribute to class learning</h2>
