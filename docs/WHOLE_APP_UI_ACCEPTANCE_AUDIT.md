@@ -100,11 +100,14 @@ These are separate draft PRs, intentionally kept unmerged and undeployed while C
 | Cohort community, discussion and directory | Moderated topic discussion/replies, private submission tracker, noticeboard, opt-in directory and eligibility-help screen | [#16](https://github.com/codecreatewrite/rn-app/pull/16) | Head `56690ff524a9ee9cad012e389e5eced51280d872`: Django checks **success**; Django CI and CodeQL still running | Draft; discussion/report/revision and same-cohort opt-in acceptance still required |
 | Study track, subject and topic navigation | Track cards, subject progress/activity, topic study hero/objectives/resource disclosures, previous-next flow | [#17](https://github.com/codecreatewrite/rn-app/pull/17) | Head `d7588cdf6b4f7dd3f13f3cdc74c0221d65b7b6d7`: workflows queued at audit update | Draft; full navigation and narrow-screen content acceptance required |
 
-\n### Shared follow-up for every UI pass
+\n
+| Global shell accessibility and responsive navigation | Skip-to-content link, stable focus target, notification region, keyboard nav focus, high contrast and mobile scroll affordance | [#19](https://github.com/codecreatewrite/rn-app/pull/19) | Head `6cebb303d24974f1820226ee332a07a7c906d9c6`; workflow run/check data not yet returned by GitHub at audit update | Draft; CI must be confirmed and keyboard/screen-reader/high-contrast/reduced-motion acceptance remains |
+
+### Shared follow-up for every UI pass
 - Review the full diff for accidental behavior changes, malformed markup, unsafe external-link behavior and class-hook/test coupling.
 - Verify success, validation, empty, unavailable, denied and failure states.
 - Inspect real Android Chrome at 320–360, 390–430 CSS px and landscape; test keyboard, back navigation, long content and slow network.
-- Spot-check keyboard focus and screen-reader labels, errors, fieldsets, status and live feedback.
+- Spot-check keyboard focus and screen-reader labels, errors, fieldsets, status and live feedback. Verify skip navigation and focus target; test high contrast and reduced motion.
 - Run learner, reviewer and owner/admin journeys with role-specific accounts; attempt private URL access across roles.
 - Keep each PR draft and do not deploy until code review, CI, owner approval and relevant acceptance evidence are satisfied.
 
