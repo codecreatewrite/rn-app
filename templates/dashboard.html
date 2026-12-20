@@ -49,7 +49,7 @@
         <h2>{{ topic.title }}</h2>
         <p>{{ topic.subject.name }} · about {{ topic.estimated_minutes }} minutes (a flexible guide)</p>
         <p>{{ topic.summary|default:"Start with a short practice session, then review the explanations at your own pace." }}</p>
-        <div class="actions"><a class="button" href="{% url 'questions:topic_quiz' topic.subject.track.slug topic.subject.slug topic.slug %}">Start this practice</a><a class="button secondary" href="{% url 'curriculum:track_list' %}">Choose another topic</a></div>
+        <div class="actions"><a class="button" href="{% url 'questions:topic_quiz' topic.primary_track.slug topic.subject.slug topic.slug %}">Start this practice</a><a class="button secondary" href="{% url 'curriculum:track_list' %}">Choose another topic</a></div>
       {% endwith %}
     {% elif study_focus.mode == "paused" %}
       <h2>Focus on your current class work</h2>
@@ -106,7 +106,7 @@
           <p class="eyebrow">{{ topic.subject.name }}</p><h3>{{ topic.title }}</h3>
           <p>{{ topic.summary|default:"Open this topic to review its learning objectives and available questions." }}</p>
           <p class="muted">About {{ topic.estimated_minutes }} minutes · guide only</p>
-          <a class="button secondary" href="{% url 'questions:topic_quiz' topic.subject.track.slug topic.subject.slug topic.slug %}">Practice this topic</a>
+          <a class="button secondary" href="{% url 'questions:topic_quiz' topic.primary_track.slug topic.subject.slug topic.slug %}">Practice this topic</a>
         </article>
       {% endfor %}</div>
     {% else %}<div class="card"><p>No suggested topics right now. You may have practiced all published topics, or content may still be under review.</p></div>{% endif %}
@@ -118,7 +118,7 @@
       <div class="grid">{% for session in in_progress_sessions %}
         <article class="card dashboard-resume-card"><span class="status">In progress</span><h3>{{ session.topic.title }}</h3>
           <p>{{ session.topic.subject.name }} · saved {{ session.started_at|date:"M j, Y" }}</p>
-          <a class="button" href="{% url 'questions:topic_quiz' session.topic.subject.track.slug session.topic.subject.slug session.topic.slug %}?session={{ session.pk }}">Resume session</a>
+          <a class="button" href="{% url 'questions:topic_quiz' session.topic.primary_track.slug session.topic.subject.slug session.topic.slug %}?session={{ session.pk }}">Resume session</a>
         </article>
       {% endfor %}</div>
     {% else %}<div class="card"><p>No unfinished practice sessions. Start a topic quiz whenever you're ready.</p></div>{% endif %}
@@ -129,7 +129,7 @@
     {% if recent_sessions %}<div class="card dashboard-list-card"><ul>{% for session in recent_sessions %}
       <li><strong>{{ session.topic.title }}</strong> · {{ session.started_at|date:"M j, Y" }} · {{ session.score }}/{{ session.question_count }}
         {% if session.status == "completed" %}— <a href="{% url 'practice:session_review' session.pk %}">Review answers</a>
-        {% elif session.status == "in_progress" %}— <a href="{% url 'questions:topic_quiz' session.topic.subject.track.slug session.topic.subject.slug session.topic.slug %}?session={{ session.pk }}">Resume</a>{% endif %}
+        {% elif session.status == "in_progress" %}— <a href="{% url 'questions:topic_quiz' session.topic.primary_track.slug session.topic.subject.slug session.topic.slug %}?session={{ session.pk }}">Resume</a>{% endif %}
       </li>
     {% endfor %}</ul></div>{% else %}<div class="card"><p>Your practice sessions will appear here when you complete or save a quiz.</p></div>{% endif %}
   </section>
