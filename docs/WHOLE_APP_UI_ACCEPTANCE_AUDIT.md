@@ -98,7 +98,12 @@ These are separate draft PRs, intentionally kept unmerged and undeployed while C
 
 
 | Cohort community, discussion and directory | Moderated topic discussion/replies, private submission tracker, noticeboard, opt-in directory and eligibility-help screen | [#16](https://github.com/codecreatewrite/rn-app/pull/16) | Head `56690ff524a9ee9cad012e389e5eced51280d872`: Django checks **success**; Django CI and CodeQL still running | Draft; discussion/report/revision and same-cohort opt-in acceptance still required |
-| Study track, subject and topic navigation | Track cards, subject progress/activity, topic study hero/objectives/resource disclosures, previous-next flow | [#17](https://github.com/codecreatewrite/rn-app/pull/17) | Head `d7588cdf6b4f7dd3f13f3cdc74c0221d65b7b6d7`: workflows queued at audit update | Draft; full navigation and narrow-screen content acceptance required |
+| Study track, subject, topic and question-quality feedback | Track cards, subject progress/activity, topic study hero/objectives/resource disclosures, previous-next flow, private quality feedback form and reviewer-only context | [#18](https://github.com/codecreatewrite/rn-app/pull/18) | Head `141aeb3796cdb2004e0c4aaa7ee89a2ce6eef4fe`: fresh Django CI, Django checks and CodeQL queued/in progress | Draft; navigation, source/context readability and feedback privacy acceptance required |
+
+\n
+### Draft PR merge/inspection order
+
+The UI PRs are intentionally stacked so review can stay focused. Recommended merge order after owner review and green CI: **#6 Dashboard → #7 Practice → #15 Account entry/profile → #9 Reviewer queue → #10 History/review/saved shelf → #11 Contributions/library/feedback → #16 Community/directory → #18 Study navigation/quality feedback**. PR #8 is closed as the earlier account-pass draft whose old head failed an inherited quiz-markup assertion; PR #15 is the corrected successor and its current head checks are green. PR #17 is closed because the audit update canceled its earlier workflow run; PR #18 carries that updated audit and added quality-feedback UI. Do not merge a downstream PR before its base branch changes are integrated; retarget its base to main after its predecessor merges and recheck its resulting diff/checks.
 
 \n### Shared follow-up for every UI pass
 - Review the full diff for accidental behavior changes, malformed markup, unsafe external-link behavior and class-hook/test coupling.
