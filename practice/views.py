@@ -1,7 +1,7 @@
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import get_object_or_404, render
 
-from curriculum.models import Subject, Topic, StudyFocus
+from curriculum.models import Subject, Topic, Track, StudyFocus
 from questions.models import Question
 from .models import PracticeSession
 
@@ -53,13 +53,12 @@ def dashboard_summary(request):
     if current_class_topic and not (
         current_class_topic.is_published
         and current_class_topic.subject.is_active
-        and current_class_topic.subject.track.is_active
-        and current_class_topic.subject.track.is_current_class_track
+        and current_class_topic.tracks.filter(is_active=True, is_current_class_track=True).exists()
     ):
         current_class_topic = None
     suggested_topics = Topic.objects.filter(
-        is_published=True, subject__is_active=True, subject__track__is_active=True
-    ).exclude(pk__in=practiced_topic_ids).select_related("subject", "subject__track")[:5]
+        is_published=True, subject__is_active=True, tracks__is_active=True
+    ).exclude(pk__in=practiced_topic_ids).select_related("subject", "subject__track").prefetch_related("tracks").distinct()[:5]
     if focus.mode == StudyFocus.Mode.PAUSED:
         suggested_topics = Topic.objects.none()
 
@@ -73,6 +72,7 @@ def dashboard_summary(request):
         "suggested_topics": suggested_topics,
         "study_focus": focus,
         "current_class_topic": current_class_topic,
+        "current_class_track": Track.objects.filter(is_active=True, is_current_class_track=True).first(),
     }
 
 
