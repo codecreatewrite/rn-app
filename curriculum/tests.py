@@ -69,6 +69,22 @@ class CurriculumBrowsingTests(TestCase):
         self.assertNotContains(response, "Inactive only")
         self.assertContains(response, "Subjects will appear here as the curriculum is prepared and reviewed.")
 
+    def test_canonical_topic_can_be_shared_and_browsed_in_another_track(self):
+        second_track = Track.objects.create(name="Current Class Learning", slug="current-class")
+        self.topic.tracks.add(second_track)
+
+        track_page = self.client.get(reverse("curriculum:track_list"))
+        self.assertContains(track_page, "Current Class Learning")
+        self.assertContains(track_page, reverse("curriculum:subject_detail", args=[second_track.slug, self.subject.slug]))
+
+        subject_page = self.client.get(reverse("curriculum:subject_detail", args=[second_track.slug, self.subject.slug]))
+        self.assertEqual(subject_page.status_code, 200)
+        self.assertContains(subject_page, "Fluid balance")
+
+        topic_page = self.client.get(reverse("curriculum:topic_detail", args=[second_track.slug, self.subject.slug, self.topic.slug]))
+        self.assertEqual(topic_page.status_code, 200)
+        self.assertContains(topic_page, reverse("questions:topic_quiz", args=[second_track.slug, self.subject.slug, self.topic.slug]))
+
     def test_subject_page_only_shows_published_topics(self):
         response = self.client.get(
             reverse("curriculum:subject_detail", args=[self.track.slug, self.subject.slug])
@@ -415,6 +431,18 @@ class CurrentClassFocusDashboardTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertNotContains(response, "Owner-reviewed class focus topic.")
         self.assertContains(response, "has not selected a published current class topic yet")
+
+    def test_admin_current_class_focus_can_select_canonical_topic_shared_into_designated_track(self):
+        from curriculum.admin import StudyFocusAdminForm
+        exam_track = Track.objects.create(name="NMCN Preparation", slug="nmcn-prep")
+        exam_subject = Subject.objects.create(track=exam_track, name="Shared Subject", slug="shared-subject")
+        shared_topic = Topic.objects.create(
+            subject=exam_subject, title="Shared topic", slug="shared-topic", is_published=True,
+        )
+        shared_topic.tracks.add(self.track)
+        form = StudyFocusAdminForm(instance=StudyFocus.current())
+        choices = set(form.fields["current_class_topic"].queryset.values_list("pk", flat=True))
+        self.assertIn(shared_topic.pk, choices)
 
     def test_admin_focus_topic_choices_are_limited_to_published_current_class_track(self):
         from curriculum.admin import StudyFocusAdminForm
