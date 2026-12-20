@@ -12,6 +12,8 @@ class TrackAdminForm(forms.ModelForm):
 
     def clean(self):
         cleaned = super().clean()
+        if cleaned.get("is_current_class_track") and not cleaned.get("is_active"):
+            raise ValidationError("The Current Class track must be active while designated.")
         if cleaned.get("is_current_class_track"):
             other_tracks = Track.objects.filter(is_current_class_track=True).exclude(pk=self.instance.pk)
             if other_tracks.exists():
