@@ -21,6 +21,39 @@ class CurriculumModelTests(TestCase):
         self.assertEqual(self.subject.topics.count(), 1)
         self.assertEqual(list(self.topic.tracks.all()), [self.track])
 
+    def test_published_topic_content_cannot_be_changed_directly_in_admin_form(self):
+        from curriculum.admin import TopicAdminForm
+        self.topic.is_published = True
+        self.topic.source_title = "Approved source"
+        self.topic.learning_objectives = "Explain the concept."
+        self.topic.save()
+        form = TopicAdminForm(data={
+            "subject": self.subject.pk,
+            "title": self.topic.title,
+            "slug": self.topic.slug,
+            "summary": "Changed after publication",
+            "learning_objectives": self.topic.learning_objectives,
+            "estimated_minutes": self.topic.estimated_minutes,
+            "display_order": self.topic.display_order,
+            "is_published": True,
+            "tracks": [self.track.pk],
+            "review_status": Topic.ReviewStatus.PUBLISHED,
+            "origin": self.topic.origin,
+            "source_title": self.topic.source_title,
+            "source_organization": self.topic.source_organization,
+            "source_edition": self.topic.source_edition,
+            "source_year": self.topic.source_year,
+            "source_page": self.topic.source_page,
+            "source_url": self.topic.source_url,
+            "source_notes": self.topic.source_notes,
+            "created_by": "",
+            "reviewed_by": "",
+            "reviewed_at": "",
+            "review_note": "",
+        }, instance=self.topic)
+        self.assertFalse(form.is_valid())
+        self.assertIn("Published topic content or track mapping cannot be edited directly", str(form.errors))
+
     def test_admin_topic_form_defaults_empty_track_selection_to_canonical_subject_track(self):
         from curriculum.admin import TopicAdminForm
         form = TopicAdminForm(data={
