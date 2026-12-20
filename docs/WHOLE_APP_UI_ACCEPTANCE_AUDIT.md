@@ -192,5 +192,11 @@ These are separate draft PRs, intentionally kept unmerged and undeployed while C
 - Production curriculum tables were read-only checked and are empty, so no current production topic rows need backfill; still take a verified backup/export and inspect migration plan before any live migration.
 - Include PR #32 before content seed/import so a shared learning unit is not copied into separate track records and split across progress/history/review.
 
+## Curriculum content integrity follow-ups — draft PRs #32 and #33
+
+- Draft PR #32 implements the handoff's canonical shared-topic rule with Topic↔Track membership and a data backfill. Exact head `68f0f70b86be19b21c52b2c5996c767d01f995fb`: Django CI **254 tests passed** (run `50607501057`), CodeQL green (run `50607501100`), Django checks/fresh migration validation still pending (run `50607501123`). Do not call full gate green until checks complete.
+- Draft PR #33 adds Topic source metadata, explicit review states, owner/admin submission to queue, reviewer-only publication, source/objective gate, reviewer audit, correction/rejection and self-review denial. Exact head `aa5b0970e76a26435ecb3cd46dd72178e660dcfe`; exact-head CI checks are queued; no conclusion yet.
+- These are necessary before importing the supplied school/NMCN content: do not create duplicate track copies or publish unverified curriculum outlines as learner content. Initial production content and first owner account are still absent.
+
 ## Current evidence boundary
 Shared CSS and dashboard section/card redesign exist, with CI and template-level automated checks. This is not equivalent to a complete screen-by-screen audit or real Android, assistive-technology, production or cross-role acceptance. Keep those release gates open until evidence above is recorded.
