@@ -15,6 +15,9 @@ from pathlib import Path
 # Course prefixes may contain a department slash (including inconsistent spaces)
 # or a hyphen used as a separator before the three-digit course number.
 PREFIX = r"([A-Z][A-Z0-9]*(?:\s*/\s*[A-Z][A-Z0-9]*)?)"
+INSTITUTION_HEADING = re.compile(
+    rf"^\s*(DELSU)\s*[–—-]\s*{PREFIX}\s+(\d{{3}})\s*[:：\-–]\s*(.*?)\s*$"
+)
 HEADING = re.compile(
     rf"^\s*{PREFIX}\s*[- ]\s*(\d{{3}})\s*[:：\-–]?\s*(.*?)\s*$"
 )
@@ -34,22 +37,27 @@ def extract(path: Path) -> dict:
     grouped = OrderedDict()
     lines = path.read_text(encoding="utf-8", errors="replace").splitlines()
     for line_number, line in enumerate(lines, 1):
-        match = STANDARD_HEADING.match(line)
+        institution = None
+        match = INSTITUTION_HEADING.match(line)
         if match:
-            prefix, number, title = match.groups()
+            institution, prefix, number, title = match.groups()
         else:
-            match = HEADING.match(line)
+            match = STANDARD_HEADING.match(line)
             if match:
                 prefix, number, title = match.groups()
             else:
-                match = CODE_ONLY.match(line)
+                match = HEADING.match(line)
                 if match:
                     prefix, number, title = match.groups()
                 else:
-                    match = TABLE_ROW.match(line)
-                    if not match:
-                        continue
-                    prefix, number, title = match.groups()
+                    match = CODE_ONLY.match(line)
+                    if match:
+                        prefix, number, title = match.groups()
+                    else:
+                        match = TABLE_ROW.match(line)
+                        if not match:
+                            continue
+                        prefix, number, title = match.groups()
 
         code = normalize_code(prefix, number)
         title = title.strip()
@@ -57,6 +65,8 @@ def extract(path: Path) -> dict:
             "title": title or None,
             "source_line": line_number,
             "entry_type": "heading" if title else "code_only_heading",
+            "institution_qualifier": institution,
+            "source_excerpt": line.strip(),
         })
 
     entries = []
