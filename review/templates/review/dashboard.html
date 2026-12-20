@@ -95,7 +95,7 @@
         <h3>{{ topic.title }}</h3>
         {% if topic.summary %}<p>{{ topic.summary|linebreaks }}</p>{% endif %}
         <p><strong>Learning objectives:</strong></p>
-        <ul>{% for objective in topic.learning_objectives.splitlines %}<li>{{ objective }}</li>{% empty %}<li>No objectives recorded.</li>{% endfor %}</ul>
+        <ul>{% for objective in topic.review_objectives %}<li>{{ objective }}</li>{% empty %}<li>No objectives recorded.</li>{% endfor %}</ul>
         <p><strong>Track memberships:</strong> {% for track in topic.tracks.all %}{{ track.name }}{% if not forloop.last %}, {% endif %}{% empty %}No track assigned{% endfor %}</p>
         <dl>
           <dt>Source title</dt><dd>{{ topic.source_title|default:"Not supplied" }}</dd>
