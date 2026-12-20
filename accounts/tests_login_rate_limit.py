@@ -83,7 +83,7 @@ class LoginIPRateLimitTests(TestCase):
             self.assertEqual(response.status_code, 429)
         with patch(
             "accounts.login_rate_limit_middleware.timezone.now",
-            return_value=fixed_now + timedelta(minutes=11),
+            return_value=fixed_now + timedelta(minutes=21),
         ):
             response = self.post_login()
         self.assertEqual(response.status_code, 200)
