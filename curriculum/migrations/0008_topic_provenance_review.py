@@ -1,5 +1,6 @@
 from django.conf import settings
 from django.db import migrations, models
+from django.db.models import Q
 from django.utils import timezone
 import django.db.models.deletion
 
@@ -7,8 +8,17 @@ import django.db.models.deletion
 def backfill_topic_review_status(apps, schema_editor):
     Topic = apps.get_model("curriculum", "Topic")
     db_alias = schema_editor.connection.alias
-    Topic.objects.using(db_alias).filter(is_published=True).update(review_status="published")
-    Topic.objects.using(db_alias).filter(is_published=False).update(review_status="draft")
+    published_with_source = Topic.objects.using(db_alias).filter(
+        is_published=True,
+        learning_objectives__gt="",
+    ).filter(Q(source_title__gt="") | Q(source_url__gt=""))
+    published_with_source.update(review_status="published")
+    Topic.objects.using(db_alias).filter(is_published=True).exclude(pk__in=published_with_source.values("pk")).update(
+        review_status="correction",
+        is_published=False,
+        review_note="Unpublished during provenance rollout: add source metadata and learning objectives, then resubmit for academic review.",
+    )
+    Topic.objects.using(db_alias).filter(is_published=False, review_status="draft").update(review_status="draft")
 
 
 def backfill_topic_timestamps(apps, schema_editor):
