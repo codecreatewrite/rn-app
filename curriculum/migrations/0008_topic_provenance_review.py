@@ -38,5 +38,7 @@ class Migration(migrations.Migration):
         migrations.AddField(model_name="topic", name="reviewed_by", field=models.ForeignKey(blank=True, null=True, on_delete=django.db.models.deletion.SET_NULL, related_name="curriculum_topics_reviewed", to=settings.AUTH_USER_MODEL)),
         migrations.AddField(model_name="topic", name="reviewed_at", field=models.DateTimeField(blank=True, null=True)),
         migrations.AddField(model_name="topic", name="review_note", field=models.CharField(blank=True, max_length=500)),
+        migrations.AddField(model_name="topic", name="created_at", field=models.DateTimeField(auto_now_add=True)),
+        migrations.AddField(model_name="topic", name="updated_at", field=models.DateTimeField(auto_now=True)),
         migrations.RunPython(backfill_topic_review_status, migrations.RunPython.noop),
     ]
