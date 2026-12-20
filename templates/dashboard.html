@@ -24,6 +24,23 @@
     {% endif %}
   </section>
 
+  <section class="panel current-class-focus" aria-labelledby="current-class-focus-heading">
+    <p class="eyebrow">Owner-confirmed current class focus</p>
+    <h2 id="current-class-focus-heading">Current class topic</h2>
+    {% if current_class_topic %}
+      <h3>{{ current_class_topic.title }}</h3>
+      <p class="muted">{{ current_class_topic.subject.name }} · {{ current_class_topic.subject.track.name }}</p>
+      <p>{{ current_class_topic.summary|default:"Open this published topic to review its learning objectives and available learning resources." }}</p>
+      <div class="actions">
+        <a class="button" href="{% url 'curriculum:topic_detail' current_class_topic.subject.track.slug current_class_topic.subject.slug current_class_topic.slug %}">Open current class topic</a>
+        <a class="button secondary" href="{% url 'questions:topic_quiz' current_class_topic.subject.track.slug current_class_topic.subject.slug current_class_topic.slug %}">Practice this topic</a>
+      </div>
+    {% else %}
+      <p>The class owner has not selected a published current class topic yet. You can still browse either learning track and choose a topic that suits your needs.</p>
+      <a class="button secondary" href="{% url 'curriculum:track_list' %}">Browse study tracks</a>
+    {% endif %}
+  </section>
+
   <section class="panel next-step dashboard-feature" aria-label="Suggested next study step">
     <p class="eyebrow">A useful next step · optional</p>
     {% if suggested_topics and study_focus.mode != "paused" %}
