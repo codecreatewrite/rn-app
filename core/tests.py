@@ -46,3 +46,24 @@ class LearnerDashboardRenderingTests(TestCase):
         self.assertContains(register_response, "Eligible class members")
         self.assertContains(register_response, "current class invite code")
         self.assertContains(register_response, "account-note")
+
+class AccessibleGlobalShellRegressionTests(TestCase):
+    def test_public_home_has_skip_link_main_landmark_notifications_and_footer(self):
+        response = self.client.get(reverse("home"))
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'class="skip-link" href="#main-content"')
+        self.assertContains(response, 'id="main-content" tabindex="-1"')
+        self.assertContains(response, 'aria-label="Main navigation"')
+        self.assertContains(response, 'class="site-footer"')
+        self.assertContains(response, "Learn together.")
+
+    def test_authenticated_shell_preserves_main_navigation_and_skip_target(self):
+        cohort = Cohort.objects.create(name="RN Collective 400L", is_active=True)
+        member = User.objects.create_user(username="shell-member", password="safe-test-password", cohort=cohort)
+        self.client.force_login(member)
+        response = self.client.get(reverse("dashboard"))
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'class="skip-link" href="#main-content"')
+        self.assertContains(response, 'aria-label="Main navigation"')
+        self.assertContains(response, 'href="/curriculum/tracks/"')
+        self.assertContains(response, "Dashboard")
