@@ -99,6 +99,31 @@ python manage.py bootstrap_admin --username YOUR_USERNAME --promote-existing
 
 Promotion preserves the password and will not reactivate an inactive account. Never run it for a student account. For deployment, run it against the production database and environment, not local SQLite. Do not paste database credentials or admin passwords into GitHub, chat, shell command arguments or committed files.
 
+#### Creating the production owner on Render Free
+
+Render Free web services do not provide Dashboard Shell, SSH, or one-off jobs. Do not plan to run `bootstrap_admin` inside the live service. The safe supported route is to run the command from a trusted local terminal against the deployed Supabase PostgreSQL database:
+
+1. Confirm the Render service is live on the exact commit you have checked out locally, and that its deploy logs show migrations completed. Do not bootstrap against an older or not-yet-deployed schema.
+2. In Supabase Dashboard → project → **Connect**, copy the connection string for **Session pooler** (IPv4-compatible) or use Direct connection if your local network supports the project's IPv6 endpoint. Do not use the Transaction pooler for this interactive management command. Use the exact generated host/username; don't construct pooler values manually.
+3. Store production environment values in a private file outside the repository (for example `~/.rn-collective-production.env`) with restrictive permissions (`chmod 600`). It should contain the exact Render `DJANGO_SECRET_KEY`, the Supabase `DATABASE_URL`, `DJANGO_DEBUG=False`, `DJANGO_ALLOWED_HOSTS=rn-collective-app.onrender.com`, and the matching HTTPS/session/CSRF/HSTS settings. Never commit or share this file; don't paste secrets into chat or command arguments.
+4. Check out the exact deployed commit, activate the project's virtual environment, install that commit's requirements, and load the private environment file into the current shell:
+   ```bash
+   set -a
+   source ~/.rn-collective-production.env
+   set +a
+   python manage.py check
+   python manage.py showmigrations accounts curriculum questions practice review
+   python manage.py shell -c 'from django.db import connection; print({"host": connection.settings_dict["HOST"], "database": connection.settings_dict["NAME"], "user": connection.settings_dict["USER"]})'
+   ```
+   Verify the printed host/database/user match the Supabase connection details for the intended project. This prints no password or full connection string. Confirm the deployed migrations are all applied before proceeding.
+5. Run the secure interactive bootstrap command. It prompts for the password twice with hidden terminal input:
+   ```bash
+   python manage.py bootstrap_admin --username YOUR_OWNER_USERNAME --email YOUR_OWNER_EMAIL
+   ```
+6. Sign in to the live site at `https://rn-collective-app.onrender.com/admin/` and confirm the owner account works. Close the terminal and remove the private environment file when no longer needed, or retain it only in encrypted/private storage under owner control.
+
+This procedure creates the account in the production database without opening a public setup endpoint or exposing a bootstrap password. The local command must use the same deployed code and settings as the service. If the database connection or target identity is uncertain, stop and verify before writing.
+
 ### Assigning content reviewers
 
 Reviewers do not need Django staff or superuser access. As site admin, create the exact Django group `Content Reviewers` under **Authentication and Authorization → Groups**, then add trusted reviewer accounts to it. They can sign in and use `/review/` to approve/reject learner question/resource submissions. Remove group membership to revoke this role. See `docs/REVIEWER_SETUP.md`.
