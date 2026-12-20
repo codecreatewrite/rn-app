@@ -1,9 +1,9 @@
 {% extends "base.html" %}
 {% block title %}{{ topic.title }} · RN Collective{% endblock %}
 {% block content %}
-<main class="page">
+<main class="page topic-detail-page">
   <p class="eyebrow breadcrumb"><a href="{% url 'curriculum:track_list' %}">Study tracks</a> / <a href="{% url 'curriculum:subject_detail' topic.subject.track.slug topic.subject.slug %}">{{ topic.subject.name }}</a></p>
-  <section class="intro topic-intro">
+  <section class="intro topic-intro topic-study-hero">
     <p class="eyebrow">Topic study guide</p>
     <h1>{{ topic.title }}</h1>
     <p class="muted">Estimated study time: {{ topic.estimated_minutes }} minutes · Flexible guide, not a limit</p>
@@ -14,18 +14,18 @@
     </div>
   </section>
   {% if topic.summary %}
-    <section class="panel topic-content-panel"><p class="eyebrow">Start here</p><h2>Overview</h2><div class="topic-summary">{{ topic.summary|linebreaks }}</div></section>
+    <section class="panel topic-content-panel topic-learning-section"><p class="eyebrow">Start here</p><h2>Overview</h2><div class="topic-summary">{{ topic.summary|linebreaks }}</div></section>
   {% endif %}
   {% if objectives %}
     <section class="panel topic-content-panel"><p class="eyebrow">What you should work toward</p><h2>Learning objectives</h2><ul class="objective-list">{% for objective in objectives %}<li>{{ objective }}</li>{% endfor %}</ul></section>
   {% endif %}
   {% include "curriculum/topic_resources.html" %}
-  <section class="panel contribution-panel">
+  <section class="panel contribution-panel topic-contribution-cta">
     <p class="eyebrow">Learn together</p><h2>Contribute to class learning</h2>
     <p>Share a question, explanation or resource that may help classmates. Contributions stay unpublished until reviewed.</p>
     <div class="actions"><a class="button secondary" href="{% url 'questions:contribute_question' %}">Contribute a practice question</a><a class="button secondary" href="{% url 'curriculum:contribute_resource' %}">Share notes or a resource</a></div>
   </section>
-  <nav aria-label="Topic navigation" class="topic-navigation">
+  <nav aria-label="Topic navigation" class="topic-navigation topic-navigation-panel">
     {% if previous_topic %}<a class="topic-nav-link" href="{% url 'curriculum:topic_detail' topic.subject.track.slug topic.subject.slug previous_topic.slug %}><span class="muted">Previous topic</span><strong>← {{ previous_topic.title }}</strong></a>{% else %}<span class="topic-nav-link muted">This is the first published topic in this subject.</span>{% endif %}
     {% if next_topic %}<a class="topic-nav-link next-topic" href="{% url 'curriculum:topic_detail' topic.subject.track.slug topic.subject.slug next_topic.slug %}><span class="muted">Next topic</span><strong>{{ next_topic.title }} →</strong></a>{% else %}<span class="topic-nav-link muted">You have reached the end of the published topics.</span>{% endif %}
   </nav>
