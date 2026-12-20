@@ -19,8 +19,8 @@
     <h2 id="session-result-heading">{{ session.score }} / {{ session.question_count }}</h2>
     <p>{{ session.percentage }}% correct in this session</p>
     <div class="actions">
-      <a class="button" href="{% url 'questions:topic_quiz' session.topic.subject.track.slug session.topic.subject.slug session.topic.slug %}">Practice this topic again</a>
-      <a class="button secondary" href="{% url 'questions:topic_quiz' session.topic.subject.track.slug session.topic.subject.slug session.topic.slug %}?retry_session={{ session.pk }}">Retry missed questions</a>
+      <a class="button" href="{% url 'questions:topic_quiz' session.topic.primary_track.slug session.topic.subject.slug session.topic.slug %}">Practice this topic again</a>
+      <a class="button secondary" href="{% url 'questions:topic_quiz' session.topic.primary_track.slug session.topic.subject.slug session.topic.slug %}?retry_session={{ session.pk }}">Retry missed questions</a>
     </div>
     <p class="muted">You can return to your practice history whenever you want. There is no streak, deadline or required backlog.</p>
   </section>
