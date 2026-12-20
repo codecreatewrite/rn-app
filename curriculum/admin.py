@@ -56,7 +56,7 @@ class SubjectAdmin(SuperuserOnlyAdminMixin, admin.ModelAdmin):
 @admin.register(Topic)
 class TopicAdmin(SuperuserOnlyAdminMixin, admin.ModelAdmin):
     list_display = ("title", "subject", "is_published", "display_order", "estimated_minutes")
-    list_filter = ("is_published", "subject__track", "subject")
+    list_filter = ("is_published", "tracks", "subject__track", "subject")
     search_fields = ("title", "summary", "learning_objectives")
     prepopulated_fields = {"slug": ("title",)}
 
@@ -74,7 +74,7 @@ class ResourceProvenanceInline(admin.StackedInline):
 @admin.register(StudyResource)
 class StudyResourceAdmin(SuperuserOnlyAdminMixin, admin.ModelAdmin):
     list_display = ("title", "topic", "submitted_by", "resource_type", "status", "created_at")
-    list_filter = ("status", "resource_type", "topic__subject__track")
+    list_filter = ("status", "resource_type", "topic__tracks", "topic__subject__track")
     search_fields = ("title", "description", "submitted_by__username")
     # Content and provenance may be edited by the owner, but publication must
     # happen in the reviewer workflow so rights checks and audit records run.
@@ -101,9 +101,9 @@ class StudyFocusAdminForm(forms.ModelForm):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.fields["current_class_topic"].queryset = Topic.objects.filter(
-            is_published=True, subject__is_active=True, subject__track__is_active=True,
-            subject__track__is_current_class_track=True,
-        ).select_related("subject", "subject__track")
+            is_published=True, subject__is_active=True, tracks__is_active=True,
+            tracks__is_current_class_track=True,
+        ).select_related("subject", "subject__track").distinct()
         self.fields["current_class_topic"].help_text = (
             "Select only an already-published topic from the track explicitly marked as Current Class. "
             "Leave blank until the owner confirms the current topic."
