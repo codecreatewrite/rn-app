@@ -14,7 +14,7 @@ The repository has moved beyond the initial starter into a working Django learni
 - Question and resource contribution workflows with moderation before publication. Resource submissions capture author/organisation, edition/date where known, source/access notes and declared rights status; reviewer approval is blocked for missing, unclear or restricted rights. Review decisions are recorded on the provenance record.
 - Dedicated Content Reviewers group for moderation, published announcements, member profiles and opt-in directory.
 - Study library search/filtering, saved revision items, retry-missed-question practice and topic practice markers.
-- Admin bootstrap/recovery command and learner self-service password reset flow (production SMTP is required; without it, reset email is safely discarded rather than printed into Render logs).
+- Admin bootstrap/recovery command and learner self-service password reset flow; production delivery supports SMTP where hosting allows it or Resend's HTTPS API on Render Free. Missing production email credentials safely discard reset mail rather than expose reset tokens in logs.
 - Automated Django tests and GitHub Actions checks.
 
 This is **not yet a completed pilot-ready release**. The build is continuing against the handoff package's P0 requirements and end-to-end acceptance tests. Features must be verified in complete user journeys, not counted complete just because a page or model exists.
@@ -134,7 +134,7 @@ Site admins can suspend a member from **Admin → Users** by clearing the user's
 
 ### Learner password recovery
 
-The login page links to `/accounts/password-reset/`. Reset email uses the console backend locally. For production delivery, configure SMTP variables in Render: `DJANGO_EMAIL_HOST`, `DJANGO_EMAIL_PORT`, `DJANGO_EMAIL_HOST_USER`, `DJANGO_EMAIL_HOST_PASSWORD`, `DJANGO_EMAIL_USE_TLS`, and a verified `DJANGO_DEFAULT_FROM_EMAIL`. Without SMTP credentials, reset messages are logged to the console and will not reach learners. Verify the provider's free tier and delivery before pilot. See `docs/PASSWORD_RECOVERY_SETUP.md`.
+The login page links to `/accounts/password-reset/`. Reset email uses the console backend locally. For production delivery, the app supports either SMTP (where the host permits it) or Resend's HTTPS REST API. On Render Free, configure `RESEND_API_KEY` and a verified `DJANGO_DEFAULT_FROM_EMAIL`; SMTP ports 465/587 are blocked by Render Free. Without production email credentials, the dummy backend safely discards reset mail instead of printing tokens into logs. Verify sender/domain, provider limits, real delivery and spam placement before pilot. See `docs/PASSWORD_RECOVERY_SETUP.md`.
 
 `render.yaml` is an initial blueprint; configure the Supabase connection string and actual Render hostname in service environment variables. It also sets production HTTPS redirect and secure session/CSRF cookies. The Django settings trust Render's `X-Forwarded-Proto` HTTPS signal; keep these flags enabled only behind a correctly configured HTTPS reverse proxy. Local `.env.example` keeps them off for local HTTP development.
 
