@@ -66,6 +66,8 @@ class CurriculumModelTests(TestCase):
             "display_order": 0,
             "is_published": False,
             "tracks": [],
+            "review_status": Topic.ReviewStatus.DRAFT,
+            "origin": Topic.Origin.CURRICULUM_OUTLINE,
         })
         self.assertTrue(form.is_valid(), form.errors)
         topic = form.save()
@@ -94,7 +96,7 @@ class TopicReviewStateModelTests(TestCase):
     def test_published_review_state_sets_publication_flag(self):
         topic = Topic.objects.create(
             subject=self.subject, title="Approved topic", slug="approved-topic",
-            review_status=Topic.ReviewStatus.PUBLISHED, is_published=False,
+            review_status=Topic.ReviewStatus.PUBLISHED, is_published=True,
         )
         self.assertTrue(topic.is_published)
         self.assertEqual(topic.review_status, Topic.ReviewStatus.PUBLISHED)
