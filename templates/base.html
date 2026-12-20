@@ -285,6 +285,47 @@ button:disabled:hover{background:#edf1ee;color:#68736d}
 .feedback-history-card .row-between{display:flex;align-items:center;justify-content:space-between;gap:.7rem;flex-wrap:wrap}
 .feedback-history-card p{overflow-wrap:anywhere}
 @media(max-width:620px){.library-filter-form{grid-template-columns:1fr}.library-filter-form .actions{grid-column:auto;display:grid}.library-filter-form .actions>*{width:100%}.library-item-card dl{grid-template-columns:1fr;gap:.1rem}.library-item-card dd{margin-bottom:.6rem}.contribution-footer-link .button{width:100%}}
+/* Cohort community, moderated discussion, noticeboard and opt-in directory. */
+.topic-discussion-page,.discussion-submissions-page,.announcements-page,.member-directory-page,.eligibility-page{max-width:1080px}
+.discussion-intro,.directory-intro,.eligibility-intro{margin-bottom:1.25rem}
+.discussion-intro>p:not(.eyebrow),.directory-intro>p:not(.eyebrow),.eligibility-intro>p:not(.eyebrow){max-width:820px}
+.discussion-compose-section,.discussion-feed-section{margin:1.7rem 0}
+.discussion-compose-section h2,.discussion-feed-section>h2{margin:.25rem 0 .75rem}
+.discussion-compose-panel{border-color:#cfe3d6;background:#fbfefc}
+.discussion-compose-form,.discussion-reply-form{display:grid;gap:.8rem}
+.discussion-compose-form p,.discussion-reply-form p{display:grid;gap:.35rem;margin:0}
+.discussion-compose-form input,.discussion-compose-form textarea,.discussion-reply-form textarea{width:100%;min-height:48px}
+.discussion-compose-form textarea,.discussion-reply-form textarea{min-height:120px;resize:vertical}
+.discussion-compose-form button,.discussion-reply-form button{min-height:48px}
+.discussion-post-card{padding:clamp(1rem,3vw,1.5rem);margin:1rem 0;min-width:0}
+.discussion-post-card h3{overflow-wrap:anywhere}
+.discussion-post-card>p{overflow-wrap:anywhere}
+.discussion-post-card>form{margin:.9rem 0}
+.discussion-post-card>form button{min-height:44px}
+.discussion-replies{margin-top:1.2rem;padding:1rem;border:1px solid #dce7e1;border-radius:14px;background:#f8fbf9}
+.discussion-replies h4{margin:.15rem 0 .75rem}
+.discussion-replies>p{padding:.75rem 0;border-bottom:1px solid #e1ebe5}
+.discussion-replies>p:last-of-type{border-bottom:0}
+.discussion-reply-form{margin-top:1rem;padding-top:1rem;border-top:1px solid #dce7e1}
+.discussion-empty,.announcements-empty,.directory-empty{border-style:dashed;background:#fbfdfb;padding:clamp(1rem,3vw,1.5rem)}
+.discussion-submission-card{display:flex;flex-direction:column;min-width:0}
+.discussion-submission-card h2{overflow-wrap:anywhere}
+.discussion-submission-card .status{white-space:normal}
+.discussion-submission-card .submission-feedback{padding:.9rem 1rem;border-left:4px solid #d6b66a;background:#fffaf0}
+.discussion-submission-card .button{margin-top:.5rem}
+.announcements-page>h1{margin:.25rem 0 .6rem}
+.announcement-card{padding:clamp(1rem,3vw,1.5rem);margin:1rem 0}
+.announcement-card h2{margin:.2rem 0 .7rem;overflow-wrap:anywhere}
+.announcement-card>div{overflow-wrap:anywhere}
+.directory-results{margin:1.5rem 0}
+.directory-member-card{min-width:0}
+.directory-member-card h2{margin:.2rem 0 .7rem;overflow-wrap:anywhere}
+.directory-member-card p{overflow-wrap:anywhere}
+.directory-empty h2{margin:.2rem 0 .6rem}
+.eligibility-help-panel{border-left:4px solid #d6b66a;background:#fffaf0}
+.eligibility-help-panel h2{margin:.25rem 0 .7rem}
+.eligibility-help-panel .actions{display:flex;flex-wrap:wrap;gap:.75rem}
+@media(max-width:560px){.discussion-post-card>form button,.discussion-compose-form button,.discussion-reply-form button{width:100%}.eligibility-help-panel .actions{display:grid}.eligibility-help-panel .actions>*{width:100%}.discussion-replies{padding:.75rem}}
 </style>
 {% block extra_head %}{% endblock %}
 </head>
