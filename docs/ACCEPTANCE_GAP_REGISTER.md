@@ -175,13 +175,6 @@ The owner approved the cohort invite-code approach, no Telegram integration (Wha
 - See `docs/LOGIN_THROTTLING_AND_TRUSTED_CLIENT_IP_REVIEW.md` for the explicit username-only Axes lockout tradeoff and trusted proxy/IP review. Automated lockout tests prove configured behavior, not immunity to targeted temporary account lockout or a complete proxy-trust boundary.
 - Keep this security/availability acceptance open until owner/deployment operator validates proxy chain and origin exposure, evaluates mitigation and reset/recovery, and records the approved retention and rate-limiting decision.
 
-## Supabase Data API exposure mitigation (2026-12-20)
-
-- The owner disabled Supabase Data API for the Django-backed production database. Direct Django/PostgreSQL connectivity and migrations continue to work; project security advisor was subsequently checked with no outstanding findings.
-- This closes the immediate risk of exposing Django's public tables through Supabase's REST/GraphQL Data API while the app relies on Django as its sole user-auth and authorization layer. It does **not** mean the Django schema uses RLS or that it is safe to re-enable Data API.
-- Do not re-enable Data API or grant client roles direct table access without a table-specific access design and review. Recheck this gate if architecture changes.
-
-
 ## Owner-configured current class focus (2026-12-20)
 
 - Current-class focus is now a separate owner-controlled topic pointer, not inferred from optional workload mode, suggestions, topic labels, student activity or guessed curriculum order.
@@ -191,5 +184,6 @@ The owner approved the cohort invite-code approach, no Telegram integration (Wha
 
 ## Live deployment and release state
 
-- The candidate is deployed at https://rn-collective-app.onrender.com and health endpoint returns 200; database persistence and migrations are verified by the live Supabase project inspection. This confirms deployment connectivity, not full pilot acceptance.
-- Current remaining major gates: Supabase Data API/grant hardening (owner approval), off-platform backup + restore test, production password-recovery email delivery, full cross-role/manual mobile acceptance, reviewer roster, approved curriculum and source/rights-cleared starter content.
+- The prior `main` baseline is deployed at https://rn-collective-app.onrender.com and its health endpoint previously returned 200; this confirms service/database connectivity only, not the new draft PR candidates or full pilot acceptance. Consolidated UI/current-class-focus work remains draft and undeployed.
+- Current remaining major gates: off-platform backup + restore test, production password-recovery email delivery, validated proxy/rate-limit tradeoff and owner reset process, full cross-role/manual mobile/accessibility acceptance, reviewer roster/moderation ownership, approved curriculum and source/rights-cleared starter content, and deployment/migration of the current-class-focus feature after owner review.
+- Supabase Data API exposure is mitigated by disabling Data API; do not re-enable without table-specific access design and review.
