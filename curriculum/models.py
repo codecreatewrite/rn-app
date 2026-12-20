@@ -7,8 +7,11 @@ class Track(models.Model):
     slug=models.SlugField(max_length=140,unique=True)
     description=models.TextField(blank=True)
     is_active=models.BooleanField(default=True)
+    is_current_class_track=models.BooleanField(default=False, help_text="Owner marks the one track used for current class focus. Do not guess from the track name.")
     display_order=models.PositiveSmallIntegerField(default=0)
-    class Meta: ordering=["display_order","name"]
+    class Meta:
+        ordering=["display_order","name"]
+        constraints=[models.UniqueConstraint(fields=["is_current_class_track"], condition=models.Q(is_current_class_track=True), name="one_current_class_track"), models.CheckConstraint(condition=models.Q(is_current_class_track=False) | models.Q(is_active=True), name="current_class_track_must_be_active")]
     def __str__(self): return self.name
 
 
@@ -26,6 +29,20 @@ class Subject(models.Model):
 
 
 class Topic(models.Model):
+    class ReviewStatus(models.TextChoices):
+        DRAFT = "draft", "Draft"
+        REVIEW = "review", "Awaiting academic review"
+        CORRECTION = "correction", "Needs correction"
+        PUBLISHED = "published", "Published"
+        REJECTED = "rejected", "Rejected"
+
+    class Origin(models.TextChoices):
+        CURRICULUM_OUTLINE = "curriculum_outline", "Curriculum outline / syllabus"
+        SOURCE_BASED_SUMMARY = "source_based_summary", "Source-based paraphrase / summary"
+        REVIEWER_AUTHORED = "reviewer_authored", "Reviewer-authored learning content"
+        AI_ASSISTED_DRAFT = "ai_assisted_draft", "AI-assisted draft (must be verified)"
+        OTHER_VERIFIED = "other_verified", "Other verified origin"
+
     subject=models.ForeignKey(Subject,on_delete=models.CASCADE,related_name="topics")
     title=models.CharField(max_length=200)
     slug=models.SlugField(max_length=220)
@@ -34,9 +51,59 @@ class Topic(models.Model):
     estimated_minutes=models.PositiveSmallIntegerField(default=15)
     display_order=models.PositiveSmallIntegerField(default=0)
     is_published=models.BooleanField(default=False)
+    tracks=models.ManyToManyField(Track,related_name="topics",blank=True,help_text="Learning tracks where this canonical topic appears. Share the same topic across tracks instead of copying it.")
+    review_status=models.CharField(max_length=12,choices=ReviewStatus.choices,default=ReviewStatus.DRAFT)
+    origin=models.CharField(max_length=24,choices=Origin.choices,default=Origin.CURRICULUM_OUTLINE)
+    source_title=models.CharField(max_length=250,blank=True,help_text="Document/course/reference title; do not guess.")
+    source_organization=models.CharField(max_length=200,blank=True,help_text="Publisher, school, or organization if known.")
+    source_edition=models.CharField(max_length=120,blank=True)
+    source_year=models.CharField(max_length=80,blank=True,help_text="Year or date if known; unknown is allowed.")
+    source_page=models.CharField(max_length=100,blank=True,help_text="Page, section, course code, or location if known.")
+    source_url=models.URLField(blank=True)
+    source_notes=models.TextField(blank=True,help_text="Learner-visible source/context notes (limitations or curriculum mapping); keep internal reviewer comments in review_note.")
+    created_by=models.ForeignKey(settings.AUTH_USER_MODEL,on_delete=models.SET_NULL,null=True,blank=True,related_name="curriculum_topics_created")
+    reviewed_by=models.ForeignKey(settings.AUTH_USER_MODEL,on_delete=models.SET_NULL,null=True,blank=True,related_name="curriculum_topics_reviewed")
+    reviewed_at=models.DateTimeField(null=True,blank=True)
+    review_note=models.CharField(max_length=500,blank=True)
+    created_at=models.DateTimeField(auto_now_add=True)
+    updated_at=models.DateTimeField(auto_now=True)
     class Meta:
         ordering=["subject","display_order","title"]
         constraints=[models.UniqueConstraint(fields=["subject","slug"],name="unique_topic_slug_per_subject")]
+    def save(self, *args, **kwargs):
+        # Keep the legacy published flag in sync with review state. Existing
+        # code/tests that explicitly set is_published=True remain compatible;
+        # workflow transitions set review_status and publication together.
+        if self.review_status == self.ReviewStatus.PUBLISHED:
+            if not self.is_published:
+                # Explicit unpublish must win; mark the item for correction/re-review.
+                self.review_status = self.ReviewStatus.CORRECTION
+        elif self.review_status == self.ReviewStatus.DRAFT and self.is_published:
+            # Backward-compatible authoring path; the reviewer workflow sets both.
+            self.review_status = self.ReviewStatus.PUBLISHED
+        else:
+            self.is_published = False
+        if kwargs.get("update_fields") is not None:
+            # State normalization may change both values even when caller only
+            # requested one; persist the invariant together.
+            kwargs["update_fields"] = set(kwargs["update_fields"]) | {"review_status", "is_published"}
+        super().save(*args, **kwargs)
+        # Preserve the original subject's track as the default membership for
+        # new topics; admin/editor may add other tracks to share one canonical topic.
+        if self.pk and not self.tracks.exists():
+            self.tracks.add(self.subject.track)
+    @property
+    def has_reviewable_source(self):
+        return bool(self.source_title.strip() or self.source_url.strip())
+    @property
+    def primary_track(self):
+        """Choose a safe active navigation track for views without route context."""
+        active_tracks = [track for track in self.tracks.all() if track.is_active]
+        if self.subject.track in active_tracks:
+            return self.subject.track
+        if active_tracks:
+            return sorted(active_tracks, key=lambda track: (not track.is_current_class_track, track.display_order, track.name))[0]
+        return self.subject.track
     def __str__(self): return self.title
 
 
@@ -48,6 +115,7 @@ class StudyFocus(models.Model):
     mode = models.CharField(max_length=12, choices=Mode.choices, default=Mode.NORMAL)
     title = models.CharField(max_length=160, default="Study at your own pace")
     message = models.TextField(blank=True, default="Optional study activities are here when useful. There are no quotas, streaks, or penalties for taking a break.", help_text="Learner-facing guidance. Keep it supportive and never use guilt or compulsory targets.")
+    current_class_topic = models.ForeignKey("Topic", null=True, blank=True, on_delete=models.SET_NULL, related_name="selected_as_current_focus", help_text="Optional published topic from the owner-designated current-class track. Leave blank until class focus is confirmed.")
     updated_at = models.DateTimeField(auto_now=True)
     class Meta:
         verbose_name = "study focus and workload guidance"

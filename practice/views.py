@@ -1,7 +1,7 @@
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import get_object_or_404, render
 
-from curriculum.models import Subject, Topic, StudyFocus
+from curriculum.models import Subject, Topic, Track, StudyFocus
 from questions.models import Question
 from .models import PracticeSession
 
@@ -10,7 +10,7 @@ from .models import PracticeSession
 def practice_history(request):
     sessions = PracticeSession.objects.filter(user=request.user).select_related(
         "topic", "topic__subject", "topic__subject__track"
-    ).prefetch_related("attempts")
+    ).prefetch_related("attempts", "topic__tracks")
     return render(request, "practice/history.html", {"sessions": sessions})
 
 
@@ -18,7 +18,7 @@ def practice_history(request):
 def dashboard_summary(request):
     sessions = PracticeSession.objects.filter(user=request.user).select_related(
         "topic", "topic__subject", "topic__subject__track"
-    )
+    ).prefetch_related("topic__tracks")
     completed = sessions.filter(status=PracticeSession.Status.COMPLETED)
     in_progress = sessions.filter(status=PracticeSession.Status.IN_PROGRESS)
     recent = sessions[:5]
@@ -35,11 +35,11 @@ def dashboard_summary(request):
     practiced_topic_ids = set(completed.values_list("topic_id", flat=True).distinct())
     subject_progress = []
     subjects = Subject.objects.filter(
-        is_active=True, track__is_active=True, topics__is_published=True
+        is_active=True, track__is_active=True, topics__is_published=True, topics__tracks__is_active=True
     ).distinct().select_related("track")
     for subject in subjects:
         published_topic_ids = set(
-            Topic.objects.filter(subject=subject, is_published=True).values_list("pk", flat=True)
+            Topic.objects.filter(subject=subject, is_published=True, tracks__is_active=True).distinct().values_list("pk", flat=True)
         )
         subject_progress.append({
             "subject": subject,
@@ -49,9 +49,16 @@ def dashboard_summary(request):
         })
 
     focus = StudyFocus.current()
+    current_class_topic = focus.current_class_topic
+    if current_class_topic and not (
+        current_class_topic.is_published
+        and current_class_topic.subject.is_active
+        and current_class_topic.tracks.filter(is_active=True, is_current_class_track=True).exists()
+    ):
+        current_class_topic = None
     suggested_topics = Topic.objects.filter(
-        is_published=True, subject__is_active=True, subject__track__is_active=True
-    ).exclude(pk__in=practiced_topic_ids).select_related("subject", "subject__track")[:5]
+        is_published=True, subject__is_active=True, tracks__is_active=True
+    ).exclude(pk__in=practiced_topic_ids).select_related("subject", "subject__track").prefetch_related("tracks").distinct()[:5]
     if focus.mode == StudyFocus.Mode.PAUSED:
         suggested_topics = Topic.objects.none()
 
@@ -64,13 +71,15 @@ def dashboard_summary(request):
         "subject_progress": subject_progress,
         "suggested_topics": suggested_topics,
         "study_focus": focus,
+        "current_class_topic": current_class_topic,
+        "current_class_track": Track.objects.filter(is_active=True, is_current_class_track=True).first(),
     }
 
 
 @login_required
 def session_review(request, session_id):
     session = get_object_or_404(
-        PracticeSession.objects.select_related("topic", "topic__subject", "topic__subject__track"),
+        PracticeSession.objects.select_related("topic", "topic__subject", "topic__subject__track").prefetch_related("topic__tracks"),
         pk=session_id, user=request.user, status=PracticeSession.Status.COMPLETED,
     )
     attempts = list(session.attempts.select_related("question").all())

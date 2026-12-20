@@ -8,7 +8,7 @@ from .models import Question
 
 @login_required
 def question_quality_feedback(request, question_id):
-    question = get_object_or_404(Question, pk=question_id, status=Question.Status.PUBLISHED)
+    question = get_object_or_404(Question.objects.select_related("topic", "topic__subject", "topic__subject__track").prefetch_related("topic__tracks"), pk=question_id, status=Question.Status.PUBLISHED)
     feedback = QuestionQualityFeedback.objects.filter(question=question, learner=request.user).first()
     if request.method == "POST":
         form = QuestionQualityFeedbackForm(request.POST, instance=feedback)

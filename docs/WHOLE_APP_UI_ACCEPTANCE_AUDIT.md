@@ -74,5 +74,85 @@ Record candidate commit, browser/device, viewport, test account role, screenshot
 - P2: confusing hierarchy, awkward responsive behavior, inconsistent styling, minor accessibility/usability friction.
 - P3: cosmetic refinement that does not obstruct use.
 
+## Dashboard visual refinement — PR #6 (2026-12-19)
+
+- Dashboard hierarchy emphasizes the personal learning-space hero, primary track/library/history actions, optional next-step guidance, class-workload focus, private practice totals, subject progress, resumable sessions, recent activity and contribution/community pathways.
+- Dedicated visual hooks style feature/guidance panels, stat cards, progress cards, resume cards and contribution cards. Narrow-screen styles stack card actions and reduce crowded multi-column layouts.
+- Template retains non-coercive language: activity is private, study suggestions are optional, workload focus can pause extra study, progress is a guide rather than mastery, and no streak/compulsory target framing is introduced.
+- PR branch: `ui-dashboard-acceptance-pass-2026-12-19`; CI at commit `0e40896176462c9163923d7318a61bc84b87d6a2`: Django CI **success**, Django checks **success**, CodeQL Security Analysis **success**. PR remains draft/unmerged pending rendered and hands-on inspection.
+- Automated workflow evidence validates repository checks/security analysis only. It does not prove rendered-template visual quality, actual mobile usability, accessibility, or full learner/reviewer/owner journeys.
+
+
+## UI implementation review stack — 19 Dec 2026
+
+These are separate draft PRs, intentionally kept unmerged and undeployed while CI and review proceed. Automated checks are evidence for the branch commit only; none substitutes for hands-on visual, Android, accessibility or end-to-end acceptance.
+
+| Pass | Scope | PR | Latest evidence | Status boundary |
+|---|---|---:|---|---|
+| Dashboard hierarchy and learning focus | Dashboard hero, key track/library/history actions, workload guidance, progress and private activity cards | [#6](https://github.com/codecreatewrite/rn-app/pull/6) | Django CI, Django checks and CodeQL were green on the recorded implementation commit | Draft; actual visual inspection still required |
+| Practice quiz | Question readability, choice touch targets, optional time guide, result/empty/saved states and mobile submit actions | [#7](https://github.com/codecreatewrite/rn-app/pull/7) | Latest corrected head `b98eee820c54d35cba28b17dee4d0fd82c8968e0`: Django CI, Django checks and CodeQL green | Draft; real quiz/save/resume/review and Android acceptance still required |
+| Account entry/profile | Login, class invite registration, recovery and profile form hierarchy | [#15](https://github.com/codecreatewrite/rn-app/pull/15) | Corrected current head `4bb3cf89926fd90e2c50cf4cb6005cba9a18c9ef`: Django CI, Django checks and CodeQL all **success**; earlier failed run was on stale head `302f7bd` | Draft; first-use journey, recovery delivery and Android inspection still required |
+| Reviewer queue | Queue hierarchy, source/rights context, separated decision forms and empty states | [#9](https://github.com/codecreatewrite/rn-app/pull/9) | Corrected head `0bf2b8e01c176cacb7039acf6e46d4e026da58eb`: Django CI, Django checks and CodeQL green | Draft; reviewer workflow, stale actions, audit trail and narrow-screen review still required |
+| Practice history, session review and saved revision | Private history cards, immutable answer/source review, saved topic/question/resource shelf | [#10](https://github.com/codecreatewrite/rn-app/pull/10) | Head `f8c27cddfa4e8fc8d2eed6fe6fc96760f6601cb4`: Django CI, Django checks and CodeQL green; added private-history regression test | Draft; long content, large saved lists, privacy and mobile acceptance still required |
+| Contribution, reviewed library and feedback | Question/resource forms, correction/published/pending states, library search/filter/source disclosures, private feedback history | [#11](https://github.com/codecreatewrite/rn-app/pull/11) | Head `067320f329b50eca70be1fc7fd727ff829be261f`: Django CI, Django checks and CodeQL all **success** | Draft; contribution correction and rights acceptance still required |
+
+
+| Cohort community, discussion and directory | Moderated topic discussion/replies, private submission tracker, noticeboard, opt-in directory and eligibility-help screen | [#16](https://github.com/codecreatewrite/rn-app/pull/16) | Head `56690ff524a9ee9cad012e389e5eced51280d872`: Django checks **success**; Django CI and CodeQL still running | Draft; discussion/report/revision and same-cohort opt-in acceptance still required |
+| Study track, subject and topic navigation | Track cards, subject progress/activity, topic study hero/objectives/resource disclosures, previous-next flow | [#17](https://github.com/codecreatewrite/rn-app/pull/17) | Head `d7588cdf6b4f7dd3f13f3cdc74c0221d65b7b6d7`: workflows queued at audit update | Draft; full navigation and narrow-screen content acceptance required |
+
+\n
+| Global shell accessibility and responsive navigation | Skip-to-content link, stable focus target, notification region, keyboard nav focus, high contrast and mobile scroll affordance | [#19](https://github.com/codecreatewrite/rn-app/pull/19) | Head `6cebb303d24974f1820226ee332a07a7c906d9c6`; workflow run/check data not yet returned by GitHub at audit update | Draft; CI must be confirmed and keyboard/screen-reader/high-contrast/reduced-motion acceptance remains |
+
+
+| Saved revision shelf | Private saved topics/questions/resources grouped with counts, empty states, open/remove actions and clear revision context | [#20](https://github.com/codecreatewrite/rn-app/pull/20) | Head `020614f0ac267debea59dc728e86aa404b134b50`: Django checks, Django CI and CodeQL in progress at audit time | Draft; verify private data, long question/resource text, mobile actions and save/remove end to end |
+| Owner admin guide | Owner-only operations guide, management link hierarchy and responsive table in Django Admin | [#21](https://github.com/codecreatewrite/rn-app/pull/21) | Head `ffe5859bed65fc76620627c6b5df374d4649f1b4`; workflows pending | Draft; Django Admin responsive view and owner/admin operational journey need acceptance |
+
+### Shared follow-up for every UI pass
+- Review the full diff for accidental behavior changes, malformed markup, unsafe external-link behavior and class-hook/test coupling.
+- Verify success, validation, empty, unavailable, denied and failure states.
+- Inspect real Android Chrome at 320–360, 390–430 CSS px and landscape; test keyboard, back navigation, long content and slow network.
+- Spot-check keyboard focus and screen-reader labels, errors, fieldsets, status and live feedback. Verify skip navigation and focus target; test high contrast and reduced motion.
+- Run learner, reviewer and owner/admin journeys with role-specific accounts; attempt private URL access across roles.
+- Keep each PR draft and do not deploy until code review, CI, owner approval and relevant acceptance evidence are satisfied.
+
+
+## Consolidated whole-app UI candidate — PR #23 (2026-12-20)
+
+- The screen-by-screen draft UI work is consolidated into [PR #23](https://github.com/codecreatewrite/rn-app/pull/23), based on main, to make owner review/merge manageable rather than requiring the full stack of separate draft branches.
+- Integrated areas: dashboard, practice, account entry/profile/recovery, reviewer queue, history/review, contribution and library, private feedback/saved shelf, discussion/noticeboard/opt-in directory, track-subject-topic navigation, global skip navigation and owner Admin guide, plus public landing and eligibility boundary.
+- Includes privacy protections for discussion attribution (opt-in display name or generic “Classmate,” never login username), access/privacy regression coverage, empty and pending moderation states, recovery privacy, global shell accessibility hooks and owner-configured current-class focus.
+- Current consolidated head: `20e9f6fa72c5c2248332242f687c2301bb0d41dc`. Exact-head CI evidence: Django CI **success (246 tests; run 50588250723)**, Django checks and fresh migration validation **success (run 50588250710)**, CodeQL Security Analysis **success (run 50588250729)**.
+- An earlier combined run exposed a duplicated test block, mismatched profile privacy assertion and missing focus-card insertion due to a template class-hook mismatch. These were corrected before the above exact-head green runs. This history is recorded to avoid treating an earlier red run as current status or hiding it.
+- All component UI drafts (#6–#22) were closed as superseded by this integrated candidate; PR #23 is the single draft UI/current-focus review candidate. It remains unmerged and undeployed. Actual Android, keyboard/screen-reader, high-contrast/reduced-motion, rendered visual and role-based journey acceptance remain owner release gates.
+
+## Current class focus feature — originally validated separately in PR #22, now integrated in PR #23
+
+- [PR #22](https://github.com/codecreatewrite/rn-app/pull/22) first addressed the missing owner-configured current-class topic pointer independently of workload mode and optional suggestions; that validated implementation is now included in consolidated PR #23.
+- It adds an explicit current-class track designation, owner-only published-topic selector, dashboard card, migration and regression/operational documentation. No topic is preselected or academic sequence inferred.
+- Standalone head `79a5f5f829fb88757c672445167349d37c9fd9f9`: Django CI, Django checks and CodeQL all **success**. The feature is now part of #23 and is validated on the combined head above. Owner review, real visual acceptance, migration/deployment acceptance and class-topic/source confirmation remain open.
+
+## New follow-up checks and operator safety — 2026-12-20
+
+- Consolidated PR #23 audit record was refreshed on documentation head `bde528db2216aa9a92499df2155fb10c348f6081`. Exact-head Django CI (246 tests), Django checks/fresh migration validation and CodeQL all completed successfully: runs `50601183160`, `50601183284`, and `50601183167`. The code-bearing candidate remains the previously validated green head; this latest commit is documentation-only.
+- PR #25 adds a database conditional unique constraint for the owner-designated Current Class track plus migration and regression test. Exact head `f0f9836145237811df710930dafd492d2df9ae16`: Django CI **247 tests passed**, Django checks/fresh migration validation and CodeQL green (runs `50603104850`, `50603104852`, `50603104861`). It remains draft and must be reviewed with PR #23, not independently merged/deployed. Before a live migration, check existing rows for multiple current-class designations.
+- PR #26 clarifies first-owner provisioning on Render Free (no Shell/SSH/one-off jobs): run the interactive bootstrap command locally against the deployed Supabase PostgreSQL DB using the exact deployed code, a private environment file and preflight verification of host/database/user. It also aligns password recovery docs with Resend HTTPS API support on Render Free. Exact head `044c5dde1d57ac04c0ffd61dd77f300b5b304970`: Django CI, Django checks/fresh migration validation and CodeQL all green (runs `50603572292`, `50603572342`, `50603572283`). Docs do not create a production owner or prove real email delivery.
+- PR #27 prevents accidental creation of the owner in local SQLite: `bootstrap_admin` now refuses SQLite by default unless `--allow-sqlite` is explicitly supplied for local development/tests. Regression test confirms refusal occurs before password prompt/account creation. Exact head `438046a5c4cf5de692d3075f77622807348c95a1`: Django CI **247 tests passed**, Django checks/fresh migration validation and CodeQL green (runs `50603526500`, `50603526484`, `50603526475`). Draft; review and merge as part of the candidate stack.
+- PR #24 keeps Django major upgrades out of routine grouped Dependabot updates. Exact head `51b317c4118b60dc27da0aa484660608c3356377`: Django CI, Django checks and CodeQL all green (runs `50603148124`, `50603148152`, `50603148125`). The next generated Dependabot PR is still needed to confirm the policy behaves as intended.
+- Login-throttling Axes warning W006 remains deliberately visible. Username-only lockout limits stored IP data but can be bypassed by rotating request identifiers and can be abused to temporarily lock out a known user. Do not trust the first `X-Forwarded-For` value for security without verifying proxy/origin trust. This remains a release gate requiring owner/operator risk decision and proxy-boundary validation; see `docs/LOGIN_THROTTLING_AND_TRUSTED_CLIENT_IP_REVIEW.md` and the decision brief `docs/OWNER_DECISION_LOGIN_THROTTLING.md` (options A–D, recommendation and explicit owner choice). No security configuration changed without that decision.
+- All follow-up PRs remain open, draft, unmerged and undeployed. CI does not close the owner hands-on Android visual/accessibility, full role journeys, production email, backup/restore, content rights/source, reviewer/moderation ownership or pilot approval gates.
+
+## Production bootstrap hardening and dependency review — updated 2026-12-20
+
+- Consolidated draft PR #28 combines the Render Free/Supabase owner bootstrap runbook, Resend HTTPS recovery guidance and SQLite fail-closed bootstrap guard (PRs #26 and #27 were closed as superseded; neither merged/deployed). Exact head `a32aa971522d9f4cbaafad835f18d48e437ae86d`: Django CI **246 tests passed**, Django checks/fresh migration validation and CodeQL all green (runs `50604801277`, `50604801495`, `50604801275`). It does not create a live production owner or prove recovery email delivery.
+- Draft PR #29 separates seven non-Django updates from Dependabot's failed Django 6.1.4 jump while keeping Django `>=5.2,<6.0`. It updates Gunicorn, WhiteNoise, psycopg, dj-database-url, python-dotenv, django-axes and django-anymail. Exact head `03eace5d29aa627df930fa2e9759ce20e48ff33d`: Django CI **223 tests passed**, Django checks/fresh migration validation and CodeQL all green (runs `50604922753`, `50604922709`, `50604922773`). PR #5 was closed as superseded, not merged/deployed. Review package release notes and obtain owner acceptance before merging.
+- Dependabot PR #5 includes Django 6.1.4 and remains unmerged; its original Django check/test failure was due the removed `CheckConstraint(check=...)` API. PR #24 excludes Django major versions from grouped routine updates and passed all checks on its exact head. The next Dependabot-generated PR is still needed to verify the policy's real behavior.
+
+## Dependency candidate validation — final status update
+
+- Draft PR #29 (`03eace5d29aa627df930fa2e9759ce20e48ff33d`) now has exact-head checks all green: Django CI **223 tests passed** (run `50604922753`), Django checks/fresh migration validation success (run `50604922709`), and CodeQL success (run `50604922773`). It remains an unmerged main-based dependency-only candidate; package release-note/security review and owner merge acceptance are still needed.
+- Draft PR #23 latest head `45b72736b7b200f406bba06745fb03c6b91f51c0` has exact-head Django CI, Django checks and CodeQL all green (runs `50605262647`, `50605262663`, `50605262671`). This remains the consolidated UI candidate, not a live release.
+- PR #28 exact-head validation remains green (247 tests, checks/fresh migrations and CodeQL); the report's earlier 246-test note is the UI candidate baseline, not PR #28's 247-test bootstrap-guard candidate.
+- The original handoff acceptance checklist is still the controlling end-to-end definition: role journeys, content/provenance/rights, privacy, workload settings, backup/restore, health checks and pilot evidence cannot be replaced by CI-only sign-off.
+
 ## Current evidence boundary
-Shared CSS and a dashboard section/card redesign exist, with template-level automated checks. This is not equivalent to a complete screen-by-screen audit or real Android, assistive-technology, production or cross-role acceptance. Keep those release gates open until evidence above is recorded.
+Shared CSS and dashboard section/card redesign exist, with CI and template-level automated checks. This is not equivalent to a complete screen-by-screen audit or real Android, assistive-technology, production or cross-role acceptance. Keep those release gates open until evidence above is recorded.

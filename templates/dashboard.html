@@ -2,8 +2,8 @@
 {% load access_tags %}
 {% block title %}Dashboard · RN Collective{% endblock %}
 {% block content %}
-<main class="page">
-  <section class="intro">
+<main class="page dashboard-page">
+  <section class="intro dashboard-hero">
     <p class="eyebrow">Your personal learning space</p>
     <h1>Welcome{% if user.display_name %}, {{ user.display_name }}{% else %} to RN Collective{% endif %}</h1>
     <p>Learn at your own pace. Your individual activity stays private, and there are no streaks, compulsory targets or penalties for taking a break.</p>
@@ -24,14 +24,32 @@
     {% endif %}
   </section>
 
-  <section class="panel next-step" aria-label="Suggested next study step">
+  <section class="dashboard-focus-grid" aria-label="Current class and optional study focus">
+  <section class="panel current-class-focus" aria-labelledby="current-class-focus-heading">
+    <p class="eyebrow">Owner-confirmed current class focus</p>
+    <h2 id="current-class-focus-heading">Current class topic</h2>
+    {% if current_class_topic %}
+      <h3>{{ current_class_topic.title }}</h3>
+      <p class="muted">{{ current_class_topic.subject.name }} · {{ current_class_track.name }}</p>
+      <p>{{ current_class_topic.summary|default:"Open this published topic to review its learning objectives and available learning resources." }}</p>
+      <div class="actions">
+        <a class="button" href="{% url 'curriculum:topic_detail' current_class_track.slug current_class_topic.subject.slug current_class_topic.slug %}">Open current class topic</a>
+        <a class="button secondary" href="{% url 'questions:topic_quiz' current_class_track.slug current_class_topic.subject.slug current_class_topic.slug %}">Practice this topic</a>
+      </div>
+    {% else %}
+      <p>The class owner has not selected a published current class topic yet. You can still browse either learning track and choose a topic that suits your needs.</p>
+      <a class="button secondary" href="{% url 'curriculum:track_list' %}">Browse study tracks</a>
+    {% endif %}
+  </section>
+
+  <section class="panel next-step dashboard-feature" aria-label="Suggested next study step">
     <p class="eyebrow">A useful next step · optional</p>
     {% if suggested_topics and study_focus.mode != "paused" %}
       {% with topic=suggested_topics.0 %}
         <h2>{{ topic.title }}</h2>
         <p>{{ topic.subject.name }} · about {{ topic.estimated_minutes }} minutes (a flexible guide)</p>
         <p>{{ topic.summary|default:"Start with a short practice session, then review the explanations at your own pace." }}</p>
-        <div class="actions"><a class="button" href="{% url 'questions:topic_quiz' topic.subject.track.slug topic.subject.slug topic.slug %}">Start this practice</a><a class="button secondary" href="{% url 'curriculum:track_list' %}">Choose another topic</a></div>
+        <div class="actions"><a class="button" href="{% url 'questions:topic_quiz' topic.primary_track.slug topic.subject.slug topic.slug %}">Start this practice</a><a class="button secondary" href="{% url 'curriculum:track_list' %}">Choose another topic</a></div>
       {% endwith %}
     {% elif study_focus.mode == "paused" %}
       <h2>Focus on your current class work</h2>
@@ -44,7 +62,9 @@
     {% endif %}
   </section>
 
-  <section aria-label="Current study workload guidance" class="panel">
+  </section>
+
+  <section aria-label="Current study workload guidance" class="panel dashboard-guidance">
     <p class="eyebrow">Class workload guidance</p>
     <h2>{{ study_focus.title }}</h2>
     <p>{{ study_focus.message }}</p>
@@ -57,9 +77,9 @@
     {% endif %}
   </section>
 
-  <section aria-label="Your private practice totals" class="stats">
-    <div class="stat"><p class="muted">Completed sessions</p><strong>{{ session_count }}</strong></div>
-    <div class="stat"><p class="muted">Questions practiced</p><strong>{{ question_count }}</strong></div>
+  <section aria-label="Your private practice totals" class="stats dashboard-stats">
+    <div class="stat dashboard-stat"><p class="muted">Completed sessions</p><strong>{{ session_count }}</strong></div>
+    <div class="stat dashboard-stat"><p class="muted">Questions practiced</p><strong>{{ question_count }}</strong></div>
   </section>
 
   <section id="subject-progress" class="dashboard-section">
@@ -77,28 +97,28 @@
     {% else %}<div class="card"><p>No published subjects are available yet.</p></div>{% endif %}
   </section>
 
-  <section class="dashboard-section">
-    <h2>Topics to explore next</h2>
-    <p class="muted">Optional suggestions from published topics you haven't practiced in a completed session. You can choose any topic or ignore these suggestions.</p>
+  <details class="dashboard-section dashboard-more-topics">
+    <summary><strong>Topics to explore next</strong><span class="muted"> Optional suggestions · open when you want more choices</span></summary>
+    <p class="muted">Suggestions from published topics you haven't practiced in a completed session. You can choose any topic or ignore these suggestions.</p>
     {% if suggested_topics %}
       <div class="grid">{% for topic in suggested_topics %}
         <article class="card">
           <p class="eyebrow">{{ topic.subject.name }}</p><h3>{{ topic.title }}</h3>
           <p>{{ topic.summary|default:"Open this topic to review its learning objectives and available questions." }}</p>
           <p class="muted">About {{ topic.estimated_minutes }} minutes · guide only</p>
-          <a class="button secondary" href="{% url 'questions:topic_quiz' topic.subject.track.slug topic.subject.slug topic.slug %}">Practice this topic</a>
+          <a class="button secondary" href="{% url 'questions:topic_quiz' topic.primary_track.slug topic.subject.slug topic.slug %}">Practice this topic</a>
         </article>
       {% endfor %}</div>
     {% else %}<div class="card"><p>No suggested topics right now. You may have practiced all published topics, or content may still be under review.</p></div>{% endif %}
-  </section>
+  </details>
 
   <section id="continue-study" class="dashboard-section">
     <h2>Continue studying</h2>
     {% if in_progress_sessions %}
       <div class="grid">{% for session in in_progress_sessions %}
-        <article class="card"><span class="status">In progress</span><h3>{{ session.topic.title }}</h3>
+        <article class="card dashboard-resume-card"><span class="status">In progress</span><h3>{{ session.topic.title }}</h3>
           <p>{{ session.topic.subject.name }} · saved {{ session.started_at|date:"M j, Y" }}</p>
-          <a class="button" href="{% url 'questions:topic_quiz' session.topic.subject.track.slug session.topic.subject.slug session.topic.slug %}?session={{ session.pk }}">Resume session</a>
+          <a class="button" href="{% url 'questions:topic_quiz' session.topic.primary_track.slug session.topic.subject.slug session.topic.slug %}?session={{ session.pk }}">Resume session</a>
         </article>
       {% endfor %}</div>
     {% else %}<div class="card"><p>No unfinished practice sessions. Start a topic quiz whenever you're ready.</p></div>{% endif %}
@@ -106,17 +126,17 @@
 
   <section id="recent-practice" class="dashboard-section">
     <h2>Recent practice</h2>
-    {% if recent_sessions %}<div class="card"><ul>{% for session in recent_sessions %}
+    {% if recent_sessions %}<div class="card dashboard-list-card"><ul>{% for session in recent_sessions %}
       <li><strong>{{ session.topic.title }}</strong> · {{ session.started_at|date:"M j, Y" }} · {{ session.score }}/{{ session.question_count }}
         {% if session.status == "completed" %}— <a href="{% url 'practice:session_review' session.pk %}">Review answers</a>
-        {% elif session.status == "in_progress" %}— <a href="{% url 'questions:topic_quiz' session.topic.subject.track.slug session.topic.subject.slug session.topic.slug %}?session={{ session.pk }}">Resume</a>{% endif %}
+        {% elif session.status == "in_progress" %}— <a href="{% url 'questions:topic_quiz' session.topic.primary_track.slug session.topic.subject.slug session.topic.slug %}?session={{ session.pk }}">Resume</a>{% endif %}
       </li>
     {% endfor %}</ul></div>{% else %}<div class="card"><p>Your practice sessions will appear here when you complete or save a quiz.</p></div>{% endif %}
   </section>
 
   <section class="dashboard-section">
     <h2>Topic activity</h2>
-    {% if topic_progress %}<div class="card"><ul>{% for topic in topic_progress %}
+    {% if topic_progress %}<div class="card dashboard-list-card"><ul>{% for topic in topic_progress %}
       <li><strong>{{ topic.title }}</strong> — {{ topic.subject }} · {{ topic.attempts }} completed session{{ topic.attempts|pluralize }}</li>
     {% endfor %}</ul></div>{% else %}<div class="card"><p>No topic activity yet.</p></div>{% endif %}
   </section>
@@ -124,16 +144,16 @@
   <section id="contribute-connect" class="dashboard-section">
     <h2>Contribute and connect</h2>
     <div class="grid">
-      <article class="card"><h3>Question contributions</h3><p>Submit a study question for academic review and track your own submissions.</p>
+      <article class="card dashboard-community-card"><h3>Question contributions</h3><p>Submit a study question for academic review and track your own submissions.</p>
         <div class="actions"><a class="button secondary" href="{% url 'questions:contribute_question' %}">Contribute question</a><a href="{% url 'questions:my_submissions' %}">My submissions</a></div>
       </article>
-      <article class="card"><h3>Study resources</h3><p>Share a source link with attribution and rights details. Nothing is published before review.</p>
+      <article class="card dashboard-community-card"><h3>Study resources</h3><p>Share a source link with attribution and rights details. Nothing is published before review.</p>
         <div class="actions"><a class="button secondary" href="{% url 'curriculum:contribute_resource' %}">Share a resource</a><a href="{% url 'curriculum:my_resources' %}">My resources</a></div>
       </article>
-      <article class="card"><h3>Class community</h3><p>Find opted-in classmates, read announcements and send private feedback to the team.</p>
+      <article class="card dashboard-community-card"><h3>Class community</h3><p>Find opted-in classmates, read announcements and send private feedback to the team.</p>
         <div class="actions"><a class="button secondary" href="{% url 'accounts:member_directory' %}">Class members</a><a href="{% url 'curriculum:announcements' %}">Noticeboard</a><a href="{% url 'curriculum:feedback' %}">Send feedback</a></div>
       </article>
-      <article class="card"><h3>Your revision space</h3><p>Keep saved questions, topics and resources together for later revision.</p>
+      <article class="card dashboard-community-card"><h3>Your revision space</h3><p>Keep saved questions, topics and resources together for later revision.</p>
         <div class="actions"><a class="button secondary" href="{% url 'accounts:saved_items' %}">Saved revision items</a><a href="{% url 'accounts:profile' %}">Edit profile</a></div>
       </article>
     </div>

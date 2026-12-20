@@ -160,17 +160,30 @@ The owner approved the cohort invite-code approach, no Telegram integration (Wha
 - Do not silently repoint or replace a live service. Owner confirmation is required before changing Render's source repository or creating a replacement service. Until then, production deployment and deployed end-to-end acceptance remain open; the app must not be described as live on the latest build.
 
 
-## Separate rn-app Supabase deployment and API exposure — 2026-12-19
+## Separate rn-app Supabase deployment and API exposure — 2026-12-19 / mitigation verified 2026-12-20
 
-- Owner approved a separate Supabase project named `rn-app`; project reference `dpcwukhetuosxmfuljaq`, Frankfurt region. Existing `rn-collective` project is left untouched.
-- Render service `rn-collective-app` uses repository `codecreatewrite/rn-app`, and the owner reports adding its `DATABASE_URL` secret. Live app logs show recurring `GET /health/` responses with HTTP 200.
-- Supabase inspection confirms Django's 32 public-schema tables exist and the project migration table contains 44 applied Django migrations. GitHub Actions on the current repo head `6720aa0`: Django CI `50524336686` success, Django checks `50524336680` success, CodeQL `50524336640` success.
-- Critical security gate: Supabase security lint reports RLS disabled on all 32 public tables. Live SQL privilege inspection also confirms `anon` and `authenticated` have broad table privileges (including read/write/DDL-like grants) across Django's public schema, and `public` schema usage is granted to those roles. This is a serious Data API exposure risk for student records and application internals; no exploitation was attempted.
-- Do not apply blanket RLS with no policies: Django is the sole app layer and uses a direct trusted database connection; Supabase Auth is not the app's user identity system. Enabling RLS alone could block API access but may produce confusing linter results and future access issues. Recommended owner-reviewed mitigation is to disable Supabase Data API for this project if it is not needed, or revoke Data API role privileges on the Django tables/schema, verify direct Django DB access and migrations still work, then audit all schemas and privileges. If API access is ever required, design table-specific RLS and grants first; do not expose Django learner data directly through Supabase client APIs.
-- Owner approval is required before changing Supabase Data API settings or grants. Until mitigated and verified, do not onboard learners or store sensitive production records. Link: https://supabase.com/docs/guides/database/secure-data
-- Render Free sleeps after inactivity; Supabase Free may pause and has no automatic daily backups. Off-platform backup/export and tested restore remain release gates.
+- Owner approved the separate Supabase project named `rn-app`; project reference `dpcwukhetuosxmfuljaq`, Frankfurt region. The older `rn-collective` project remains untouched.
+- Render service `rn-collective-app` uses repository `codecreatewrite/rn-app`, with its production database secret configured by the owner. Health logs previously showed recurring `GET /health/` HTTP 200 responses.
+- Inspection found Django's public tables had RLS disabled and broad Supabase Data API role grants. This was recorded as a critical exposure risk; no exploitation was attempted.
+- Owner subsequently disabled Supabase Data API. Direct Django/PostgreSQL connectivity and migrations were verified to continue working; later Supabase Security Advisor inspection reported no outstanding findings.
+- Immediate REST/GraphQL exposure through Supabase's Data API is therefore mitigated while Django remains the sole app auth/access layer. This is **not** a claim that Django tables use RLS, and it is **not** permission to re-enable Data API.
+- If Data API is ever required, design table-specific RLS/grants, verify role privileges and Django direct DB behavior, and obtain owner/security review before enabling it. Reference: https://supabase.com/docs/guides/database/secure-data
+- Render Free can sleep after inactivity; Supabase Free can pause and lacks automatic daily backups. Off-platform backup/export and tested restore remain release gates.
+
+## Login throttling and trusted client-IP review (2026-12-20)
+
+- See `docs/LOGIN_THROTTLING_AND_TRUSTED_CLIENT_IP_REVIEW.md` for the explicit username-only Axes lockout tradeoff and trusted proxy/IP review. Automated lockout tests prove configured behavior, not immunity to targeted temporary account lockout or a complete proxy-trust boundary.
+- Keep this security/availability acceptance open until owner/deployment operator validates proxy chain and origin exposure, evaluates mitigation and reset/recovery, and records the approved retention and rate-limiting decision.
+
+## Owner-configured current class focus (2026-12-20)
+
+- Current-class focus is now a separate owner-controlled topic pointer, not inferred from optional workload mode, suggestions, topic labels, student activity or guessed curriculum order.
+- Owner marks one active track as Current Class and selects an already-published topic in the singleton Study Focus settings. Admin form constrains selection to the designated active track and published active topics; the dashboard hides it if the topic/subject/track is unpublished, inactive or no longer designated.
+- No default topic is preselected. The owner must verify the topic's academic source/review/publishing state before setting it. Setup and acceptance instructions are in `docs/CURRENT_CLASS_FOCUS.md`.
+- Feature was independently validated on PR #22 head `79a5f5f829fb88757c672445167349d37c9fd9f9` (Django CI, Django checks and CodeQL success) and integrated into consolidated UI PR #23. Consolidated head `1f47c1c9896b654933b4bb93fbedf3e5ec0483d5` passed Django CI (246 tests), Django checks and CodeQL. The PR remains draft/unmerged/undeployed pending owner review and migration/deployment acceptance.
 
 ## Live deployment and release state
 
-- The candidate is deployed at https://rn-collective-app.onrender.com and health endpoint returns 200; database persistence and migrations are verified by the live Supabase project inspection. This confirms deployment connectivity, not full pilot acceptance.
-- Current remaining major gates: Supabase Data API/grant hardening (owner approval), off-platform backup + restore test, production password-recovery email delivery, full cross-role/manual mobile acceptance, reviewer roster, approved curriculum and source/rights-cleared starter content.
+- The prior `main` baseline is deployed at https://rn-collective-app.onrender.com and its health endpoint previously returned 200; this confirms service/database connectivity only, not the new draft PR candidates or full pilot acceptance. Consolidated UI/current-class-focus work remains draft and undeployed.
+- Current remaining major gates: off-platform backup + restore test, production password-recovery email delivery, validated proxy/rate-limit tradeoff and owner reset process, full cross-role/manual mobile/accessibility acceptance, reviewer roster/moderation ownership, approved curriculum and source/rights-cleared starter content, and deployment/migration of the current-class-focus feature after owner review.
+- Supabase Data API exposure is mitigated by disabling Data API; do not re-enable without table-specific access design and review.

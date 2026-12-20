@@ -1,12 +1,13 @@
 {% extends "base.html" %}
 {% block title %}Submission review · RN Collective{% endblock %}
 {% block content %}
-<main class="page">
-  <section class="intro">
+<main class="page review-page">
+  <section class="intro review-intro">
     <p class="eyebrow">Academic moderation</p>
     <h1>Submission review</h1>
     <p>Publication makes content visible to learners. Check accuracy, source evidence, respectful discussion and resource access/rights before approving. Review notes are recorded with reviewer and decision.</p>
-    <div class="stats" aria-label="Items awaiting review">
+    <div class="stats review-queue-stats" aria-label="Items awaiting review">
+      <div class="stat"><p class="muted">Topics</p><strong>{{ topic_count }}</strong></div>
       <div class="stat"><p class="muted">Questions</p><strong>{{ question_count }}</strong></div>
       <div class="stat"><p class="muted">Resources</p><strong>{{ resource_count }}</strong></div>
       <div class="stat"><p class="muted">Discussion posts</p><strong>{{ discussion_count }}</strong></div>
@@ -16,17 +17,19 @@
   <nav class="dashboard-shortcuts" aria-label="Jump to review queues">
     <a href="#quality-reports">Learner reports</a>
     <a href="#editorial-rereview">Editorial re-review</a>
+    <a href="#topic-review">Topics</a>
+    <a href="#topic-correction">Topic corrections</a>
     <a href="#question-review">Questions</a>
     <a href="#discussion-review">Discussions</a>
     <a href="#resource-review">Resources</a>
   </nav>
 
-  <section id="quality-reports" class="dashboard-section">
+  <section id="quality-reports" class="dashboard-section review-queue-section">
     <h2>Learner question-quality reports</h2>
     <p class="muted">Private learner reports help identify clarity, answer-key, rationale, source or currency concerns. Ratings are not correctness votes. Investigate evidence before deciding; learner reports never publish edits or alter historic attempts.</p>
     <div class="stats"><div class="stat"><p class="muted">Open / investigating</p><strong>{{ quality_feedback_count }}</strong></div></div>
     {% for report in quality_feedback %}
-      <article class="card">
+      <article class="card review-item">
         <p class="muted">{{ report.question.topic.title }} · Question #{{ report.question.pk }} · Reporter {{ report.learner.username }} · {{ report.updated_at|date:"M j, Y" }}</p>
         <h3>{{ report.question.prompt }}</h3>
         <p><strong>Clarity/usefulness rating:</strong> {{ report.rating }} / 5</p>
@@ -47,7 +50,7 @@
           </form>
         </div>
       </article>
-    {% empty %}<div class="card"><p>No learner quality reports waiting for investigation.</p></div>{% endfor %}
+    {% empty %}<div class="card review-empty"><p>No learner quality reports waiting for investigation.</p></div>{% endfor %}
   </section>
 
   <section id="editorial-rereview" class="dashboard-section">
@@ -67,7 +70,61 @@
           <button type="submit">Return to standard review queue</button>
         </form>
       </article>
-    {% empty %}<div class="card"><p>No questions are currently paused for editorial re-review.</p></div>{% endfor %}
+    {% empty %}<div class="card review-empty"><p>No questions are currently paused for editorial re-review.</p></div>{% endfor %}
+  </section>
+
+  <section id="topic-correction" class="dashboard-section">
+    <h2>Topics needing correction</h2>
+    <p class="muted">These learning topics were returned for source/objective/content correction. They remain unpublished until resubmitted and approved.</p>
+    {% for topic in correction_topics %}
+      <article class="card">
+        <p class="muted">{{ topic.subject.name }} · {{ topic.get_origin_display }} · Created by {{ topic.created_by|default:"Owner / legacy record" }}</p>
+        <h3>{{ topic.title }}</h3>
+        <p><strong>Review note:</strong> {{ topic.review_note }}</p>
+        <p><strong>Source:</strong> {{ topic.source_title|default:"Not supplied" }}{% if topic.source_organization %} · {{ topic.source_organization }}{% endif %}{% if topic.source_page %} · {{ topic.source_page }}{% endif %}</p>
+      </article>
+    {% empty %}<div class="card review-empty"><p>No topics currently need correction.</p></div>{% endfor %}
+  </section>
+
+  <section id="topic-review" class="dashboard-section">
+    <h2>Learning topics awaiting academic review</h2>
+    <p class="muted">Check the curriculum mapping, objectives, source reference and summary. Confirm this topic is appropriate for the selected track(s); shared topics should be one canonical record. Topics require at least one learning objective and a source title or URL before publication.</p>
+    {% for topic in topics %}
+      <article class="card">
+        <p class="muted">{{ topic.subject.name }} · {{ topic.get_origin_display }} · Submitted by {{ topic.created_by|default:"Owner / legacy record" }} · {{ topic.updated_at|date:"M j, Y" }}</p>
+        <h3>{{ topic.title }}</h3>
+        {% if topic.summary %}<p>{{ topic.summary|linebreaks }}</p>{% endif %}
+        <p><strong>Learning objectives:</strong></p>
+        <ul>{% for objective in topic.review_objectives %}<li>{{ objective }}</li>{% empty %}<li>No objectives recorded.</li>{% endfor %}</ul>
+        <p><strong>Track memberships:</strong> {% for track in topic.tracks.all %}{{ track.name }}{% if not forloop.last %}, {% endif %}{% empty %}No track assigned{% endfor %}</p>
+        {% if topic.review_note %}<p><strong>Previous review / correction note:</strong> {{ topic.review_note }}</p>{% endif %}
+        <dl>
+          <dt>Source title</dt><dd>{{ topic.source_title|default:"Not supplied" }}</dd>
+          <dt>Organisation</dt><dd>{{ topic.source_organization|default:"Not supplied" }}</dd>
+          <dt>Edition / year</dt><dd>{{ topic.source_edition|default:"Not supplied" }} · {{ topic.source_year|default:"Unknown" }}</dd>
+          <dt>Page / course / section</dt><dd>{{ topic.source_page|default:"Not supplied" }}</dd>
+          <dt>Source notes</dt><dd>{{ topic.source_notes|default:"No notes recorded" }}</dd>
+        </dl>
+        {% if topic.source_url %}<p><a href="{{ topic.source_url }}" target="_blank" rel="noopener noreferrer">Open cited source</a></p>{% endif %}
+        <div class="review-actions">
+          <form method="post" action="{% url 'review:submission_action' 'topic' topic.pk 'approve' %}">
+            {% csrf_token %}
+            <label>Review note (optional)<input name="review_note" maxlength="500"></label>
+            <button type="submit">Approve and publish topic</button>
+          </form>
+          <form method="post" action="{% url 'review:submission_action' 'topic' topic.pk 'correction' %}">
+            {% csrf_token %}
+            <label>Correction instructions (required)<input name="review_note" maxlength="500" required></label>
+            <button type="submit" class="secondary">Request correction</button>
+          </form>
+          <form method="post" action="{% url 'review:submission_action' 'topic' topic.pk 'reject' %}">
+            {% csrf_token %}
+            <label>Review note (optional)<input name="review_note" maxlength="500"></label>
+            <button type="submit" class="danger">Reject topic</button>
+          </form>
+        </div>
+      </article>
+    {% empty %}<div class="card review-empty"><p>No learning topics waiting for academic review.</p></div>{% endfor %}
   </section>
 
   <section id="question-review" class="dashboard-section">
@@ -103,7 +160,7 @@
         </div>
       </article>
     {% empty %}
-      <div class="card"><p>No questions waiting for review.</p></div>
+      <div class="card review-empty"><p>No questions waiting for review.</p></div>
     {% endfor %}
   </section>
 
@@ -139,7 +196,7 @@
         </div>
       </article>
     {% empty %}
-      <div class="card"><p>No discussion posts waiting for review.</p></div>
+      <div class="card review-empty"><p>No discussion posts waiting for review.</p></div>
     {% endfor %}
   </section>
 
@@ -182,7 +239,7 @@
         </div>
       </article>
     {% empty %}
-      <div class="card"><p>No resources waiting for review.</p></div>
+      <div class="card review-empty"><p>No resources waiting for review.</p></div>
     {% endfor %}
   </section>
 

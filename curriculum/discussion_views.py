@@ -3,12 +3,13 @@ from django.contrib.auth.decorators import login_required
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
 
-from .models import Topic, TopicDiscussionPost
+from .models import Topic, TopicDiscussionPost, Track
 
 
 @login_required
 def topic_discussion(request, track_slug, subject_slug, topic_slug):
-    topic = get_object_or_404(Topic.objects.select_related("subject", "subject__track"), subject__track__slug=track_slug, subject__slug=subject_slug, slug=topic_slug, subject__track__is_active=True, subject__is_active=True, is_published=True)
+    track = get_object_or_404(Track, slug=track_slug, is_active=True)
+    topic = get_object_or_404(Topic.objects.select_related("subject", "subject__track").prefetch_related("tracks"), tracks=track, subject__slug=subject_slug, slug=topic_slug, subject__is_active=True, is_published=True)
     published = topic.discussion_posts.filter(status=TopicDiscussionPost.Status.PUBLISHED, parent__isnull=True).select_related("submitted_by")
     posts = list(published)
     replies = list(TopicDiscussionPost.objects.filter(parent__in=posts, status=TopicDiscussionPost.Status.PUBLISHED).select_related("submitted_by"))
@@ -30,7 +31,7 @@ def topic_discussion(request, track_slug, subject_slug, topic_slug):
             TopicDiscussionPost.objects.create(topic=topic, parent=parent, submitted_by=request.user, title=title, body=body)
             messages.success(request, "Submitted for class review. It will appear to classmates only after a reviewer approves it.")
             return redirect("curriculum:topic_discussion", track_slug, subject_slug, topic_slug)
-    return render(request, "curriculum/topic_discussion.html", {"topic": topic, "posts": posts})
+    return render(request, "curriculum/topic_discussion.html", {"track": track, "topic": topic, "posts": posts})
 
 
 @login_required
@@ -70,4 +71,7 @@ def report_discussion_post(request, post_id):
     post.review_note = f"Reported by member {request.user.pk}; check for correction/moderation."
     post.save(update_fields=["status", "reviewed_by", "reviewed_at", "review_note"])
     messages.success(request, "Thanks. This post has been returned to review and is hidden from the shared discussion while checked.")
-    return redirect("curriculum:topic_discussion", post.topic.subject.track.slug, post.topic.subject.slug, post.topic.slug)
+    track = post.topic.tracks.filter(is_active=True).order_by("display_order", "name").first()
+    if track:
+        return redirect("curriculum:topic_discussion", track.slug, post.topic.subject.slug, post.topic.slug)
+    return redirect("curriculum:my_discussions")

@@ -1,8 +1,8 @@
 {% extends "base.html" %}
 {% block title %}Study tracks · RN Collective{% endblock %}
 {% block content %}
-<main class="page">
-  <section class="intro">
+<main class="page study-track-page">
+  <section class="intro track-intro">
     <p class="eyebrow">Your learning space</p>
     <h1>Study tracks</h1>
     <p class="home-lead">Two connected ways to learn: reinforce what your class is covering now and prepare steadily for the NMCN RN qualifying examination.</p>
@@ -10,13 +10,13 @@
   </section>
   <div class="grid track-grid">
     {% for track in tracks %}
-      <section class="card track-card">
+      <section class="card track-card track-learning-card">
         <p class="eyebrow">Learning track</p>
         <h2>{{ track.name }}</h2>
         {% if track.description %}<p>{{ track.description }}</p>{% endif %}
         <h3 class="track-subheading">Subjects</h3>
         <div class="subject-links">
-          {% for subject in track.subjects.all %}
+          {% for subject in track.display_subjects %}
             <a class="subject-link" href="{% url 'curriculum:subject_detail' track.slug subject.slug %}">
               <span>{{ subject.name }}</span><span aria-hidden="true">→</span>
             </a>
@@ -26,7 +26,7 @@
         </div>
       </section>
     {% empty %}
-      <section class="card empty-state">
+      <section class="card empty-state track-empty">
         <h2>Study tracks are being prepared</h2>
         <p>There is no published learning path to explore yet. Check back when the class content is ready.</p>
       </section>

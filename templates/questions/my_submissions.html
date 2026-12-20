@@ -1,14 +1,14 @@
-{% extends 'base.html' %}{% block title %}My question submissions · RN Collective{% endblock %}{% block content %}<main class="page">
+{% extends 'base.html' %}{% block title %}My question submissions · RN Collective{% endblock %}{% block content %}<main class="page submissions-page question-submissions-page">
 <a class="button secondary" href="{% url 'questions:contribute_question' %}">← Contribute another question</a>
-<header><h1>My question submissions</h1><p class="muted">Your private contribution tracker. Submitted questions stay out of shared practice until a reviewer approves them.</p></header>
-{% if submissions %}<ul style="list-style:none;padding:0">{% for question in submissions %}<li class="card">
+<header class="submissions-intro"><h1>My question submissions</h1><p class="muted">Your private contribution tracker. Submitted questions stay out of shared practice until a reviewer approves them.</p></header>
+{% if submissions %}<ul class="submission-list">{% for question in submissions %}<li class="card submission-card">
 <p><strong>{{ question.prompt }}</strong></p><p class="topic">Topic: {{ question.topic.title }}</p>
 <p>Status: <span class="status">{{ question.get_status_display }}</span></p><p class="date">Submitted {{ question.created_at|date:"j M Y" }}</p>
 {% if question.status == "published" %}<p>Your question is now available in the practice bank.</p>
 {% elif question.status == "review" %}<p class="topic">Awaiting review by the content team.</p>
-{% elif question.status == "correction" %}<div class="panel"><strong>Revision requested</strong><p>{{ question.review_note|default:"Please review the feedback from the content team." }}</p></div><p>It remains unpublished. Update it and send it back for review.</p><a class="button" href="{% url 'questions:revise_question' question.pk %}">Revise and resubmit</a>
-{% elif question.status == "rejected" %}<div class="feedback"><strong>Not approved</strong>{% if question.review_note %}<p>Reviewer feedback: {{ question.review_note }}</p>{% endif %}</div>
+{% elif question.status == "correction" %}<div class="panel submission-feedback correction-feedback"><strong>Revision requested</strong><p>{{ question.review_note|default:"Please review the feedback from the content team." }}</p></div><p>It remains unpublished. Update it and send it back for review.</p><a class="button" href="{% url 'questions:revise_question' question.pk %}">Revise and resubmit</a>
+{% elif question.status == "rejected" %}<div class="panel submission-feedback rejected-feedback"><strong>Not approved</strong>{% if question.review_note %}<p>Reviewer feedback: {{ question.review_note }}</p>{% endif %}</div>
 {% else %}<p class="topic">Not yet submitted for review.</p>{% endif %}
-</li>{% endfor %}</ul>{% else %}<p class="card">You haven't submitted any questions yet. When you contribute one, its review status and any feedback will appear here.</p>{% endif %}
+</li>{% endfor %}</ul>{% else %}<section class="card submissions-empty"><p>You haven't submitted any questions yet. When you contribute one, its review status and any feedback will appear here.</p></section>{% endif %}
 <p><a href="{% url 'home' %}">← Back to RN Collective</a></p>
 </main>{% endblock %}

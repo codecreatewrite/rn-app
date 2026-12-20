@@ -9,7 +9,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from django.views.decorators.http import require_POST
 
-from curriculum.models import StudyResource, TopicDiscussionPost
+from curriculum.models import StudyResource, TopicDiscussionPost, Topic
 from questions.models import Question
 from questions.quality_models import QuestionQualityFeedback
 from .models import ContentReviewDecision
@@ -40,12 +40,16 @@ def review_dashboard(request):
     questions = Question.objects.filter(status=Question.Status.REVIEW).select_related("topic", "topic__subject", "submitted_by")
     correction_questions = Question.objects.filter(status=Question.Status.CORRECTION).select_related("topic", "topic__subject", "submitted_by")
     resources = StudyResource.objects.filter(status=StudyResource.Status.REVIEW).select_related("topic", "topic__subject", "submitted_by", "provenance")
+    topics = Topic.objects.filter(review_status=Topic.ReviewStatus.REVIEW, is_published=False).select_related("subject", "subject__track", "created_by").prefetch_related("tracks")
+    correction_topics = Topic.objects.filter(review_status=Topic.ReviewStatus.CORRECTION, is_published=False).select_related("subject", "subject__track", "created_by").prefetch_related("tracks")
+    for topic in topics:
+        topic.review_objectives = [line.strip() for line in topic.learning_objectives.splitlines() if line.strip()]
     discussions = TopicDiscussionPost.objects.filter(status=TopicDiscussionPost.Status.REVIEW).select_related("topic", "submitted_by", "parent")
     quality_feedback = QuestionQualityFeedback.objects.filter(
         review_status__in=[QuestionQualityFeedback.ReviewStatus.OPEN, QuestionQualityFeedback.ReviewStatus.INVESTIGATING]
     ).select_related("question", "question__topic", "question__topic__subject", "learner")
     return render(request, "review/dashboard.html", {
-        "questions": questions, "correction_questions": correction_questions, "resources": resources, "question_count": questions.count(),
+        "questions": questions, "correction_questions": correction_questions, "topics": topics, "correction_topics": correction_topics, "topic_count": topics.count(), "correction_topic_count": correction_topics.count(), "resources": resources, "question_count": questions.count(),
         "resource_count": resources.count(), "discussions": discussions, "discussion_count": discussions.count(),
         "quality_feedback": quality_feedback, "quality_feedback_count": quality_feedback.count(),
     })
@@ -99,7 +103,7 @@ def review_quality_feedback(request, feedback_id, decision):
 @reviewer_only
 @require_POST
 def review_submission(request, item_type, item_id, decision):
-    if decision not in {"approve", "reject", "correction"} or item_type not in {"question", "resource", "discussion"}:
+    if decision not in {"approve", "reject", "correction"} or item_type not in {"question", "resource", "discussion", "topic"}:
         messages.error(request, "That review action is not valid.")
         return redirect("review:dashboard")
     review_note = request.POST.get("review_note", "").strip()[:500]
@@ -112,7 +116,34 @@ def review_submission(request, item_type, item_id, decision):
     # not enforced: duplicate/stale reviewer posts can only win one transition.
     with transaction.atomic():
         provenance_to_mark = None
-        if item_type == "discussion":
+        if item_type == "topic":
+            model = Topic
+            pending_item = get_object_or_404(model, pk=item_id, review_status=Topic.ReviewStatus.REVIEW, is_published=False)
+            if pending_item.created_by_id == request.user.pk:
+                messages.error(request, "Reviewers cannot make a decision on their own topic. Ask another reviewer to handle it.")
+                return redirect("review:dashboard")
+            if decision == "approve" and (
+                not pending_item.has_reviewable_source
+                or not pending_item.learning_objectives.strip()
+            ):
+                messages.error(request, "Cannot publish: record a source title or URL and at least one learning objective before approval.")
+                return redirect("review:dashboard")
+            status_map = {
+                "approve": Topic.ReviewStatus.PUBLISHED,
+                "reject": Topic.ReviewStatus.REJECTED,
+                "correction": Topic.ReviewStatus.CORRECTION,
+            }
+            updated = model.objects.filter(
+                pk=item_id, review_status=Topic.ReviewStatus.REVIEW, is_published=False,
+            ).update(
+                review_status=status_map[decision],
+                is_published=(decision == "approve"),
+                reviewed_by=request.user,
+                reviewed_at=now,
+                review_note=review_note,
+                updated_at=now,
+            )
+        elif item_type == "discussion":
             model = TopicDiscussionPost
             pending_item = get_object_or_404(model, pk=item_id, status=TopicDiscussionPost.Status.REVIEW)
             if pending_item.submitted_by_id == request.user.pk:
@@ -175,7 +206,10 @@ def review_submission(request, item_type, item_id, decision):
         if not updated:
             # Return 404 for stale forms: a pending item has already received
             # a decision, and must not be silently changed or audited again.
-            get_object_or_404(model, pk=item_id, status=model.Status.REVIEW)
+            if item_type == "topic":
+                get_object_or_404(model, pk=item_id, review_status=Topic.ReviewStatus.REVIEW, is_published=False)
+            else:
+                get_object_or_404(model, pk=item_id, status=model.Status.REVIEW)
             messages.error(request, "This submission is no longer awaiting review.")
             return redirect("review:dashboard")
         item = model.objects.get(pk=item_id)

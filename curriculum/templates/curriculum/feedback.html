@@ -1,14 +1,14 @@
 {% extends "base.html" %}
 {% block title %}Feedback · RN Collective{% endblock %}
 {% block content %}
-<main class="page narrow">
-  <section class="intro">
+<main class="page narrow feedback-page">
+  <section class="intro feedback-intro">
     <p class="eyebrow">Help improve the collective</p>
     <h1>Send feedback</h1>
     <p>Report a problem, flag academic content for review, or suggest an improvement. Feedback is private to the owner/admin team and is not published to classmates.</p>
   </section>
-  <section class="panel">
-    <form method="post">
+  <section class="panel feedback-form-panel">
+    <form method="post" class="feedback-form">
       {% csrf_token %}
       {{ form.as_p }}
       <p class="muted">Please do not include patient-identifiable information, passwords, or private medical details.</p>
@@ -22,7 +22,7 @@
     {% if my_feedback %}
       <div class="stack">
         {% for item in my_feedback %}
-          <article class="card">
+          <article class="card feedback-history-card">
             <div class="row-between">
               <strong>{{ item.get_category_display }}</strong>
               <span class="status">{{ item.get_status_display }}</span>

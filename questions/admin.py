@@ -10,7 +10,7 @@ from .models import Question
 @admin.register(Question)
 class QuestionAdmin(SuperuserOnlyAdminMixin, admin.ModelAdmin):
     list_display = ("id", "topic", "submitted_by", "status", "reviewed_by", "reviewed_at", "updated_at")
-    list_filter = ("status", "topic__subject__track")
+    list_filter = ("status", "topic__tracks", "topic__subject__track")
     search_fields = ("prompt", "explanation", "source_title", "submitted_by__username")
     list_select_related = ("topic", "topic__subject", "submitted_by", "reviewed_by")
     readonly_fields = ("status", "reviewed_by", "reviewed_at")

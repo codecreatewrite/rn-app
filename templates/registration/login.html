@@ -1,19 +1,19 @@
 {% extends "base.html" %}
 {% block title %}Log in · RN Collective{% endblock %}
 {% block content %}
-<main class="page narrow">
-  <section class="intro">
+<main class="page narrow account-page">
+  <section class="intro account-intro">
     <p class="eyebrow">Your class learning space</p>
     <h1>Welcome back</h1>
     <p>Sign in to continue your private study progress, saved questions and resumable practice.</p>
   </section>
-  <section class="panel">
+  <section class="panel account-panel">
     <form method="post" class="account-form">
       {% csrf_token %}
       {{ form.as_p }}
       <button type="submit">Log in</button>
     </form>
-    <div class="actions">
+    <div class="account-actions">
       <a class="button secondary" href="{% url 'password_reset' %}">Forgot your password?</a>
       <a href="{% url 'register' %}">Register with a class invite code</a>
     </div>

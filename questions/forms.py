@@ -20,7 +20,7 @@ class QuestionContributionForm(forms.Form):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        self.fields["topic"].queryset = Topic.objects.filter(is_published=True, subject__is_active=True, subject__track__is_active=True).select_related("subject", "subject__track")
+        self.fields["topic"].queryset = Topic.objects.filter(is_published=True, subject__is_active=True, tracks__is_active=True).select_related("subject", "subject__track").prefetch_related("tracks").distinct()
 
     def clean(self):
         cleaned = super().clean()

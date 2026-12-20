@@ -1,1 +1,41 @@
-{% extends 'base.html' %}{% block title %}Saved revision items · RN Collective{% endblock %}{% block content %}<main class="page"><p class="eyebrow"><a href="{% url 'dashboard' %}">Dashboard</a> / Private revision</p><h1>My saved revision items</h1><p class="muted">This list is private to your account. Save useful topics, questions, and resources to revisit them later.</p><h2>Saved topics</h2>{% if saved_topics %}<div class="grid">{% for topic in saved_topics %}<section class="card"><h3><a href="{% url 'curriculum:topic_detail' topic.subject.track.slug topic.subject.slug topic.slug %}">{{ topic.title }}</a></h3><p>{{ topic.subject.name }} · {{ topic.subject.track.name }}</p><form method="post" action="{% url 'accounts:toggle_saved_topic' topic.pk %}">{% csrf_token %}<input type="hidden" name="next" value="{% url 'accounts:saved_items' %}"><button class="secondary" type="submit">Remove from saved</button></form></section>{% endfor %}</div>{% else %}<p class="card">No saved topics yet.</p>{% endif %}<h2>Saved questions</h2>{% if saved_questions %}<div class="grid">{% for question in saved_questions %}<section class="card"><h3>{{ question.prompt }}</h3><p>{{ question.topic.title }} · {{ question.topic.subject.name }}</p><p>{{ question.explanation }}</p><form method="post" action="{% url 'accounts:toggle_saved_question' question.pk %}">{% csrf_token %}<input type="hidden" name="next" value="{% url 'accounts:saved_items' %}"><button class="secondary" type="submit">Remove from saved</button></form></section>{% endfor %}</div>{% else %}<p class="card">No saved questions yet.</p>{% endif %}<h2>Saved resources</h2>{% if saved_resources %}<div class="grid">{% for resource in saved_resources %}<section class="card"><h3><a href="{{ resource.resource_url }}" target="_blank" rel="noopener noreferrer">{{ resource.title }}</a> <small>({{ resource.get_resource_type_display }})</small></h3><p>{{ resource.description }}</p><p>{{ resource.topic.title }} · {{ resource.topic.subject.name }}</p><form method="post" action="{% url 'accounts:toggle_saved_resource' resource.pk %}">{% csrf_token %}<input type="hidden" name="next" value="{% url 'accounts:saved_items' %}"><button class="secondary" type="submit">Remove from saved</button></form></section>{% endfor %}</div>{% else %}<p class="card">No saved resources yet.</p>{% endif %}</main>{% endblock %}
+{% extends 'base.html' %}
+{% block title %}Saved revision items · RN Collective{% endblock %}
+{% block content %}
+<main class="page saved-items-page">
+  <p class="eyebrow saved-items-breadcrumb"><a href="{% url 'dashboard' %}">Dashboard</a> / Private revision</p>
+  <section class="intro saved-items-intro">
+    <p class="eyebrow">Your private revision shelf</p>
+    <h1>My saved revision items</h1>
+    <p>Keep useful topics, questions, and resources together so you can return to them when it suits your study plan.</p>
+    <p class="muted">Only you can see this saved list. Saving an item does not change its publication or review status.</p>
+  </section>
+  <section class="saved-items-section" aria-labelledby="saved-topics-heading">
+    <div class="saved-items-section-heading"><div><p class="eyebrow">Study path</p><h2 id="saved-topics-heading">Saved topics</h2></div><span class="saved-items-count">{{ saved_topics|length }} saved</span></div>
+    {% if saved_topics %}<div class="grid saved-items-grid">{% for topic in saved_topics %}
+      <article class="card saved-item-card saved-topic-card">
+        <h3><a href="{% url 'curriculum:topic_detail' topic.primary_track.slug topic.subject.slug topic.slug %}">{{ topic.title }}</a></h3>
+        <p class="muted">{{ topic.subject.name }} · {{ topic.primary_track.name }}</p>
+        <div class="saved-item-actions"><a class="button" href="{% url 'curriculum:topic_detail' topic.primary_track.slug topic.subject.slug topic.slug %}">Open topic</a><form method="post" action="{% url 'accounts:toggle_saved_topic' topic.pk %}">{% csrf_token %}<input type="hidden" name="next" value="{% url 'accounts:saved_items' %}"><button class="secondary" type="submit">Remove from saved</button></form></div>
+      </article>
+    {% endfor %}</div>{% else %}<section class="panel saved-items-empty"><h3>No saved topics yet</h3><p>Save a topic from its study page to build a personal revision path.</p><a class="button secondary" href="{% url 'curriculum:track_list' %}">Browse study tracks</a></section>{% endif %}
+  </section>
+  <section class="saved-items-section" aria-labelledby="saved-questions-heading">
+    <div class="saved-items-section-heading"><div><p class="eyebrow">Question practice</p><h2 id="saved-questions-heading">Saved questions</h2></div><span class="saved-items-count">{{ saved_questions|length }} saved</span></div>
+    {% if saved_questions %}<div class="grid saved-items-grid">{% for question in saved_questions %}
+      <article class="card saved-item-card saved-question-card">
+        <h3>{{ question.prompt }}</h3><p class="muted">{{ question.topic.title }} · {{ question.topic.subject.name }}</p><div class="saved-question-explanation"><p class="eyebrow">Explanation</p><p>{{ question.explanation }}</p></div>
+        <form method="post" action="{% url 'accounts:toggle_saved_question' question.pk %}">{% csrf_token %}<input type="hidden" name="next" value="{% url 'accounts:saved_items' %}"><button class="secondary" type="submit">Remove from saved</button></form>
+      </article>
+    {% endfor %}</div>{% else %}<section class="panel saved-items-empty"><h3>No saved questions yet</h3><p>Save a reviewed question from practice to revisit it later.</p></section>{% endif %}
+  </section>
+  <section class="saved-items-section" aria-labelledby="saved-resources-heading">
+    <div class="saved-items-section-heading"><div><p class="eyebrow">Learning materials</p><h2 id="saved-resources-heading">Saved resources</h2></div><span class="saved-items-count">{{ saved_resources|length }} saved</span></div>
+    {% if saved_resources %}<div class="grid saved-items-grid">{% for resource in saved_resources %}
+      <article class="card saved-item-card saved-resource-card">
+        <p class="eyebrow">{{ resource.get_resource_type_display }}</p><h3><a href="{{ resource.resource_url }}" target="_blank" rel="noopener noreferrer">{{ resource.title }}</a></h3><p>{{ resource.description }}</p><p class="muted">{{ resource.topic.title }} · {{ resource.topic.subject.name }}</p>
+        <div class="saved-item-actions"><a class="button secondary" href="{{ resource.resource_url }}" target="_blank" rel="noopener noreferrer">Open resource <span aria-hidden="true">↗</span></a><form method="post" action="{% url 'accounts:toggle_saved_resource' resource.pk %}">{% csrf_token %}<input type="hidden" name="next" value="{% url 'accounts:saved_items' %}"><button class="secondary" type="submit">Remove from saved</button></form></div>
+      </article>
+    {% endfor %}</div>{% else %}<section class="panel saved-items-empty"><h3>No saved resources yet</h3><p>Save a useful resource from a topic page to keep it close at hand.</p></section>{% endif %}
+  </section>
+</main>
+{% endblock %}

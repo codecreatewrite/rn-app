@@ -60,6 +60,12 @@ class ReviewerPermissionAndWorkflowTests(TestCase):
         admin_response = self.client.get("/admin/")
         self.assertNotEqual(admin_response.status_code, 200)
 
+    def test_topic_publication_is_readonly_in_admin_and_uses_review_queue_action(self):
+        from curriculum.admin import TopicAdmin
+        self.assertIn("is_published", TopicAdmin.readonly_fields)
+        self.assertIn("review_status", TopicAdmin.readonly_fields)
+        self.assertIn("submit_topics_for_review", TopicAdmin.actions)
+
     def test_reviewer_cannot_manage_curriculum_or_users_in_django_admin(self):
         self.client.force_login(self.reviewer)
         for url in ("/admin/curriculum/track/", "/admin/curriculum/topic/", "/admin/accounts/user/", "/admin/accounts/cohort/"):
@@ -77,9 +83,13 @@ class ReviewerPermissionAndWorkflowTests(TestCase):
 
     def test_reviewer_queue_renders_review_context_and_separate_decision_forms(self):
         self.client.force_login(self.reviewer)
+        topic = self.make_topic_for_review()
         response = self.client.get(reverse("review:dashboard"))
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "Academic moderation")
+        self.assertContains(response, "Learning topics awaiting academic review")
+        self.assertContains(response, topic.title)
+        self.assertContains(response, topic.source_title)
         self.assertContains(response, "Questions awaiting review")
         self.assertContains(response, "Resources awaiting review")
         self.assertContains(response, "Topic discussion awaiting review")
@@ -87,6 +97,83 @@ class ReviewerPermissionAndWorkflowTests(TestCase):
         self.assertContains(response, "Request correction")
         self.assertContains(response, "Reject submission")
         self.assertNotContains(response, 'style="display:inline"')
+
+    def make_topic_for_review(self, creator=None, source=True):
+        topic = Topic.objects.create(
+            subject=self.subject,
+            title="Clinical safety topic",
+            slug="clinical-safety-topic",
+            summary="A source-based draft for review.",
+            learning_objectives="Explain the key safety principle.\\nIdentify the relevant nursing action.",
+            origin=Topic.Origin.SOURCE_BASED_SUMMARY,
+            review_status=Topic.ReviewStatus.REVIEW,
+            created_by=creator or self.member,
+            source_title="NMCN Curriculum, Logbook and Practical Manual",
+            source_organization="Nursing and Midwifery Council of Nigeria",
+            source_page="GNS 112 — Foundation of Nursing I",
+            source_notes="Compiled reference transcription; academic approver must verify current version and mapping.",
+        )
+        if not source:
+            topic.source_title = ""
+            topic.source_url = ""
+            topic.save()
+        return topic
+
+    def test_reviewer_approves_source_based_topic_and_records_audit(self):
+        topic = self.make_topic_for_review()
+        self.client.force_login(self.reviewer)
+        response = self.client.post(self.action_url("topic", topic.pk, "approve"), {
+            "review_note": "Source and objectives checked; suitable for the reviewed track.",
+        })
+        self.assertRedirects(response, reverse("review:dashboard"))
+        topic.refresh_from_db()
+        self.assertEqual(topic.review_status, Topic.ReviewStatus.PUBLISHED)
+        self.assertTrue(topic.is_published)
+        self.assertEqual(topic.reviewed_by, self.reviewer)
+        self.assertIsNotNone(topic.reviewed_at)
+        self.assertEqual(topic.review_note, "Source and objectives checked; suitable for the reviewed track.")
+        audit = self.decision_record(topic)
+        self.assertEqual(audit.reviewer, self.reviewer)
+        self.assertEqual(audit.decision, ContentReviewDecision.Decision.APPROVED)
+        self.assertEqual(audit.review_note, topic.review_note)
+
+    def test_topic_approval_blocks_missing_source_or_learning_objectives(self):
+        topic = self.make_topic_for_review(source=False)
+        self.client.force_login(self.reviewer)
+        self.client.post(self.action_url("topic", topic.pk, "approve"))
+        topic.refresh_from_db()
+        self.assertEqual(topic.review_status, Topic.ReviewStatus.REVIEW)
+        self.assertFalse(topic.is_published)
+        self.assertFalse(ContentReviewDecision.objects.filter(
+            content_type=ContentType.objects.get_for_model(topic), object_id=topic.pk,
+        ).exists())
+
+    def test_topic_correction_and_rejection_keep_content_unpublished(self):
+        topic = self.make_topic_for_review()
+        self.client.force_login(self.reviewer)
+        self.client.post(self.action_url("topic", topic.pk, "correction"), {
+            "review_note": "Please verify the source edition and refine objective two.",
+        })
+        topic.refresh_from_db()
+        self.assertEqual(topic.review_status, Topic.ReviewStatus.CORRECTION)
+        self.assertFalse(topic.is_published)
+        self.assertEqual(topic.reviewed_by, self.reviewer)
+        self.assertTrue(ContentReviewDecision.objects.filter(
+            content_type=ContentType.objects.get_for_model(topic),
+            object_id=topic.pk,
+            decision=ContentReviewDecision.Decision.NEEDS_CORRECTION,
+        ).exists())
+
+    def test_reviewer_cannot_decide_own_topic(self):
+        topic = self.make_topic_for_review(creator=self.reviewer)
+        self.client.force_login(self.reviewer)
+        self.client.post(self.action_url("topic", topic.pk, "approve"))
+        topic.refresh_from_db()
+        self.assertEqual(topic.review_status, Topic.ReviewStatus.REVIEW)
+        self.assertFalse(topic.is_published)
+        self.assertFalse(ContentReviewDecision.objects.filter(
+            content_type=ContentType.objects.get_for_model(topic), object_id=topic.pk,
+        ).exists())
 
     def test_reviewer_approval_records_decision_actor_timestamp_and_note(self):
         self.client.force_login(self.reviewer)
