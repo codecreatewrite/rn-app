@@ -89,3 +89,55 @@ class OwnerAdminGuideRenderingTests(TestCase):
         response = self.client.get("/admin/")
         self.assertEqual(response.status_code, 302)
         self.assertIn("/admin/login/", response.url)
+
+class PublicEntryAndRecoveryUIAcceptanceTests(TestCase):
+    def setUp(self):
+        cohort = Cohort.objects.create(name="RN Collective 400L", is_active=True)
+        self.member = User.objects.create_user(
+            username="public-ui-member", password="safe-test-password", cohort=cohort,
+        )
+
+    def test_profile_directory_visibility_is_opt_in_and_private_fields_are_not_rendered(self):
+        self.member.email = "private.contact@example.test"
+        self.member.display_name = "Directory learner"
+        self.member.profile_bio = "I enjoy peer study."
+        self.member.show_in_directory = False
+        self.member.save(update_fields=["email", "display_name", "profile_bio", "show_in_directory"])
+        self.client.force_login(self.member)
+        profile = self.client.get(reverse("accounts:profile"))
+        directory = self.client.get(reverse("accounts:member_directory"))
+        self.assertEqual(profile.status_code, 200)
+        self.assertContains(profile, "profile-privacy-note")
+        self.assertContains(profile, "Show my profile in the class directory")
+        self.assertEqual(directory.status_code, 200)
+        self.assertNotContains(directory, "Directory learner")
+        self.member.show_in_directory = True
+        self.member.save(update_fields=["show_in_directory"])
+        directory = self.client.get(reverse("accounts:member_directory"))
+        self.assertContains(directory, "Directory learner")
+        self.assertContains(directory, "I enjoy peer study.")
+        self.assertNotContains(directory, "private.contact@example.test")
+
+    def test_password_recovery_result_pages_keep_neutral_privacy_and_clear_next_steps(self):
+        reset_done = self.client.get(reverse("password_reset_done"))
+        reset_complete = self.client.get(reverse("password_reset_complete"))
+        self.assertEqual(reset_done.status_code, 200)
+        self.assertEqual(reset_complete.status_code, 200)
+        self.assertContains(reset_done, "recovery-result-page")
+        self.assertContains(reset_done, "If an account with that email exists")
+        self.assertContains(reset_done, "does not confirm whether an account is registered")
+        self.assertContains(reset_complete, "recovery-result-page")
+        self.assertContains(reset_complete, "Password updated")
+        self.assertContains(reset_complete, reverse("login"))
+
+    def test_public_home_and_eligibility_boundary_have_clear_hierarchy_and_links(self):
+        home = self.client.get(reverse("home"))
+        eligibility = self.client.get(reverse("eligibility_required"))
+        self.assertEqual(home.status_code, 200)
+        self.assertContains(home, "landing-page")
+        self.assertContains(home, "Two connected learning tracks")
+        self.assertContains(home, "Learn together.")
+        self.assertEqual(eligibility.status_code, 200)
+        self.assertContains(eligibility, "eligibility-page")
+        self.assertContains(eligibility, "Class access needs confirmation")
+        self.assertContains(eligibility, "You do not need to create a second account")
