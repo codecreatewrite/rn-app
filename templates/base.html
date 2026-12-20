@@ -391,39 +391,17 @@ button:disabled:hover{background:#edf1ee;color:#68736d}
 .site-footer{line-height:1.65}
 @media(max-width:560px){.messages-region{padding-inline:1rem}.skip-link{max-width:calc(100vw - 1rem);white-space:normal}}
 @media(prefers-contrast:more){.card,section.panel,.intro,.subject-link,.topic-nav-link{border-color:#60716c}.muted,small{color:#43544f}}
-/* Personal saved revision shelf: clear grouping, actionable cards and private empty states. */
-.saved-items-page{max-width:1080px}
-.saved-items-intro{margin-bottom:1.8rem}
-.saved-items-intro>p:not(.eyebrow){max-width:820px}
-.saved-items-breadcrumb{margin:.25rem 0 .9rem}
-.saved-items-section{margin:2rem 0}
-.saved-items-section-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:1rem;margin:.25rem 0 .8rem}
-.saved-items-section-heading h2{margin:.2rem 0 .5rem}
-.saved-items-count{display:inline-flex;align-items:center;min-height:32px;padding:.3rem .75rem;border-radius:999px;background:#e6f2ec;color:#285747;font-size:.85rem;font-weight:750;white-space:nowrap}
-.saved-items-grid{align-items:stretch}
-.saved-item-card{display:flex;flex-direction:column;min-width:0;padding:clamp(1rem,3vw,1.45rem)}
-.saved-item-card h3{margin:.2rem 0 .65rem;overflow-wrap:anywhere}
-.saved-item-card p{overflow-wrap:anywhere}
-.saved-item-card .muted{font-size:.92rem}
-.saved-item-actions{display:grid;gap:.6rem;margin-top:auto;padding-top:1rem}
-.saved-item-actions form{margin:0}
-.saved-item-actions .button,.saved-item-actions button{width:100%;min-height:48px}
-.saved-question-explanation{margin:.7rem 0 1rem;padding:.8rem 1rem;border-left:3px solid #9bcdb6;background:#f4faf7;border-radius:0 12px 12px 0}
-.saved-question-explanation p:last-child{margin-bottom:.1rem}
-.saved-items-empty{padding:clamp(1rem,3vw,1.5rem);border-style:dashed;background:#fbfdfb}
-.saved-items-empty h3{margin:.2rem 0 .6rem}
-.saved-items-empty .button{margin-top:.5rem}
-@media(max-width:560px){.saved-items-section-heading{align-items:flex-start}.saved-items-count{margin-top:.35rem}.saved-item-actions{display:grid}.saved-item-actions>*{width:100%}}
 </style>
 {% block extra_head %}{% endblock %}
 </head>
 <body>
+<a class="skip-link" href="#main-content">Skip to main content</a>
 <header class="site-header"><div class="header-inner"><a class="brand" href="{% url 'home' %}">RN Collective <span style="font-weight:400">/ Learn together</span></a>
 <nav class="site-nav" aria-label="Main navigation">
 {% if user.is_authenticated %}<a href="{% url 'dashboard' %}">Dashboard</a><a href="{% url 'curriculum:track_list' %}">Study tracks</a><a href="{% url 'curriculum:study_library' %}">Library</a><a href="{% url 'practice:history' %}">My practice</a><a href="{% url 'curriculum:feedback' %}">Feedback</a><a href="{% url 'accounts:profile' %}">Profile</a>{% user_can_review user as can_review %}{% if can_review %}<a href="{% url 'review:dashboard' %}">Review queue</a>{% endif %}
 {% else %}<a href="{% url 'home' %}">Home</a><a href="{% url 'login' %}">Log in</a><a href="{% url 'register' %}">Class registration</a>{% endif %}
 </nav></div></header>
-{% if messages %}<div class="page" style="padding-bottom:0">{% for message in messages %}<div class="message" role="status">{{ message }}</div>{% endfor %}</div>{% endif %}
-{% block content %}{% endblock %}
+{% if messages %}<div class="messages-region" aria-label="Notifications">{% for message in messages %}<div class="message" role="status" tabindex="-1">{{ message }}</div>{% endfor %}</div>{% endif %}
+<div id="main-content" tabindex="-1">{% block content %}{% endblock %}</div>
 <footer class="site-footer">RN Collective · Learn at your own pace. Your individual learning activity stays private.</footer>
 </body></html>
