@@ -65,5 +65,5 @@ class AccessibleGlobalShellRegressionTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, 'class="skip-link" href="#main-content"')
         self.assertContains(response, 'aria-label="Main navigation"')
-        self.assertContains(response, 'href="/curriculum/tracks/"')
+        self.assertContains(response, 'href="/study/"')
         self.assertContains(response, "Dashboard")
