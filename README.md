@@ -14,7 +14,7 @@ The repository has moved beyond the initial starter into a working Django learni
 - Question and resource contribution workflows with moderation before publication. Resource submissions capture author/organisation, edition/date where known, source/access notes and declared rights status; reviewer approval is blocked for missing, unclear or restricted rights. Review decisions are recorded on the provenance record.
 - Dedicated Content Reviewers group for moderation, published announcements, member profiles and opt-in directory.
 - Study library search/filtering, saved revision items, retry-missed-question practice and topic practice markers.
-- Admin bootstrap/recovery command and learner self-service password reset flow (production SMTP is required; without it, reset email is safely discarded rather than printed into Render logs).
+- Admin bootstrap/recovery command and learner self-service password reset flow; production delivery supports SMTP where hosting allows it or Resend's HTTPS API on Render Free. Missing production email credentials safely discard reset mail rather than expose reset tokens in logs.
 - Automated Django tests and GitHub Actions checks.
 
 This is **not yet a completed pilot-ready release**. The build is continuing against the handoff package's P0 requirements and end-to-end acceptance tests. Features must be verified in complete user journeys, not counted complete just because a page or model exists.
