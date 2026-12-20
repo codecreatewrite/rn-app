@@ -30,11 +30,11 @@
     <h2 id="current-class-focus-heading">Current class topic</h2>
     {% if current_class_topic %}
       <h3>{{ current_class_topic.title }}</h3>
-      <p class="muted">{{ current_class_topic.subject.name }} · {{ current_class_topic.subject.track.name }}</p>
+      <p class="muted">{{ current_class_topic.subject.name }} · {{ current_class_track.name }}</p>
       <p>{{ current_class_topic.summary|default:"Open this published topic to review its learning objectives and available learning resources." }}</p>
       <div class="actions">
-        <a class="button" href="{% url 'curriculum:topic_detail' current_class_topic.subject.track.slug current_class_topic.subject.slug current_class_topic.slug %}">Open current class topic</a>
-        <a class="button secondary" href="{% url 'questions:topic_quiz' current_class_topic.subject.track.slug current_class_topic.subject.slug current_class_topic.slug %}">Practice this topic</a>
+        <a class="button" href="{% url 'curriculum:topic_detail' current_class_track.slug current_class_topic.subject.slug current_class_topic.slug %}">Open current class topic</a>
+        <a class="button secondary" href="{% url 'questions:topic_quiz' current_class_track.slug current_class_topic.subject.slug current_class_topic.slug %}">Practice this topic</a>
       </div>
     {% else %}
       <p>The class owner has not selected a published current class topic yet. You can still browse either learning track and choose a topic that suits your needs.</p>
