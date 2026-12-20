@@ -85,6 +85,8 @@ class CurriculumBrowsingTests(TestCase):
         topic_page = self.client.get(reverse("curriculum:topic_detail", args=[second_track.slug, self.subject.slug, self.topic.slug]))
         self.assertEqual(topic_page.status_code, 200)
         self.assertContains(topic_page, reverse("questions:topic_quiz", args=[second_track.slug, self.subject.slug, self.topic.slug]))
+        quiz_page = self.client.get(reverse("questions:topic_quiz", args=[second_track.slug, self.subject.slug, self.topic.slug]))
+        self.assertEqual(quiz_page.status_code, 200)
 
     def test_subject_page_only_shows_published_topics(self):
         response = self.client.get(
