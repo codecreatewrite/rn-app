@@ -32,7 +32,7 @@ ALTER TABLE "public"."auth_group" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE "public"."auth_group_permissions" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE "public"."accounts_cohort" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE "public"."accounts_user" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE "public.accounts_user_groups" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE "public"."accounts_user_groups" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE "public.curriculum_studyfocus" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE "public.curriculum_subject" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE "public.curriculum_track" ENABLE ROW LEVEL SECURITY;
