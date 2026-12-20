@@ -42,6 +42,8 @@ def review_dashboard(request):
     resources = StudyResource.objects.filter(status=StudyResource.Status.REVIEW).select_related("topic", "topic__subject", "submitted_by", "provenance")
     topics = Topic.objects.filter(review_status=Topic.ReviewStatus.REVIEW, is_published=False).select_related("subject", "subject__track", "created_by").prefetch_related("tracks")
     correction_topics = Topic.objects.filter(review_status=Topic.ReviewStatus.CORRECTION, is_published=False).select_related("subject", "subject__track", "created_by").prefetch_related("tracks")
+    for topic in topics:
+        topic.review_objectives = [line.strip() for line in topic.learning_objectives.splitlines() if line.strip()]
     discussions = TopicDiscussionPost.objects.filter(status=TopicDiscussionPost.Status.REVIEW).select_related("topic", "submitted_by", "parent")
     quality_feedback = QuestionQualityFeedback.objects.filter(
         review_status__in=[QuestionQualityFeedback.ReviewStatus.OPEN, QuestionQualityFeedback.ReviewStatus.INVESTIGATING]
@@ -139,6 +141,7 @@ def review_submission(request, item_type, item_id, decision):
                 reviewed_by=request.user,
                 reviewed_at=now,
                 review_note=review_note,
+                updated_at=now,
             )
         elif item_type == "discussion":
             model = TopicDiscussionPost
