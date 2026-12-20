@@ -87,4 +87,5 @@ class OwnerAdminGuideRenderingTests(TestCase):
         reviewer = User.objects.create_user(username="admin-guide-reviewer", password="safe-test-password", cohort=cohort)
         self.client.force_login(reviewer)
         response = self.client.get("/admin/")
-        self.assertNotContains(response, "rn-admin-guide")
+        self.assertEqual(response.status_code, 302)
+        self.assertIn("/admin/login/", response.url)
