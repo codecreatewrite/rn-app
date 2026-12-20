@@ -292,3 +292,20 @@ class CurrentClassFocusDashboardTests(TestCase):
         self.assertIn(self.topic.pk, choices)
         self.assertNotIn(exam_topic.pk, choices)
         self.assertNotIn(unpublished.pk, choices)
+
+    def test_admin_prevents_second_or_inactive_current_class_track(self):
+        from curriculum.admin import TrackAdminForm
+        second = TrackAdminForm(data={
+            "name": "Another class track", "slug": "another-class-track",
+            "description": "", "is_active": True, "is_current_class_track": True,
+            "display_order": 0,
+        })
+        self.assertFalse(second.is_valid())
+        self.assertIn("Only one learning track", str(second.errors))
+        inactive = TrackAdminForm(data={
+            "name": "Inactive class track", "slug": "inactive-class-track",
+            "description": "", "is_active": False, "is_current_class_track": True,
+            "display_order": 0,
+        })
+        self.assertFalse(inactive.is_valid())
+        self.assertIn("must be active", str(inactive.errors))
