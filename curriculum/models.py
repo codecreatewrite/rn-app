@@ -83,6 +83,9 @@ class Topic(models.Model):
         if self.pk and not self.tracks.exists():
             self.tracks.add(self.subject.track)
     @property
+    def has_reviewable_source(self):
+        return bool(self.source_title.strip() or self.source_url.strip())
+    @property
     def primary_track(self):
         """Choose a safe active navigation track for views without route context."""
         active_tracks = [track for track in self.tracks.all() if track.is_active]
