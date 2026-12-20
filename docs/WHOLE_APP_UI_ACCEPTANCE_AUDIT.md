@@ -121,14 +121,14 @@ These are separate draft PRs, intentionally kept unmerged and undeployed while C
 - The screen-by-screen draft UI work is consolidated into [PR #23](https://github.com/codecreatewrite/rn-app/pull/23), based on main, to make owner review/merge manageable rather than requiring the full stack of separate draft branches.
 - Integrated areas: dashboard, practice, account entry/profile/recovery, reviewer queue, history/review, contribution and library, private feedback/saved shelf, discussion/noticeboard/opt-in directory, track-subject-topic navigation, global skip navigation and owner Admin guide, plus public landing and eligibility boundary.
 - Includes the latest privacy check that discussion attribution displays an opt-in display name or generic “Classmate,” never a login username.
-- Head `d1d4054c82de735f8532ba5386cc6ef9fc936d7b` is awaiting its final Django CI, Django checks and CodeQL results. Earlier component passes had green evidence on their own heads, but do not treat that as green for this combined head.
+- The current consolidated head also integrates the owner-configured current class topic feature from separately validated PR #22 (migration, admin selector, dashboard card and tests). Latest head is now `274f83fe5f7047bd8fbd74306ed777335bea1a57`; final Django CI, Django checks and CodeQL are pending. Earlier component passes and PR #22 green evidence do not substitute for checks on this combined head.
 - Still draft/unmerged/undeployed. Actual Android, keyboard/screen-reader, high-contrast/reduced-motion, rendered visual and role-based journey acceptance remain owner release gates.
 
-## Current class focus feature — PR #22 (separate)
+## Current class focus feature — originally validated separately in PR #22, now integrated in PR #23
 
-- [PR #22](https://github.com/codecreatewrite/rn-app/pull/22) addresses the missing owner-configured current-class topic pointer independently of workload mode and optional suggestions.
+- [PR #22](https://github.com/codecreatewrite/rn-app/pull/22) first addressed the missing owner-configured current-class topic pointer independently of workload mode and optional suggestions; that validated implementation is now included in consolidated PR #23.
 - It adds an explicit current-class track designation, owner-only published-topic selector, dashboard card, migration and regression/operational documentation. No topic is preselected or academic sequence inferred.
-- Head `79a5f5f829fb88757c672445167349d37c9fd9f9`: Django CI, Django checks and CodeQL all **success**. PR remains draft/unmerged/undeployed pending owner review, migration/deployment acceptance and class-topic/source confirmation.
+- Standalone head `79a5f5f829fb88757c672445167349d37c9fd9f9`: Django CI, Django checks and CodeQL all **success**. The feature is now part of #23, which needs a full combined-head CI run and remains draft/unmerged/undeployed pending owner review, migration/deployment acceptance and class-topic/source confirmation.
 
 ## Current evidence boundary
 Shared CSS and dashboard section/card redesign exist, with CI and template-level automated checks. This is not equivalent to a complete screen-by-screen audit or real Android, assistive-technology, production or cross-role acceptance. Keep those release gates open until evidence above is recorded.
