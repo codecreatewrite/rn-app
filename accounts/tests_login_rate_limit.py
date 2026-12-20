@@ -95,6 +95,18 @@ class LoginIPRateLimitTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertEqual(LoginRateLimitBucket.objects.count(), 0)
 
+    @override_settings(RN_LOGIN_RATE_LIMIT_WINDOW_SECONDS=0)
+    def test_invalid_window_configuration_fails_closed(self):
+        response = self.post_login()
+        self.assertEqual(response.status_code, 503)
+        self.assertEqual(LoginRateLimitBucket.objects.count(), 0)
+
+    @override_settings(RN_LOGIN_RATE_LIMIT_IP_MAX_HITS=0)
+    def test_invalid_hit_limit_configuration_fails_closed(self):
+        response = self.post_login()
+        self.assertEqual(response.status_code, 503)
+        self.assertEqual(LoginRateLimitBucket.objects.count(), 0)
+
     def test_limiter_store_failure_returns_retryable_503(self):
         with patch(
             "accounts.login_rate_limit_middleware.LoginRateLimitBucket.objects.filter",
