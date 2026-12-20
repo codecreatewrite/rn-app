@@ -2,16 +2,17 @@ from django.contrib.auth.decorators import login_required
 from django.shortcuts import get_object_or_404, render
 from django.utils import timezone
 
-from curriculum.models import Topic
+from curriculum.models import Topic, Track
 from practice.models import PracticeSession, QuestionAttempt
 from .models import Question
 
 
 def topic_quiz(request, track_slug, subject_slug, topic_slug):
+    track = get_object_or_404(Track, slug=track_slug, is_active=True)
     topic = get_object_or_404(
-        Topic.objects.select_related("subject", "subject__track"),
-        subject__track__slug=track_slug, subject__slug=subject_slug, slug=topic_slug,
-        subject__track__is_active=True, subject__is_active=True, is_published=True,
+        Topic.objects.select_related("subject", "subject__track").prefetch_related("tracks"),
+        tracks=track, subject__slug=subject_slug, slug=topic_slug,
+        subject__is_active=True, is_published=True,
     )
     retry_session = None
     retry_session_id = request.GET.get("retry_session") or request.POST.get("retry_session")
@@ -66,7 +67,7 @@ def topic_quiz(request, track_slug, subject_slug, topic_slug):
                 for question in questions:
                     question.saved_selected = answers.get(str(question.pk))
                 return render(request, "questions/topic_quiz.html", {
-                    "topic": topic, "questions": questions, "results": None,
+                    "track": track, "topic": topic, "questions": questions, "results": None,
                     "score": None, "saved_session": None, "active_session": active_session,
                     "target_minutes": target_minutes, "saved_answers": answers,
                     "saved_notice": True, "retry_session": retry_session,
@@ -116,14 +117,14 @@ def topic_quiz(request, track_slug, subject_slug, topic_slug):
         for question in questions:
             question.saved_selected = saved_answers.get(str(question.pk))
         return render(request, "questions/topic_quiz.html", {
-            "topic": topic, "questions": questions,
+            "track": track, "topic": topic, "questions": questions,
             "saved_question_ids": list(request.user.saved_questions.values_list("pk", flat=True)) if request.user.is_authenticated else [],
             "results": None, "score": None, "saved_session": None,
             "active_session": active_session, "target_minutes": target_minutes,
             "saved_answers": saved_answers, "retry_session": retry_session,
         })
     return render(request, "questions/topic_quiz.html", {
-        "topic": topic, "questions": questions,
+        "track": track, "topic": topic, "questions": questions,
         "saved_question_ids": list(request.user.saved_questions.values_list("pk", flat=True)) if request.user.is_authenticated else [],
         "results": results,
         "score": sum(item["correct"] for item in results) if results is not None else None,
