@@ -9,7 +9,7 @@ class Track(models.Model):
     is_active=models.BooleanField(default=True)
     is_current_class_track=models.BooleanField(default=False, help_text="Owner marks the one track used for current class focus. Do not guess from the track name.")
     display_order=models.PositiveSmallIntegerField(default=0)
-    class Meta: ordering=["display_order","name"]
+    class Meta:\n        ordering=["display_order","name"]\n        constraints=[models.UniqueConstraint(fields=["is_current_class_track"], condition=models.Q(is_current_class_track=True), name="one_current_class_track")]
     def __str__(self): return self.name
 
 
