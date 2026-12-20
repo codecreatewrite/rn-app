@@ -39,7 +39,7 @@ def dashboard_summary(request):
     ).distinct().select_related("track")
     for subject in subjects:
         published_topic_ids = set(
-            Topic.objects.filter(subject=subject, is_published=True).values_list("pk", flat=True)
+            Topic.objects.filter(subject=subject, is_published=True, tracks__is_active=True).distinct().values_list("pk", flat=True)
         )
         subject_progress.append({
             "subject": subject,
