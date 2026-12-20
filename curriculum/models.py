@@ -60,7 +60,7 @@ class Topic(models.Model):
     source_year=models.CharField(max_length=80,blank=True,help_text="Year or date if known; unknown is allowed.")
     source_page=models.CharField(max_length=100,blank=True,help_text="Page, section, course code, or location if known.")
     source_url=models.URLField(blank=True)
-    source_notes=models.TextField(blank=True,help_text="Source limitations, curriculum mapping, or verification notes.")
+    source_notes=models.TextField(blank=True,help_text="Learner-visible source/context notes (limitations or curriculum mapping); keep internal reviewer comments in review_note.")
     created_by=models.ForeignKey(settings.AUTH_USER_MODEL,on_delete=models.SET_NULL,null=True,blank=True,related_name="curriculum_topics_created")
     reviewed_by=models.ForeignKey(settings.AUTH_USER_MODEL,on_delete=models.SET_NULL,null=True,blank=True,related_name="curriculum_topics_reviewed")
     reviewed_at=models.DateTimeField(null=True,blank=True)
