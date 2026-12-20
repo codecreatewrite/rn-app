@@ -11,7 +11,7 @@ This branch adds a Django database-backed, HMAC-keyed request counter for the lo
 
 ## Draft limiter behavior
 - Only POSTs to `/accounts/login/` are counted.
-- Source-IP counters use a fixed 10-minute window and default limit of 20 requests per IP.
+- Source-IP counters use a fixed 10-minute window and default limit of 120 requests per IP.
 - The stored bucket identifier is a purpose-separated HMAC derived from the Django secret key, source IP and time-window number. Raw IP is not stored in the new table.
 - Bucket rows expire after two windows and old rows are deleted opportunistically on login requests.
 - Over-limit responses use 429, a Retry-After header, no-store caching and generic text that does not reveal the account name.
@@ -26,7 +26,7 @@ Test:
 2. Request with a deliberately forged XFF value from the test client; inspect which address the app receives in a safe test-only diagnostic (never log the raw address in production).
 3. Requests with multiple XFF values and malformed/empty values.
 4. Requests from separate network sources and from shared Wi-Fi/mobile NAT.
-5. Repeated login posts from one source: threshold, 429, Retry-After and rollover.
+5. Repeated login posts from one source: threshold (default 120 per 10 minutes; override lower in isolated tests), 429, Retry-After and rollover.
 6. A valid test login after the window expires.
 7. Limiter database outage: login 503, no bypass; recovery after DB returns.
 8. Confirm no raw IP, username or password appears in limiter rows, app logs or error logs.
