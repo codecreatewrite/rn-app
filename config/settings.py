@@ -55,6 +55,7 @@ MIDDLEWARE = [
     "accounts.eligibility_middleware.CohortEligibilityMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
+    "accounts.login_rate_limit_middleware.LoginIPRateLimitMiddleware",
     "axes.middleware.AxesMiddleware",
 ]
 ROOT_URLCONF = "config.urls"
@@ -89,6 +90,14 @@ AXES_DISABLE_ACCESS_LOG = True
 AXES_LOCKOUT_PARAMETERS = ["username"]
 AXES_CLIENT_IP_CALLABLE = "config.security.get_login_attempt_client_ip"
 AXES_ENABLE_ADMIN = True
+
+# Stronger app-level login rate limiting is opt-in. Enable only after controlled
+# staging verifies Render's X-Forwarded-For trust chain and spoofing behavior.
+RN_LOGIN_RATE_LIMIT_ENABLED = os.getenv("RN_LOGIN_RATE_LIMIT_ENABLED", "False").lower() in {"1", "true", "yes"}
+RN_LOGIN_RATE_LIMIT_TRUST_X_FORWARDED_FOR = os.getenv("RN_LOGIN_RATE_LIMIT_TRUST_X_FORWARDED_FOR", "False").lower() in {"1", "true", "yes"}
+RN_LOGIN_RATE_LIMIT_WINDOW_SECONDS = int(os.getenv("RN_LOGIN_RATE_LIMIT_WINDOW_SECONDS", "600"))
+RN_LOGIN_RATE_LIMIT_IP_MAX_HITS = int(os.getenv("RN_LOGIN_RATE_LIMIT_IP_MAX_HITS", "20"))
+
 AUTH_PASSWORD_VALIDATORS = [
     {"NAME": "django.contrib.auth.password_validation.UserAttributeSimilarityValidator"},
     {"NAME": "django.contrib.auth.password_validation.MinimumLengthValidator"},
