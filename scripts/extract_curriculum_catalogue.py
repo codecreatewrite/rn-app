@@ -1,9 +1,5 @@
 #!/usr/bin/env python3
-"""Extract a provisional nursing course catalogue from a curriculum transcription.
-
-This deliberately inventories headings only. It does not infer semester, topic mapping,
-course equivalence, current scope, or official status.
-"""
+"""Extract a provisional nursing course catalogue from a curriculum transcription."""
 from __future__ import annotations
 import argparse
 import json
@@ -12,17 +8,16 @@ from collections import OrderedDict
 from pathlib import Path
 
 COURSE_HEADING = re.compile(
-    r"^\\s*([A-Z][A-Z0-9/-]{1,12}\\s+\\d{3})\\s*[:\\-]\\s*(.+?)\\s*$"
+    r"^\s*([A-Z][A-Z0-9/-]{1,12}\s+\d{3})\s*[:\-]\s*(.+?)\s*$"
 )
 
 def extract(path: Path) -> dict:
     grouped = OrderedDict()
     for line_number, line in enumerate(path.read_text(encoding="utf-8", errors="replace").splitlines(), 1):
         match = COURSE_HEADING.match(line)
-        if not match:
-            continue
-        code, title = match.group(1).strip(), match.group(2).strip()
-        grouped.setdefault(code, []).append({"title": title, "source_line": line_number})
+        if match:
+            code, title = match.group(1).strip(), match.group(2).strip()
+            grouped.setdefault(code, []).append({"title": title, "source_line": line_number})
     entries = []
     for code, occurrences in grouped.items():
         entries.append({
@@ -53,7 +48,7 @@ def main() -> None:
     parser.add_argument("-o", "--output", type=Path, default=Path("provisional_course_catalogue.json"))
     args = parser.parse_args()
     result = extract(args.source)
-    args.output.write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
+    args.output.write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(f"Extracted {len(result['entries'])} unique course codes to {args.output}")
     print("Catalogue is provisional; no academic mapping or sequencing is asserted.")
 
