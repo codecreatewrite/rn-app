@@ -78,6 +78,28 @@ class CurriculumModelTests(TestCase):
         self.assertEqual(self.topic.estimated_minutes, 15)
 
 
+class TopicReviewStateModelTests(TestCase):
+    def setUp(self):
+        self.track = Track.objects.create(name="Source review", slug="source-review")
+        self.subject = Subject.objects.create(track=self.track, name="Academic topic", slug="academic-topic")
+
+    def test_correction_state_always_keeps_topic_unpublished(self):
+        topic = Topic.objects.create(
+            subject=self.subject, title="Correction needed", slug="correction-needed",
+            review_status=Topic.ReviewStatus.CORRECTION, is_published=True,
+        )
+        self.assertFalse(topic.is_published)
+        self.assertEqual(topic.review_status, Topic.ReviewStatus.CORRECTION)
+
+    def test_published_review_state_sets_publication_flag(self):
+        topic = Topic.objects.create(
+            subject=self.subject, title="Approved topic", slug="approved-topic",
+            review_status=Topic.ReviewStatus.PUBLISHED, is_published=False,
+        )
+        self.assertTrue(topic.is_published)
+        self.assertEqual(topic.review_status, Topic.ReviewStatus.PUBLISHED)
+
+
 from django.test import Client
 from django.urls import reverse
 
