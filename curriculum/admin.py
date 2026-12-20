@@ -73,7 +73,7 @@ class TopicAdmin(SuperuserOnlyAdminMixin, admin.ModelAdmin):
     list_filter = ("review_status", "is_published", "origin", "tracks", "subject__track", "subject")
     search_fields = ("title", "summary", "learning_objectives", "source_title", "source_organization")
     prepopulated_fields = {"slug": ("title",)}
-    readonly_fields = ("is_published", "review_status", "reviewed_by", "reviewed_at", "review_note")
+    readonly_fields = ("is_published", "review_status", "created_by", "reviewed_by", "reviewed_at", "review_note")
     actions = ("submit_topics_for_review",)
 
     @admin.action(description="Send selected draft/correction topics to academic review")
