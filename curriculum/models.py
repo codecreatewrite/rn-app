@@ -7,6 +7,7 @@ class Track(models.Model):
     slug=models.SlugField(max_length=140,unique=True)
     description=models.TextField(blank=True)
     is_active=models.BooleanField(default=True)
+    is_current_class_track=models.BooleanField(default=False, help_text="Owner marks the one track used for current class focus. Do not guess from the track name.")
     display_order=models.PositiveSmallIntegerField(default=0)
     class Meta: ordering=["display_order","name"]
     def __str__(self): return self.name
@@ -48,6 +49,7 @@ class StudyFocus(models.Model):
     mode = models.CharField(max_length=12, choices=Mode.choices, default=Mode.NORMAL)
     title = models.CharField(max_length=160, default="Study at your own pace")
     message = models.TextField(blank=True, default="Optional study activities are here when useful. There are no quotas, streaks, or penalties for taking a break.", help_text="Learner-facing guidance. Keep it supportive and never use guilt or compulsory targets.")
+    current_class_topic = models.ForeignKey("Topic", null=True, blank=True, on_delete=models.SET_NULL, related_name="selected_as_current_focus", help_text="Optional published topic from the owner-designated current-class track. Leave blank until class focus is confirmed.")
     updated_at = models.DateTimeField(auto_now=True)
     class Meta:
         verbose_name = "study focus and workload guidance"
