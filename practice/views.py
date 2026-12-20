@@ -35,7 +35,7 @@ def dashboard_summary(request):
     practiced_topic_ids = set(completed.values_list("topic_id", flat=True).distinct())
     subject_progress = []
     subjects = Subject.objects.filter(
-        is_active=True, topics__is_published=True, topics__tracks__is_active=True
+        is_active=True, track__is_active=True, topics__is_published=True, topics__tracks__is_active=True
     ).distinct().select_related("track")
     for subject in subjects:
         published_topic_ids = set(
