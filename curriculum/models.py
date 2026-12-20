@@ -29,6 +29,20 @@ class Subject(models.Model):
 
 
 class Topic(models.Model):
+    class ReviewStatus(models.TextChoices):
+        DRAFT = "draft", "Draft"
+        REVIEW = "review", "Awaiting academic review"
+        CORRECTION = "correction", "Needs correction"
+        PUBLISHED = "published", "Published"
+        REJECTED = "rejected", "Rejected"
+
+    class Origin(models.TextChoices):
+        CURRICULUM_OUTLINE = "curriculum_outline", "Curriculum outline / syllabus"
+        SOURCE_BASED_SUMMARY = "source_based_summary", "Source-based paraphrase / summary"
+        REVIEWER_AUTHORED = "reviewer_authored", "Reviewer-authored learning content"
+        AI_ASSISTED_DRAFT = "ai_assisted_draft", "AI-assisted draft (must be verified)"
+        OTHER_VERIFIED = "other_verified", "Other verified origin"
+
     subject=models.ForeignKey(Subject,on_delete=models.CASCADE,related_name="topics")
     title=models.CharField(max_length=200)
     slug=models.SlugField(max_length=220)
@@ -38,10 +52,31 @@ class Topic(models.Model):
     display_order=models.PositiveSmallIntegerField(default=0)
     is_published=models.BooleanField(default=False)
     tracks=models.ManyToManyField(Track,related_name="topics",blank=True,help_text="Learning tracks where this canonical topic appears. Share the same topic across tracks instead of copying it.")
+    review_status=models.CharField(max_length=12,choices=ReviewStatus.choices,default=ReviewStatus.DRAFT)
+    origin=models.CharField(max_length=24,choices=Origin.choices,default=Origin.CURRICULUM_OUTLINE)
+    source_title=models.CharField(max_length=250,blank=True,help_text="Document/course/reference title; do not guess.")
+    source_organization=models.CharField(max_length=200,blank=True,help_text="Publisher, school, or organization if known.")
+    source_edition=models.CharField(max_length=120,blank=True)
+    source_year=models.CharField(max_length=80,blank=True,help_text="Year or date if known; unknown is allowed.")
+    source_page=models.CharField(max_length=100,blank=True,help_text="Page, section, course code, or location if known.")
+    source_url=models.URLField(blank=True)
+    source_notes=models.TextField(blank=True,help_text="Source limitations, curriculum mapping, or verification notes.")
+    created_by=models.ForeignKey(settings.AUTH_USER_MODEL,on_delete=models.SET_NULL,null=True,blank=True,related_name="curriculum_topics_created")
+    reviewed_by=models.ForeignKey(settings.AUTH_USER_MODEL,on_delete=models.SET_NULL,null=True,blank=True,related_name="curriculum_topics_reviewed")
+    reviewed_at=models.DateTimeField(null=True,blank=True)
+    review_note=models.CharField(max_length=500,blank=True)
     class Meta:
         ordering=["subject","display_order","title"]
         constraints=[models.UniqueConstraint(fields=["subject","slug"],name="unique_topic_slug_per_subject")]
     def save(self, *args, **kwargs):
+        # Keep the legacy published flag in sync with review state. Existing
+        # code/tests that explicitly set is_published=True remain compatible;
+        # workflow transitions set review_status and publication together.
+        if self.review_status == self.ReviewStatus.PUBLISHED or (self.review_status == self.ReviewStatus.DRAFT and self.is_published):
+            self.review_status = self.ReviewStatus.PUBLISHED
+            self.is_published = True
+        else:
+            self.is_published = False
         super().save(*args, **kwargs)
         # Preserve the original subject's track as the default membership for
         # new topics; admin/editor may add other tracks to share one canonical topic.
