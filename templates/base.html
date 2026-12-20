@@ -414,6 +414,38 @@ button:disabled:hover{background:#edf1ee;color:#68736d}
 .saved-items-empty h3{margin:.2rem 0 .6rem}
 .saved-items-empty .button{margin-top:.5rem}
 @media(max-width:560px){.saved-items-section-heading{align-items:flex-start}.saved-items-count{margin-top:.35rem}.saved-item-actions{display:grid}.saved-item-actions>*{width:100%}}
+/* Recovery outcomes are consistent with the account entry visual language. */
+.recovery-result-page{max-width:760px}
+.recovery-result-intro>p:not(.eyebrow){max-width:650px}
+.recovery-result-panel{border-color:#cfe3d6;background:linear-gradient(135deg,#f7fcf9,#fff 78%)}
+.recovery-result-panel h2{margin:.25rem 0 .65rem}
+.recovery-result-panel li{margin:.55rem 0}
+.recovery-result-panel .button{margin-top:.5rem}
+/* Public landing and class-access boundary screens. */
+.landing-page{max-width:1120px}
+.landing-hero{position:relative;overflow:hidden;background:radial-gradient(ellipse at 92% 8%,rgba(23,107,85,.13),transparent 42%),linear-gradient(135deg,#e4f5ec 0%,#fff 72%);border-color:#c9e3d4}
+.landing-hero h1{max-width:760px;font-size:clamp(2.1rem,7vw,3.4rem);line-height:1.08}
+.landing-hero>p:not(.eyebrow){max-width:780px}
+.landing-hero .actions{margin:1.3rem 0 .6rem}
+.landing-hero .actions .button{min-height:48px}
+.landing-track-section{margin:2rem 0}
+.landing-track-section>.eyebrow{margin-bottom:.8rem}
+.landing-track-section .home-track{border-top:3px solid #9bcdb6;display:flex;flex-direction:column}
+.landing-track-section .home-track h2{margin:.9rem 0 .65rem}
+.landing-principles{border-color:#cfe3d6;background:linear-gradient(135deg,#f5fbf7,#fff 80%)}
+.landing-principles h2{margin:.3rem 0 .8rem}
+.landing-principles .grid>div{padding:.75rem 0}
+.landing-principles h3{font-size:1.08rem;margin:.3rem 0}
+.landing-disclaimer{max-width:900px;margin:2rem 0;padding:1.2rem 1.4rem;border:1px solid var(--line);border-left:4px solid #9bcdb6;border-radius:0 14px 14px 0;background:#fff}
+.landing-disclaimer h2{margin:.2rem 0 .6rem;font-size:1.2rem}
+.eligibility-page{max-width:760px}
+.eligibility-intro>p:not(.eyebrow){max-width:650px}
+.eligibility-panel{border-left:4px solid #d6b66a;background:#fffaf0}
+.eligibility-panel h2{margin:.25rem 0 .7rem}
+.eligibility-panel .actions{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr))}
+.eligibility-panel .actions .button{width:100%}
+@media(max-width:560px){.landing-hero .actions{display:grid}.landing-hero .actions .button{width:100%}.landing-track-section .home-track{padding:1.15rem}.landing-disclaimer{padding:1rem}}
+
 </style>
 {% block extra_head %}{% endblock %}
 </head>
