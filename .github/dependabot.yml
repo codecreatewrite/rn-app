@@ -5,10 +5,17 @@ updates:
     schedule:
       interval: "weekly"
     open-pull-requests-limit: 5
+    ignore:
+      # Django major upgrades need a separately planned compatibility pass.
+      # Keep security/bugfix updates on the currently supported 5.2 line.
+      - dependency-name: "django"
+        versions: [">=6.0"]
     groups:
       python-dependencies:
         patterns:
           - "*"
+        exclude-patterns:
+          - "django"
   - package-ecosystem: "github-actions"
     directory: "/"
     schedule:
