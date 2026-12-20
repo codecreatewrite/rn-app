@@ -11,7 +11,7 @@ class Track(models.Model):
     display_order=models.PositiveSmallIntegerField(default=0)
     class Meta:
         ordering=["display_order","name"]
-        constraints=[models.UniqueConstraint(fields=["is_current_class_track"], condition=models.Q(is_current_class_track=True), name="one_current_class_track")]
+        constraints=[models.UniqueConstraint(fields=["is_current_class_track"], condition=models.Q(is_current_class_track=True), name="one_current_class_track"), models.CheckConstraint(condition=models.Q(is_current_class_track=False) | models.Q(is_active=True), name="current_class_track_must_be_active")]
     def __str__(self): return self.name
 
 
