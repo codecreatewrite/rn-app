@@ -47,6 +47,15 @@ class Topic(models.Model):
         # new topics; admin/editor may add other tracks to share one canonical topic.
         if self.pk and not self.tracks.exists():
             self.tracks.add(self.subject.track)
+    @property
+    def primary_track(self):
+        """Choose a safe active navigation track for views without route context."""
+        active_tracks = [track for track in self.tracks.all() if track.is_active]
+        if self.subject.track in active_tracks:
+            return self.subject.track
+        if active_tracks:
+            return sorted(active_tracks, key=lambda track: (not track.is_current_class_track, track.display_order, track.name))[0]
+        return self.subject.track
     def __str__(self): return self.title
 
 
