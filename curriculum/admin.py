@@ -1,4 +1,4 @@
-from django.contrib import admin
+from django.contrib import admin, messages
 from django import forms
 from django.core.exceptions import ValidationError
 from accounts.admin_permissions import SuperuserOnlyAdminMixin
@@ -68,10 +68,37 @@ class TopicAdminForm(forms.ModelForm):
 @admin.register(Topic)
 class TopicAdmin(SuperuserOnlyAdminMixin, admin.ModelAdmin):
     form = TopicAdminForm
-    list_display = ("title", "subject", "is_published", "display_order", "estimated_minutes")
-    list_filter = ("is_published", "tracks", "subject__track", "subject")
-    search_fields = ("title", "summary", "learning_objectives")
+    list_display = ("title", "subject", "review_status", "is_published", "origin", "display_order", "estimated_minutes")
+    list_filter = ("review_status", "is_published", "origin", "tracks", "subject__track", "subject")
+    search_fields = ("title", "summary", "learning_objectives", "source_title", "source_organization")
     prepopulated_fields = {"slug": ("title",)}
+    readonly_fields = ("is_published", "review_status", "reviewed_by", "reviewed_at", "review_note")
+    actions = ("submit_topics_for_review",)
+
+    @admin.action(description="Send selected draft/correction topics to academic review")
+    def submit_topics_for_review(self, request, queryset):
+        eligible = queryset.filter(
+            review_status__in=[Topic.ReviewStatus.DRAFT, Topic.ReviewStatus.CORRECTION],
+            is_published=False,
+        )
+        count = eligible.update(review_status=Topic.ReviewStatus.REVIEW)
+        self.message_user(
+            request,
+            f"{count} topic(s) sent to academic review; they remain unpublished until approved.",
+            messages.SUCCESS,
+        )
+        skipped = queryset.count() - count
+        if skipped:
+            self.message_user(
+                request,
+                f"{skipped} selected topic(s) were skipped because they were already published or not eligible for review.",
+                messages.WARNING,
+            )
+
+    def save_model(self, request, obj, form, change):
+        if not obj.created_by_id:
+            obj.created_by = request.user
+        super().save_model(request, obj, form, change)
 
 
 from .models import StudyResource, Announcement, ResourceProvenance
