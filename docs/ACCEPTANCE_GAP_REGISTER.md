@@ -160,16 +160,15 @@ The owner approved the cohort invite-code approach, no Telegram integration (Wha
 - Do not silently repoint or replace a live service. Owner confirmation is required before changing Render's source repository or creating a replacement service. Until then, production deployment and deployed end-to-end acceptance remain open; the app must not be described as live on the latest build.
 
 
-## Separate rn-app Supabase deployment and API exposure — 2026-12-19
+## Separate rn-app Supabase deployment and API exposure — 2026-12-19 / mitigation verified 2026-12-20
 
-- Owner approved a separate Supabase project named `rn-app`; project reference `dpcwukhetuosxmfuljaq`, Frankfurt region. Existing `rn-collective` project is left untouched.
-- Render service `rn-collective-app` uses repository `codecreatewrite/rn-app`, and the owner reports adding its `DATABASE_URL` secret. Live app logs show recurring `GET /health/` responses with HTTP 200.
-- Supabase inspection confirms Django's 32 public-schema tables exist and the project migration table contains 44 applied Django migrations. GitHub Actions on the current repo head `6720aa0`: Django CI `50524336686` success, Django checks `50524336680` success, CodeQL `50524336640` success.
-- Critical security gate: Supabase security lint reports RLS disabled on all 32 public tables. Live SQL privilege inspection also confirms `anon` and `authenticated` have broad table privileges (including read/write/DDL-like grants) across Django's public schema, and `public` schema usage is granted to those roles. This is a serious Data API exposure risk for student records and application internals; no exploitation was attempted.
-- Do not apply blanket RLS with no policies: Django is the sole app layer and uses a direct trusted database connection; Supabase Auth is not the app's user identity system. Enabling RLS alone could block API access but may produce confusing linter results and future access issues. Recommended owner-reviewed mitigation is to disable Supabase Data API for this project if it is not needed, or revoke Data API role privileges on the Django tables/schema, verify direct Django DB access and migrations still work, then audit all schemas and privileges. If API access is ever required, design table-specific RLS and grants first; do not expose Django learner data directly through Supabase client APIs.
-- Owner approval is required before changing Supabase Data API settings or grants. Until mitigated and verified, do not onboard learners or store sensitive production records. Link: https://supabase.com/docs/guides/database/secure-data
-- Render Free sleeps after inactivity; Supabase Free may pause and has no automatic daily backups. Off-platform backup/export and tested restore remain release gates.
-
+- Owner approved the separate Supabase project named `rn-app`; project reference `dpcwukhetuosxmfuljaq`, Frankfurt region. The older `rn-collective` project remains untouched.
+- Render service `rn-collective-app` uses repository `codecreatewrite/rn-app`, with its production database secret configured by the owner. Health logs previously showed recurring `GET /health/` HTTP 200 responses.
+- Inspection found Django's public tables had RLS disabled and broad Supabase Data API role grants. This was recorded as a critical exposure risk; no exploitation was attempted.
+- Owner subsequently disabled Supabase Data API. Direct Django/PostgreSQL connectivity and migrations were verified to continue working; later Supabase Security Advisor inspection reported no outstanding findings.
+- Immediate REST/GraphQL exposure through Supabase's Data API is therefore mitigated while Django remains the sole app auth/access layer. This is **not** a claim that Django tables use RLS, and it is **not** permission to re-enable Data API.
+- If Data API is ever required, design table-specific RLS/grants, verify role privileges and Django direct DB behavior, and obtain owner/security review before enabling it. Reference: https://supabase.com/docs/guides/database/secure-data
+- Render Free can sleep after inactivity; Supabase Free can pause and lacks automatic daily backups. Off-platform backup/export and tested restore remain release gates.
 
 ## Login throttling and trusted client-IP review (2026-12-20)
 
