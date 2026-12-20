@@ -27,8 +27,8 @@ def saved_items(request):
     saved_topics = request.user.saved_topics.select_related(
         "subject", "subject__track"
     ).filter(
-        is_published=True, subject__is_active=True, subject__track__is_active=True
-    )
+        is_published=True, subject__is_active=True, tracks__is_active=True
+    ).distinct()
     return render(request, "accounts/saved_items.html", {
         "saved_questions": saved_questions,
         "saved_resources": saved_resources,
@@ -78,7 +78,7 @@ def toggle_saved_topic(request, topic_id):
 
     topic = get_object_or_404(
         Topic, pk=topic_id, is_published=True,
-        subject__is_active=True, subject__track__is_active=True,
+        subject__is_active=True, tracks__is_active=True,
     )
     if request.user.saved_topics.filter(pk=topic.pk).exists():
         request.user.saved_topics.remove(topic)
