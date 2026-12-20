@@ -2,6 +2,8 @@ from django.contrib import admin, messages
 from django import forms
 from django.core.exceptions import ValidationError
 from django.utils import timezone
+from django.db import transaction
+from review.models import ContentReviewDecision
 from accounts.admin_permissions import SuperuserOnlyAdminMixin
 from .models import Track, Subject, Topic
 
@@ -65,6 +67,25 @@ class TopicAdminForm(forms.ModelForm):
         model = Topic
         fields = "__all__"
 
+    def clean(self):
+        cleaned = super().clean()
+        if self.instance.pk and self.instance.is_published:
+            protected_fields = (
+                "subject", "title", "slug", "summary", "learning_objectives",
+                "estimated_minutes", "display_order", "origin", "source_title",
+                "source_organization", "source_edition", "source_year",
+                "source_page", "source_url", "source_notes",
+            )
+            changed = any(cleaned.get(field) != getattr(self.instance, field) for field in protected_fields)
+            selected_tracks = set(track.pk for track in cleaned.get("tracks", []))
+            existing_tracks = set(self.instance.tracks.values_list("pk", flat=True))
+            if changed or selected_tracks != existing_tracks:
+                raise ValidationError(
+                    "Published topic content or track mapping cannot be edited directly. "
+                    "Use the owner action to pause it for editorial re-review first."
+                )
+        return cleaned
+
     def save(self, commit=True):
         topic = super().save(commit=commit)
         if commit and not topic.tracks.exists():
@@ -80,7 +101,7 @@ class TopicAdmin(SuperuserOnlyAdminMixin, admin.ModelAdmin):
     search_fields = ("title", "summary", "learning_objectives", "source_title", "source_organization")
     prepopulated_fields = {"slug": ("title",)}
     readonly_fields = ("is_published", "review_status", "created_by", "reviewed_by", "reviewed_at", "review_note")
-    actions = ("submit_topics_for_review",)
+    actions = ("submit_topics_for_review", "pause_topics_for_re_review")
 
     @admin.action(description="Send selected draft/correction topics to academic review")
     def submit_topics_for_review(self, request, queryset):
@@ -101,6 +122,30 @@ class TopicAdmin(SuperuserOnlyAdminMixin, admin.ModelAdmin):
                 f"{skipped} selected topic(s) were skipped because they were already published or not eligible for review.",
                 messages.WARNING,
             )
+
+    @admin.action(description="Pause selected published topics for editorial re-review")
+    def pause_topics_for_re_review(self, request, queryset):
+        count = 0
+        now = timezone.now()
+        with transaction.atomic():
+            for topic in queryset.filter(review_status=Topic.ReviewStatus.PUBLISHED, is_published=True):
+                topic.review_status = Topic.ReviewStatus.CORRECTION
+                topic.is_published = False
+                topic.reviewed_by = request.user
+                topic.reviewed_at = now
+                topic.review_note = "Owner/admin paused this published topic for editorial re-review before content or track mapping changes."
+                topic.save(update_fields=["review_status", "is_published", "reviewed_by", "reviewed_at", "review_note", "updated_at"])
+                ContentReviewDecision.objects.create(
+                    content_object=topic, reviewer=request.user,
+                    decision=ContentReviewDecision.Decision.NEEDS_CORRECTION,
+                    review_note=topic.review_note,
+                )
+                count += 1
+        self.message_user(
+            request,
+            f"{count} published topic(s) paused and hidden from learners for editorial re-review.",
+            messages.SUCCESS,
+        )
 
     def save_model(self, request, obj, form, change):
         if not obj.created_by_id:
