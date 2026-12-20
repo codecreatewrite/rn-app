@@ -71,6 +71,8 @@ The test settings disable Axes for the many unit tests that use Django's request
 Visit `/`, `/accounts/login/`, `/admin/`, `/review/`, and `/health/`. SQLite is used by default. Set `DATABASE_URL` to a PostgreSQL connection string for deployment. Never commit secrets or `.env`.
 
 ### Admin account creation and recovery
+**Database-target safety:** `bootstrap_admin` refuses to run against SQLite by default so a missing or mistyped production `DATABASE_URL` cannot accidentally create the owner in local `db.sqlite3`. For local development/testing only, explicitly add `--allow-sqlite`. Never use that flag for production; first verify the intended Supabase PostgreSQL host/database/user.
+
 
 Use Django's normal interactive command first:
 
