@@ -170,6 +170,18 @@ The owner approved the cohort invite-code approach, no Telegram integration (Wha
 - Owner approval is required before changing Supabase Data API settings or grants. Until mitigated and verified, do not onboard learners or store sensitive production records. Link: https://supabase.com/docs/guides/database/secure-data
 - Render Free sleeps after inactivity; Supabase Free may pause and has no automatic daily backups. Off-platform backup/export and tested restore remain release gates.
 
+
+## Login throttling and trusted client-IP review (2026-12-20)
+
+- See `docs/LOGIN_THROTTLING_AND_TRUSTED_CLIENT_IP_REVIEW.md` for the explicit username-only Axes lockout tradeoff and trusted proxy/IP review. Automated lockout tests prove configured behavior, not immunity to targeted temporary account lockout or a complete proxy-trust boundary.
+- Keep this security/availability acceptance open until owner/deployment operator validates proxy chain and origin exposure, evaluates mitigation and reset/recovery, and records the approved retention and rate-limiting decision.
+
+## Supabase Data API exposure mitigation (2026-12-20)
+
+- The owner disabled Supabase Data API for the Django-backed production database. Direct Django/PostgreSQL connectivity and migrations continue to work; project security advisor was subsequently checked with no outstanding findings.
+- This closes the immediate risk of exposing Django's public tables through Supabase's REST/GraphQL Data API while the app relies on Django as its sole user-auth and authorization layer. It does **not** mean the Django schema uses RLS or that it is safe to re-enable Data API.
+- Do not re-enable Data API or grant client roles direct table access without a table-specific access design and review. Recheck this gate if architecture changes.
+
 ## Live deployment and release state
 
 - The candidate is deployed at https://rn-collective-app.onrender.com and health endpoint returns 200; database persistence and migrations are verified by the live Supabase project inspection. This confirms deployment connectivity, not full pilot acceptance.
