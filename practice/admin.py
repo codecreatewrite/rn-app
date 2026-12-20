@@ -13,6 +13,6 @@ class QuestionAttemptInline(admin.TabularInline):
 @admin.register(PracticeSession)
 class PracticeSessionAdmin(SuperuserOnlyAdminMixin, admin.ModelAdmin):
     list_display = ("user", "topic", "status", "score", "question_count", "started_at")
-    list_filter = ("status", "topic__subject__track", "started_at")
+    list_filter = ("status", "topic__tracks", "topic__subject__track", "started_at")
     search_fields = ("user__username", "topic__title")
     inlines = [QuestionAttemptInline]
