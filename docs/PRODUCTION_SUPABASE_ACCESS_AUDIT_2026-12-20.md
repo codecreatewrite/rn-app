@@ -2,7 +2,7 @@
 
 Audit date: 2026-12-20
 Project: RN Collective production Supabase PostgreSQL
-Status: **Open pilot-blocking security finding**. Read-only audit only; no database privileges, RLS, or API settings changed.
+Status: **Critical, open pilot-blocking security finding**. Read-only audit only; no database privileges, RLS, or API settings changed.
 
 ## Confirmed live database state
 Read-only queries against production returned:
@@ -10,30 +10,35 @@ Read-only queries against production returned:
 - Row-level security enabled on 0 tables; disabled on all 33.
 - `anon` has table privileges on all 33 tables: 231 privilege rows.
 - `authenticated` has table privileges on all 33 tables: 231 privilege rows.
-- These grants include broad SELECT/INSERT/UPDATE/DELETE and additional table privileges, not a narrowly scoped read-only public model.
+- Grants include broad SELECT/INSERT/UPDATE/DELETE and additional table privileges, not a narrowly scoped public model.
+- Supabase's live table/security advisory classifies this as **critical** and warns that the tables are fully exposed to the `anon` and `authenticated` roles used by Supabase client libraries; it states that anyone with the anon key could read or modify rows when these grants and disabled RLS are combined.
+- A read-only SQL session reports `current_user = postgres`, `rolsuper = false`, and `rolbypassrls = true`. This is evidence about the audit connection only; verify the actual Render Django connection role without revealing its connection string or credentials.
 
-This does **not** prove the Data API is currently enabled or that the tables are reachable through PostgREST. Data API exposure is a separate project setting. It does confirm that if API exposure is enabled, these grants plus disabled RLS would be an unsafe access-control posture. It also means the prior “Data API stays disabled” control must be re-verified in the dashboard.
+## Exposure caveat
+The project Data API dashboard setting and actual HTTP reachability were not directly verified in this audit. The live Supabase security advisory is a serious exposure warning, not a substitute for confirming the Data API setting and testing API reachability. Treat the risk as critical until those checks establish otherwise.
 
 ## Immediate control
 - Keep Supabase Data API disabled until a reviewed access model is in place and exposure is verified.
-- Django connects directly to PostgreSQL using server-side credentials; browser clients must not use the database connection string or service-role credentials.
-- No blanket RLS enablement or blanket revoke was executed. Django application behavior and Supabase API policy are separate; a blanket change could break legitimate app behavior or leave an incomplete security model.
+- Browser clients must not use the database connection string or service-role credentials.
+- Django is designed to connect directly to PostgreSQL using server-side credentials and enforce authorization in Django.
+- No blanket RLS enablement or blanket revoke was executed. A change could disrupt app access or create a false sense of safety if other grants, functions, sequences or schemas remain exposed.
 
-## Required remediation plan
+## Candidate least-privilege plan — review before applying
 1. Verify and record Data API exposure state and any exposed schemas/views/functions.
-2. Inventory each table's owner, Django-only use, and intended API exposure. Current design uses Django server-side authorization, not Supabase Auth JWT policies.
-3. Revoke unnecessary `anon` and `authenticated` table privileges in a reviewed migration/change plan. Prefer least privilege; avoid broad public grants.
-4. If any table must be exposed via Data API, design table-specific RLS policies aligned to actual identity/ownership. Do not use a generic `auth.uid()` policy without a Supabase Auth integration and matching ownership columns.
-5. Verify direct Django connection still works after any changes; test public API denial, intended server-side operations, migrations, backups and rollback.
-6. Check grants on sequences, functions, views and default privileges, not tables alone.
-7. Record final dashboard setting, SQL change, verification results and rollback method in release evidence.
+2. Verify the exact Django database role used by Render, without displaying or exporting its connection string.
+3. Inventory all public tables and non-table objects, their purpose, and whether they are Django-only or intentionally API-exposed. The current design has no Supabase Auth JWT ownership model.
+4. If the app remains Django-only, consider enabling RLS on all public tables as defense in depth with **no anon/authenticated policies**, and revoke unnecessary `anon`/`authenticated` privileges. RLS with no policies denies public-role row access; a Django role with BYPASSRLS should continue to work, but this must be verified in staging against the exact app role and all app workflows.
+5. If any table must be exposed through the Data API, design table-specific policies against the actual identity/ownership model. Do not use a generic `auth.uid()` policy without Supabase Auth integration and matching ownership columns.
+6. Check grants on sequences, functions, views, schemas and default privileges, not tables alone.
+7. Before production change, take/verify an appropriate backup, rehearse SQL on a disposable/staging database, test Django CRUD/auth/migrations, test anonymous API denial, and prepare a reviewed rollback.
+8. Record final dashboard setting, SQL change, exact verification results and rollback method in release evidence.
 
 ## Release gate
 Do not invite learners or seed private user data until:
-- Data API exposure is verified off or a properly reviewed exposure model is deployed;
-- unnecessary public-role privileges are removed or justified;
-- direct Django app access is verified;
-- security tests and rollback plan are documented.
+- Data API exposure is directly verified off or a reviewed exposure model is deployed;
+- public-role privileges and RLS are hardened and verified;
+- actual Render Django DB role is confirmed and app access is tested;
+- API denial, intended server-side operations, migrations, backup/restore and rollback are demonstrated.
 
 ## Evidence queries (read-only)
 ```sql
@@ -51,6 +56,10 @@ FROM information_schema.role_table_grants
 WHERE table_schema = 'public'
   AND grantee IN ('anon', 'authenticated')
 GROUP BY grantee;
+
+SELECT current_user, session_user, rolsuper, rolbypassrls
+FROM pg_roles
+WHERE rolname = current_user;
 ```
 
-Audit is limited to the live PostgreSQL catalogue and grants. It does not establish Data API settings, HTTP reachability, or full schema-level/function/sequence exposure.
+Audit is limited to live PostgreSQL catalogue, grants and the Supabase table security advisory. It does not directly establish the project Data API setting or successful HTTP reachability. No remediation SQL has been run.
