@@ -103,6 +103,10 @@ These are separate draft PRs, intentionally kept unmerged and undeployed while C
 \n
 | Global shell accessibility and responsive navigation | Skip-to-content link, stable focus target, notification region, keyboard nav focus, high contrast and mobile scroll affordance | [#19](https://github.com/codecreatewrite/rn-app/pull/19) | Head `6cebb303d24974f1820226ee332a07a7c906d9c6`; workflow run/check data not yet returned by GitHub at audit update | Draft; CI must be confirmed and keyboard/screen-reader/high-contrast/reduced-motion acceptance remains |
 
+
+| Saved revision shelf | Private saved topics/questions/resources grouped with counts, empty states, open/remove actions and clear revision context | [#20](https://github.com/codecreatewrite/rn-app/pull/20) | Head `020614f0ac267debea59dc728e86aa404b134b50`: Django checks, Django CI and CodeQL in progress at audit time | Draft; verify private data, long question/resource text, mobile actions and save/remove end to end |
+| Owner admin guide | Owner-only operations guide, management link hierarchy and responsive table in Django Admin | [#21](https://github.com/codecreatewrite/rn-app/pull/21) | Head `ffe5859bed65fc76620627c6b5df374d4649f1b4`; workflows pending | Draft; Django Admin responsive view and owner/admin operational journey need acceptance |
+
 ### Shared follow-up for every UI pass
 - Review the full diff for accidental behavior changes, malformed markup, unsafe external-link behavior and class-hook/test coupling.
 - Verify success, validation, empty, unavailable, denied and failure states.
