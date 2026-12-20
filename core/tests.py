@@ -67,3 +67,24 @@ class AccessibleGlobalShellRegressionTests(TestCase):
         self.assertContains(response, 'aria-label="Main navigation"')
         self.assertContains(response, 'href="/study/"')
         self.assertContains(response, "Dashboard")
+
+class OwnerAdminGuideRenderingTests(TestCase):
+    def test_owner_admin_index_exposes_responsive_owner_operations_guide(self):
+        owner = User.objects.create_superuser(
+            username="admin-guide-owner", email="owner@example.com", password="safe-test-password",
+        )
+        self.client.force_login(owner)
+        response = self.client.get("/admin/")
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "rn-admin-guide")
+        self.assertContains(response, "Owner operations")
+        self.assertContains(response, "Academic review queue")
+        self.assertContains(response, "bootstrap_admin")
+        self.assertContains(response, "Private feedback inbox")
+
+    def test_non_superuser_cannot_see_owner_operations_guide_in_admin_index(self):
+        cohort = Cohort.objects.create(name="RN Collective 400L", is_active=True)
+        reviewer = User.objects.create_user(username="admin-guide-reviewer", password="safe-test-password", cohort=cohort)
+        self.client.force_login(reviewer)
+        response = self.client.get("/admin/")
+        self.assertNotContains(response, "rn-admin-guide")
