@@ -343,3 +343,25 @@ class StudyNavigationUIRegressionTests(TestCase):
         self.assertContains(response, "topic-navigation-panel")
         self.assertContains(response, "Practice reviewed questions")
         self.assertContains(response, "Open topic discussion")
+
+class DiscussionAttributionPrivacyTests(TestCase):
+    def test_discussion_attribution_uses_opted_display_name_or_generic_not_login_username(self):
+        from accounts.models import Cohort, User
+        from .models import TopicDiscussionPost
+        cohort = Cohort.objects.create(name="RN Collective 400L", is_active=True)
+        member = User.objects.create_user(
+            username="login-secret-id", password="safe-test-password", cohort=cohort,
+            display_name="", show_in_directory=False,
+        )
+        track = Track.objects.create(name="Class Learning", slug="class-learning")
+        subject = Subject.objects.create(track=track, name="Medical Nursing", slug="medical-nursing")
+        topic = Topic.objects.create(subject=subject, title="Fluid balance", slug="fluid-balance", is_published=True)
+        TopicDiscussionPost.objects.create(
+            topic=topic, submitted_by=member, title="Study question",
+            body="How do we assess fluid balance?", status=TopicDiscussionPost.Status.PUBLISHED,
+        )
+        self.client.force_login(member)
+        response = self.client.get(reverse("curriculum:topic_discussion", args=[track.slug, subject.slug, topic.slug]))
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Classmate")
+        self.assertNotContains(response, "login-secret-id")
