@@ -37,9 +37,16 @@ class Topic(models.Model):
     estimated_minutes=models.PositiveSmallIntegerField(default=15)
     display_order=models.PositiveSmallIntegerField(default=0)
     is_published=models.BooleanField(default=False)
+    tracks=models.ManyToManyField(Track,related_name="topics",blank=True,help_text="Learning tracks where this canonical topic appears. Share the same topic across tracks instead of copying it.")
     class Meta:
         ordering=["subject","display_order","title"]
         constraints=[models.UniqueConstraint(fields=["subject","slug"],name="unique_topic_slug_per_subject")]
+    def save(self, *args, **kwargs):
+        super().save(*args, **kwargs)
+        # Preserve the original subject's track as the default membership for
+        # new topics; admin/editor may add other tracks to share one canonical topic.
+        if self.pk and not self.tracks.exists():
+            self.tracks.add(self.subject.track)
     def __str__(self): return self.title
 
 
