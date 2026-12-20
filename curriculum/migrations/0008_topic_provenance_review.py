@@ -52,7 +52,7 @@ class Migration(migrations.Migration):
         migrations.AddField(model_name="topic", name="source_year", field=models.CharField(blank=True, help_text="Year or date if known; unknown is allowed.", max_length=80)),
         migrations.AddField(model_name="topic", name="source_page", field=models.CharField(blank=True, help_text="Page, section, course code, or location if known.", max_length=100)),
         migrations.AddField(model_name="topic", name="source_url", field=models.URLField(blank=True)),
-        migrations.AddField(model_name="topic", name="source_notes", field=models.TextField(blank=True, help_text="Source limitations, curriculum mapping, or verification notes.")),
+        migrations.AddField(model_name="topic", name="source_notes", field=models.TextField(blank=True, help_text="Learner-visible source/context notes (limitations or curriculum mapping); keep internal reviewer comments in review_note.")),
         migrations.AddField(model_name="topic", name="created_by", field=models.ForeignKey(blank=True, null=True, on_delete=django.db.models.deletion.SET_NULL, related_name="curriculum_topics_created", to=settings.AUTH_USER_MODEL)),
         migrations.AddField(model_name="topic", name="reviewed_by", field=models.ForeignKey(blank=True, null=True, on_delete=django.db.models.deletion.SET_NULL, related_name="curriculum_topics_reviewed", to=settings.AUTH_USER_MODEL)),
         migrations.AddField(model_name="topic", name="reviewed_at", field=models.DateTimeField(blank=True, null=True)),
