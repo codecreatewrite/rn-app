@@ -83,6 +83,10 @@ class Topic(models.Model):
             self.review_status = self.ReviewStatus.PUBLISHED
         else:
             self.is_published = False
+        if kwargs.get("update_fields") is not None:
+            # State normalization may change both values even when caller only
+            # requested one; persist the invariant together.
+            kwargs["update_fields"] = set(kwargs["update_fields"]) | {"review_status", "is_published"}
         super().save(*args, **kwargs)
         # Preserve the original subject's track as the default membership for
         # new topics; admin/editor may add other tracks to share one canonical topic.
