@@ -97,6 +97,7 @@
         <p><strong>Learning objectives:</strong></p>
         <ul>{% for objective in topic.review_objectives %}<li>{{ objective }}</li>{% empty %}<li>No objectives recorded.</li>{% endfor %}</ul>
         <p><strong>Track memberships:</strong> {% for track in topic.tracks.all %}{{ track.name }}{% if not forloop.last %}, {% endif %}{% empty %}No track assigned{% endfor %}</p>
+        {% if topic.review_note %}<p><strong>Previous review / correction note:</strong> {{ topic.review_note }}</p>{% endif %}
         <dl>
           <dt>Source title</dt><dd>{{ topic.source_title|default:"Not supplied" }}</dd>
           <dt>Organisation</dt><dd>{{ topic.source_organization|default:"Not supplied" }}</dd>
