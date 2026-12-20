@@ -125,6 +125,11 @@ class CurriculumBrowsingTests(TestCase):
     def test_topic_page_shows_learning_content(self):
         self.topic.learning_objectives = "Explain fluid balance\\nIdentify imbalance"
         self.topic.save()
+        self.topic.source_title = "NMCN Curriculum Reference"
+        self.topic.source_organization = "Nursing and Midwifery Council of Nigeria"
+        self.topic.source_page = "GNS 112"
+        self.topic.origin = Topic.Origin.SOURCE_BASED_SUMMARY
+        self.topic.save()
         response = self.client.get(
             reverse("curriculum:topic_detail", args=[
                 self.track.slug, self.subject.slug, self.topic.slug
@@ -133,6 +138,9 @@ class CurriculumBrowsingTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "Understand fluid balance.")
         self.assertContains(response, "Explain fluid balance")
+        self.assertContains(response, "Academic reference")
+        self.assertContains(response, "NMCN Curriculum Reference")
+        self.assertContains(response, "Content origin: Source-based paraphrase / summary")
 
     def test_topic_page_links_to_adjacent_published_topics_only(self):
         previous = Topic.objects.create(subject=self.subject, title="Previous", slug="previous", is_published=True, display_order=1)
