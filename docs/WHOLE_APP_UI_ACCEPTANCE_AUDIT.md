@@ -154,5 +154,13 @@ These are separate draft PRs, intentionally kept unmerged and undeployed while C
 - PR #28 exact-head validation remains green (247 tests, checks/fresh migrations and CodeQL); the report's earlier 246-test note is the UI candidate baseline, not PR #28's 247-test bootstrap-guard candidate.
 - The original handoff acceptance checklist is still the controlling end-to-end definition: role journeys, content/provenance/rights, privacy, workload settings, backup/restore, health checks and pilot evidence cannot be replaced by CI-only sign-off.
 
+## Current consolidated stack — 2026-12-20 09:09 UTC
+
+- PR #23 base candidate head `668833d2e205963172488a337d180e8f619703ba` includes UI/current-class focus plus the DB invariant migration and passed exact-head Django CI **248 tests**, Django checks/fresh migration validation and CodeQL (runs `50605638240`, `50605638186`, `50605638212`). Draft and unmerged.
+- PR #30 stacks production owner bootstrap/SQLite guard and Render Free / Supabase runbooks onto PR #23. Exact head `b161316f72df29c6547488641aee3ee4d807b06d`: Django checks and CodeQL green (runs `50605708602`, `50605708543`); Django CI still running (run `50605708542`). Do not call integrated stack green until CI completes.
+- PRs #25 and #28 are closed as superseded, neither merged nor deployed; their respective code/documentation is consolidated into #23/#30. PRs #26/#27 were also superseded earlier. Avoid merging any standalone predecessor.
+- Owner login-throttling decision brief `docs/OWNER_DECISION_LOGIN_THROTTLING.md` now lays out four approaches and recommends stronger protection before pilot; no config change was made. The username-only Axes W006 risk remains open and requires an owner/operator choice plus proxy-boundary verification.
+- Original handoff ZIP acceptance criteria still govern. Green automated checks do not close owner Android visual/accessibility, full learner/reviewer/admin journeys, production password-recovery email, backup/restore, content source/rights, moderation owner, reviewer roster or pilot approval.
+
 ## Current evidence boundary
 Shared CSS and dashboard section/card redesign exist, with CI and template-level automated checks. This is not equivalent to a complete screen-by-screen audit or real Android, assistive-technology, production or cross-role acceptance. Keep those release gates open until evidence above is recorded.
