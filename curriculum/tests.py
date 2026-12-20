@@ -125,6 +125,11 @@ class CurriculumBrowsingTests(TestCase):
         self.assertContains(response, reverse("curriculum:topic_detail", args=[self.track.slug, self.subject.slug, following.slug]))
         self.assertNotContains(response, reverse("curriculum:topic_detail", args=[self.track.slug, self.subject.slug, self.draft.slug]))
 
+    def test_topic_is_not_available_in_track_without_explicit_membership(self):
+        other_track = Track.objects.create(name="Unrelated track", slug="unrelated-track")
+        response = self.client.get(reverse("curriculum:topic_detail", args=[other_track.slug, self.subject.slug, self.topic.slug]))
+        self.assertEqual(response.status_code, 404)
+
     def test_unpublished_topic_returns_404(self):
         response = self.client.get(
             reverse("curriculum:topic_detail", args=[
