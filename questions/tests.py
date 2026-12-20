@@ -113,3 +113,19 @@ class QuestionContributionTests(TestCase):
     def test_correct_answer_property_does_not_accept_negative_index(self):
         question = Question(topic=self.topic, prompt="Invalid index", options=["A", "B"], correct_option=-1, explanation="Explanation.")
         self.assertEqual(question.correct_answer, "")
+
+    def test_quality_feedback_page_explains_rating_scope_and_private_review(self):
+        question = Question.objects.create(
+            topic=self.topic, prompt="Quality review prompt?",
+            options=["Option A", "Option B"], correct_option=1,
+            explanation="Reviewed rationale.", status=Question.Status.PUBLISHED,
+        )
+        response = self.client.get(reverse("questions:quality_feedback", args=[question.pk]))
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "question-feedback-page")
+        self.assertContains(response, "question-feedback-context")
+        self.assertContains(response, "Ratings describe clarity and usefulness, not correctness.")
+        self.assertContains(response, "Authorized reviewers investigate reports")
+        self.assertContains(response, "question-feedback-form")
+        self.assertContains(response, "not classmates")
+        self.assertContains(response, "Reviewed rationale.")
