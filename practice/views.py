@@ -49,6 +49,14 @@ def dashboard_summary(request):
         })
 
     focus = StudyFocus.current()
+    current_class_topic = focus.current_class_topic
+    if current_class_topic and not (
+        current_class_topic.is_published
+        and current_class_topic.subject.is_active
+        and current_class_topic.subject.track.is_active
+        and current_class_topic.subject.track.is_current_class_track
+    ):
+        current_class_topic = None
     suggested_topics = Topic.objects.filter(
         is_published=True, subject__is_active=True, subject__track__is_active=True
     ).exclude(pk__in=practiced_topic_ids).select_related("subject", "subject__track")[:5]
@@ -64,6 +72,7 @@ def dashboard_summary(request):
         "subject_progress": subject_progress,
         "suggested_topics": suggested_topics,
         "study_focus": focus,
+        "current_class_topic": current_class_topic,
     }
 
 
