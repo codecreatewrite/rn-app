@@ -3,6 +3,7 @@ from getpass import getpass
 from django.contrib.auth import get_user_model
 from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import ValidationError
+from django.db import connection
 from django.core.management.base import BaseCommand, CommandError
 
 
@@ -16,12 +17,22 @@ class Command(BaseCommand):
         parser.add_argument("--username", required=True, help="Username for the administrator account")
         parser.add_argument("--email", default="", help="Administrator email address (optional)")
         parser.add_argument(
+            "--allow-sqlite",
+            action="store_true",
+            help="Explicitly allow bootstrap against SQLite for local development/testing only",
+        )
+        parser.add_argument(
             "--promote-existing",
             action="store_true",
             help="Explicitly grant staff and superuser privileges to an existing account",
         )
 
     def handle(self, *args, **options):
+        if connection.vendor == "sqlite" and not options["allow_sqlite"]:
+            raise CommandError(
+                "Refusing to bootstrap an administrator against SQLite. Set DATABASE_URL to the intended PostgreSQL database, "
+                "or pass --allow-sqlite for explicit local development/testing only."
+            )
         User = get_user_model()
         username = options["username"].strip()
         email = options["email"].strip()
