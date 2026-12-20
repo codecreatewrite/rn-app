@@ -1,6 +1,25 @@
 from django.contrib import admin
+from django import forms
+from django.core.exceptions import ValidationError
 from accounts.admin_permissions import SuperuserOnlyAdminMixin
 from .models import Track, Subject, Topic
+
+
+class TrackAdminForm(forms.ModelForm):
+    class Meta:
+        model = Track
+        fields = "__all__"
+
+    def clean(self):
+        cleaned = super().clean()
+        if cleaned.get("is_current_class_track"):
+            other_tracks = Track.objects.filter(is_current_class_track=True).exclude(pk=self.instance.pk)
+            if other_tracks.exists():
+                raise ValidationError(
+                    "Only one learning track may be designated as the current class track. "
+                    "Turn off the existing designation first."
+                )
+        return cleaned
 
 
 class SubjectInline(admin.TabularInline):
@@ -15,7 +34,8 @@ class TopicInline(admin.TabularInline):
 
 @admin.register(Track)
 class TrackAdmin(SuperuserOnlyAdminMixin, admin.ModelAdmin):
-    list_display = ("name", "slug", "is_active", "display_order")
+    form = TrackAdminForm
+    list_display = ("name", "slug", "is_active", "is_current_class_track", "display_order")
     list_filter = ("is_active",)
     search_fields = ("name", "description")
     prepopulated_fields = {"slug": ("name",)}
@@ -72,8 +92,26 @@ from .models import StudyFocus
 
 
 @admin.register(StudyFocus)
+class StudyFocusAdminForm(forms.ModelForm):
+    class Meta:
+        model = StudyFocus
+        fields = "__all__"
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["current_class_topic"].queryset = Topic.objects.filter(
+            is_published=True, subject__is_active=True, subject__track__is_active=True,
+            subject__track__is_current_class_track=True,
+        ).select_related("subject", "subject__track")
+        self.fields["current_class_topic"].help_text = (
+            "Select only an already-published topic from the track explicitly marked as Current Class. "
+            "Leave blank until the owner confirms the current topic."
+        )
+
+
 class StudyFocusAdmin(SuperuserOnlyAdminMixin, admin.ModelAdmin):
-    list_display = ("title", "mode", "updated_at")
+    form = StudyFocusAdminForm
+    list_display = ("title", "mode", "current_class_topic", "updated_at")
     readonly_fields = ("updated_at",)
 
     def has_module_permission(self, request):
