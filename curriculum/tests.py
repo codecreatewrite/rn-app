@@ -1,3 +1,4 @@
+from django.db import IntegrityError, transaction
 from django.test import TestCase
 
 from .models import Track, Subject, Topic
@@ -457,3 +458,29 @@ class CurrentClassFocusDashboardTests(TestCase):
         })
         self.assertFalse(inactive.is_valid())
         self.assertIn("must be active", str(inactive.errors))
+
+
+class CurrentClassTrackDatabaseConstraintTests(TestCase):
+    def test_current_class_track_is_singular_and_must_be_active(self):
+        current = Track.objects.create(
+            name="Current class", slug="current-class",
+            is_active=True, is_current_class_track=True,
+        )
+        with self.assertRaises(IntegrityError):
+            with transaction.atomic():
+                Track.objects.create(
+                    name="Second current class", slug="second-current-class",
+                    is_active=True, is_current_class_track=True,
+                )
+
+        with self.assertRaises(IntegrityError):
+            with transaction.atomic():
+                Track.objects.create(
+                    name="Inactive current class", slug="inactive-current-class",
+                    is_active=False, is_current_class_track=True,
+                )
+
+        current.is_active = False
+        with self.assertRaises(IntegrityError):
+            with transaction.atomic():
+                current.save(update_fields=["is_active"])
