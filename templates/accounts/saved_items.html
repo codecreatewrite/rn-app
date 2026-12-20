@@ -13,9 +13,9 @@
     <div class="saved-items-section-heading"><div><p class="eyebrow">Study path</p><h2 id="saved-topics-heading">Saved topics</h2></div><span class="saved-items-count">{{ saved_topics|length }} saved</span></div>
     {% if saved_topics %}<div class="grid saved-items-grid">{% for topic in saved_topics %}
       <article class="card saved-item-card saved-topic-card">
-        <h3><a href="{% url 'curriculum:topic_detail' topic.subject.track.slug topic.subject.slug topic.slug %}">{{ topic.title }}</a></h3>
-        <p class="muted">{{ topic.subject.name }} · {{ topic.subject.track.name }}</p>
-        <div class="saved-item-actions"><a class="button" href="{% url 'curriculum:topic_detail' topic.subject.track.slug topic.subject.slug topic.slug %}">Open topic</a><form method="post" action="{% url 'accounts:toggle_saved_topic' topic.pk %}">{% csrf_token %}<input type="hidden" name="next" value="{% url 'accounts:saved_items' %}"><button class="secondary" type="submit">Remove from saved</button></form></div>
+        <h3><a href="{% url 'curriculum:topic_detail' topic.primary_track.slug topic.subject.slug topic.slug %}">{{ topic.title }}</a></h3>
+        <p class="muted">{{ topic.subject.name }} · {{ topic.primary_track.name }}</p>
+        <div class="saved-item-actions"><a class="button" href="{% url 'curriculum:topic_detail' topic.primary_track.slug topic.subject.slug topic.slug %}">Open topic</a><form method="post" action="{% url 'accounts:toggle_saved_topic' topic.pk %}">{% csrf_token %}<input type="hidden" name="next" value="{% url 'accounts:saved_items' %}"><button class="secondary" type="submit">Remove from saved</button></form></div>
       </article>
     {% endfor %}</div>{% else %}<section class="panel saved-items-empty"><h3>No saved topics yet</h3><p>Save a topic from its study page to build a personal revision path.</p><a class="button secondary" href="{% url 'curriculum:track_list' %}">Browse study tracks</a></section>{% endif %}
   </section>
