@@ -2,7 +2,7 @@
 {% block title %}Practice · {{ topic.title }} · RN Collective{% endblock %}
 {% block content %}
 <main class="page practice-page">
-  <p><a href="{% url 'curriculum:topic_detail' topic.subject.track.slug topic.subject.slug topic.slug %}">← Back to topic</a></p>
+  <p><a href="{% url 'curriculum:topic_detail' track.slug topic.subject.slug topic.slug %}">← Back to topic</a></p>
   <section class="intro practice-intro">
     <p class="eyebrow">{{ topic.subject.name }} · Practice</p>
     <h1>{{ topic.title }}</h1>
