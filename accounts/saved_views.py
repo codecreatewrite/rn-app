@@ -26,7 +26,7 @@ def saved_items(request):
     ).filter(status=StudyResource.Status.PUBLISHED, topic__is_published=True)
     saved_topics = request.user.saved_topics.select_related(
         "subject", "subject__track"
-    ).filter(
+    ).prefetch_related("tracks").filter(
         is_published=True, subject__is_active=True, tracks__is_active=True
     ).distinct()
     return render(request, "accounts/saved_items.html", {
