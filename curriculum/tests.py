@@ -227,3 +227,68 @@ class StudyLibraryTests(TestCase):
         self.assertContains(response, "50% of published topics touched by completed practice.")
         self.assertContains(response, '<progress value="1" max="2"', html=False)
 
+
+from django.contrib.auth import get_user_model
+from django.test import TestCase
+from django.urls import reverse
+from .models import StudyFocus
+
+
+class CurrentClassFocusDashboardTests(TestCase):
+    def setUp(self):
+        from accounts.models import Cohort
+        cohort = Cohort.objects.create(name="RN Collective 400L", is_active=True)
+        self.member = get_user_model().objects.create_user(
+            username="current-focus-member", password="safe-test-password", cohort=cohort,
+        )
+        self.track = Track.objects.create(
+            name="Current Class Learning", slug="current-class",
+            is_current_class_track=True,
+        )
+        self.subject = Subject.objects.create(
+            track=self.track, name="Medical Nursing", slug="medical-nursing",
+        )
+        self.topic = Topic.objects.create(
+            subject=self.subject, title="Fluid balance", slug="fluid-balance",
+            summary="Owner-reviewed class focus topic.", is_published=True,
+        )
+        focus = StudyFocus.current()
+        focus.current_class_topic = self.topic
+        focus.save()
+
+    def test_dashboard_shows_confirmed_current_class_topic_separately_from_optional_suggestions(self):
+        self.client.force_login(self.member)
+        response = self.client.get(reverse("dashboard"))
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Owner-confirmed current class focus")
+        self.assertContains(response, "Current class topic")
+        self.assertContains(response, "Fluid balance")
+        self.assertContains(response, "Owner-reviewed class focus topic.")
+        self.assertContains(response, "Open current class topic")
+        self.assertContains(response, "A useful next step · optional")
+
+    def test_dashboard_hides_current_class_topic_when_unpublished_or_track_not_designated(self):
+        self.topic.is_published = False
+        self.topic.save()
+        self.client.force_login(self.member)
+        response = self.client.get(reverse("dashboard"))
+        self.assertEqual(response.status_code, 200)
+        self.assertNotContains(response, "Owner-reviewed class focus topic.")
+        self.assertContains(response, "has not selected a published current class topic yet")
+
+    def test_admin_focus_topic_choices_are_limited_to_published_current_class_track(self):
+        from curriculum.admin import StudyFocusAdminForm
+        exam_track = Track.objects.create(name="NMCN Preparation", slug="nmcn-prep")
+        exam_subject = Subject.objects.create(track=exam_track, name="Exam Subject", slug="exam-subject")
+        exam_topic = Topic.objects.create(
+            subject=exam_subject, title="Exam topic", slug="exam-topic", is_published=True,
+        )
+        unpublished = Topic.objects.create(
+            subject=self.subject, title="Draft class topic", slug="draft-class-topic",
+            is_published=False,
+        )
+        form = StudyFocusAdminForm(instance=StudyFocus.current())
+        choices = set(form.fields["current_class_topic"].queryset.values_list("pk", flat=True))
+        self.assertIn(self.topic.pk, choices)
+        self.assertNotIn(exam_topic.pk, choices)
+        self.assertNotIn(unpublished.pk, choices)
