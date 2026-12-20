@@ -2,7 +2,7 @@
 {% block title %}{{ subject.name }} · RN Collective{% endblock %}
 {% block content %}
 <main class="page subject-detail-page">
-  <p class="eyebrow breadcrumb"><a href="{% url 'curriculum:track_list' %}">Study tracks</a> / {{ subject.track.name }}</p>
+  <p class="eyebrow breadcrumb"><a href="{% url 'curriculum:track_list' %}">Study tracks</a> / {{ track.name }}</p>
   <section class="intro subject-intro">
     <p class="eyebrow">Subject</p>
     <h1>{{ subject.name }}</h1>
@@ -27,10 +27,10 @@
           <p class="eyebrow">Topic {{ forloop.counter }}</p>
           {% if user.is_authenticated and topic.pk in practiced_topic_ids %}<span class="status">Practiced</span>{% endif %}
         </div>
-        <h3><a href="{% url 'curriculum:topic_detail' subject.track.slug subject.slug topic.slug %}">{{ topic.title }}</a></h3>
+        <h3><a href="{% url 'curriculum:topic_detail' track.slug subject.slug topic.slug %}">{{ topic.title }}</a></h3>
         <p class="muted topic-time">{{ topic.estimated_minutes }} min · Flexible guide</p>
         <div class="actions">
-          <a class="button" href="{% url 'curriculum:topic_detail' subject.track.slug subject.slug topic.slug %}">Open topic</a>
+          <a class="button" href="{% url 'curriculum:topic_detail' track.slug subject.slug topic.slug %}">Open topic</a>
           {% if user.is_authenticated %}
             <form method="post" action="{% url 'accounts:toggle_saved_topic' topic.pk %}">
               {% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}">
