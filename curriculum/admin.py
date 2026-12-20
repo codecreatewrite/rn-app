@@ -91,7 +91,6 @@ class AnnouncementAdmin(SuperuserOnlyAdminMixin, admin.ModelAdmin):
 from .models import StudyFocus
 
 
-@admin.register(StudyFocus)
 class StudyFocusAdminForm(forms.ModelForm):
     class Meta:
         model = StudyFocus
@@ -109,6 +108,7 @@ class StudyFocusAdminForm(forms.ModelForm):
         )
 
 
+@admin.register(StudyFocus)
 class StudyFocusAdmin(SuperuserOnlyAdminMixin, admin.ModelAdmin):
     form = StudyFocusAdminForm
     list_display = ("title", "mode", "current_class_topic", "updated_at")
