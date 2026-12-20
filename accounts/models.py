@@ -25,3 +25,15 @@ class User(AbstractUser):
         constraints = [models.UniqueConstraint(Lower("email"), condition=~Q(email=""), name="accounts_user_email_ci_unique")]
     def __str__(self):
         return self.display_name or self.username
+
+class LoginRateLimitBucket(models.Model):
+    """Short-lived, HMAC-keyed login request counters; never stores raw usernames or IPs."""
+    bucket_key = models.CharField(max_length=64, unique=True)
+    scope = models.CharField(max_length=16, choices=[("ip", "IP address")])
+    window_started_at = models.DateTimeField()
+    expires_at = models.DateTimeField(db_index=True)
+    hit_count = models.PositiveIntegerField(default=1)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        indexes = [models.Index(fields=["scope", "expires_at"], name="accounts_loginrl_scope_exp")]
