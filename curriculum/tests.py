@@ -432,6 +432,15 @@ class CurrentClassFocusDashboardTests(TestCase):
         self.assertNotIn(exam_topic.pk, choices)
         self.assertNotIn(unpublished.pk, choices)
 
+    def test_database_prevents_two_tracks_from_being_designated_current_class(self):
+        from django.db import IntegrityError, transaction
+        with transaction.atomic():
+            with self.assertRaises(IntegrityError):
+                Track.objects.create(
+                    name="Duplicate current class", slug="duplicate-current-class",
+                    is_current_class_track=True,
+                )
+
     def test_admin_prevents_second_or_inactive_current_class_track(self):
         from curriculum.admin import TrackAdminForm
         second = TrackAdminForm(data={
