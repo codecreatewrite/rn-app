@@ -74,9 +74,13 @@ class Topic(models.Model):
         # Keep the legacy published flag in sync with review state. Existing
         # code/tests that explicitly set is_published=True remain compatible;
         # workflow transitions set review_status and publication together.
-        if self.review_status == self.ReviewStatus.PUBLISHED or (self.review_status == self.ReviewStatus.DRAFT and self.is_published):
+        if self.review_status == self.ReviewStatus.PUBLISHED:
+            if not self.is_published:
+                # Explicit unpublish must win; mark the item for correction/re-review.
+                self.review_status = self.ReviewStatus.CORRECTION
+        elif self.review_status == self.ReviewStatus.DRAFT and self.is_published:
+            # Backward-compatible authoring path; the reviewer workflow sets both.
             self.review_status = self.ReviewStatus.PUBLISHED
-            self.is_published = True
         else:
             self.is_published = False
         super().save(*args, **kwargs)
