@@ -96,7 +96,7 @@ AXES_ENABLE_ADMIN = True
 RN_LOGIN_RATE_LIMIT_ENABLED = os.getenv("RN_LOGIN_RATE_LIMIT_ENABLED", "False").lower() in {"1", "true", "yes"}
 RN_LOGIN_RATE_LIMIT_TRUST_X_FORWARDED_FOR = os.getenv("RN_LOGIN_RATE_LIMIT_TRUST_X_FORWARDED_FOR", "False").lower() in {"1", "true", "yes"}
 RN_LOGIN_RATE_LIMIT_WINDOW_SECONDS = int(os.getenv("RN_LOGIN_RATE_LIMIT_WINDOW_SECONDS", "600"))
-RN_LOGIN_RATE_LIMIT_IP_MAX_HITS = int(os.getenv("RN_LOGIN_RATE_LIMIT_IP_MAX_HITS", "20"))
+RN_LOGIN_RATE_LIMIT_IP_MAX_HITS = int(os.getenv("RN_LOGIN_RATE_LIMIT_IP_MAX_HITS", "120"))
 
 AUTH_PASSWORD_VALIDATORS = [
     {"NAME": "django.contrib.auth.password_validation.UserAttributeSimilarityValidator"},
