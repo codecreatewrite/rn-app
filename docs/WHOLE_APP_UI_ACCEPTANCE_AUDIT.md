@@ -147,5 +147,12 @@ These are separate draft PRs, intentionally kept unmerged and undeployed while C
 - Draft PR #29 separates seven non-Django updates from Dependabot's failed Django 6.1.4 jump while keeping Django `>=5.2,<6.0`. It updates Gunicorn, WhiteNoise, psycopg, dj-database-url, python-dotenv, django-axes and django-anymail. Exact head `03eace5d29aa627df930fa2e9759ce20e48ff33d`: Django CI **223 tests passed**, Django checks/fresh migration validation and CodeQL all green (runs `50604922753`, `50604922709`, `50604922773`). PR #5 was closed as superseded, not merged/deployed. Review package release notes and obtain owner acceptance before merging.
 - Dependabot PR #5 includes Django 6.1.4 and remains unmerged; its original Django check/test failure was due the removed `CheckConstraint(check=...)` API. PR #24 excludes Django major versions from grouped routine updates and passed all checks on its exact head. The next Dependabot-generated PR is still needed to verify the policy's real behavior.
 
+## Dependency candidate validation — final status update
+
+- Draft PR #29 (`03eace5d29aa627df930fa2e9759ce20e48ff33d`) now has exact-head checks all green: Django CI **246 tests passed** (run `50604922753`), Django checks/fresh migration validation success (run `50604922709`), and CodeQL success (run `50604922773`). It remains an unmerged main-based dependency-only candidate; package release-note/security review and owner merge acceptance are still needed.
+- Draft PR #23 latest head `45b72736b7b200f406bba06745fb03c6b91f51c0` has exact-head Django CI, Django checks and CodeQL all green (runs `50605262647`, `50605262663`, `50605262671`). This remains the consolidated UI candidate, not a live release.
+- PR #28 exact-head validation remains green (247 tests, checks/fresh migrations and CodeQL); the report's earlier 246-test note is the UI candidate baseline, not PR #28's 247-test bootstrap-guard candidate.
+- The original handoff acceptance checklist is still the controlling end-to-end definition: role journeys, content/provenance/rights, privacy, workload settings, backup/restore, health checks and pilot evidence cannot be replaced by CI-only sign-off.
+
 ## Current evidence boundary
 Shared CSS and dashboard section/card redesign exist, with CI and template-level automated checks. This is not equivalent to a complete screen-by-screen audit or real Android, assistive-technology, production or cross-role acceptance. Keep those release gates open until evidence above is recorded.
