@@ -19,6 +19,7 @@ class CurriculumModelTests(TestCase):
         self.assertEqual(self.topic.subject, self.subject)
         self.assertEqual(self.track.subjects.count(), 1)
         self.assertEqual(self.subject.topics.count(), 1)
+        self.assertEqual(list(self.topic.tracks.all()), [self.track])
 
     def test_topic_is_unpublished_by_default(self):
         self.assertFalse(self.topic.is_published)
