@@ -2,7 +2,7 @@
 {% block title %}Question feedback · RN Collective{% endblock %}
 {% block content %}
 <main class="page narrow">
-  <p><a href="{% url 'curriculum:topic_detail' question.topic.subject.track.slug question.topic.subject.slug question.topic.slug %}">← Back to topic</a></p>
+  <p><a href="{% url 'curriculum:topic_detail' question.topic.primary_track.slug question.topic.subject.slug question.topic.slug %}">← Back to topic</a></p>
   <section class="intro"><p class="eyebrow">Class quality review</p><h1>Question feedback</h1>
     <p>Help the class improve this question. Ratings describe clarity and usefulness, not correctness. Authorized reviewers investigate reports; they never change the answer key automatically.</p></section>
   <article class="card"><p class="muted">{{ question.topic.title }} · Reviewed question</p><h2>{{ question.prompt }}</h2>
