@@ -303,3 +303,43 @@ class CommunityLearningUIAcceptanceTests(TestCase):
         self.assertContains(response, "announcement-card")
         self.assertContains(response, "Published notice")
         self.assertNotContains(response, "Hidden draft notice")
+
+class StudyNavigationUIRegressionTests(TestCase):
+    def setUp(self):
+        from accounts.models import Cohort, User
+        cohort = Cohort.objects.create(name="RN Collective 400L", is_active=True)
+        member = User.objects.create_user(username="navigation-member", password="safe-test-password", cohort=cohort)
+        self.client.force_login(member)
+        self.track = Track.objects.create(name="Current Class Learning", slug="current-class")
+        self.subject = Subject.objects.create(track=self.track, name="Medical Nursing", slug="medical-nursing")
+        self.topic = Topic.objects.create(
+            subject=self.subject, title="Fluid balance", slug="fluid-balance",
+            summary="Understand fluid balance.", learning_objectives="Explain fluid balance\\nIdentify imbalance",
+            is_published=True,
+        )
+
+    def test_track_page_has_clear_track_cards_and_subject_navigation(self):
+        response = self.client.get(reverse("curriculum:track_list"))
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "study-track-page")
+        self.assertContains(response, "track-learning-card")
+        self.assertContains(response, "subject-link")
+        self.assertContains(response, "Two connected ways to learn")
+
+    def test_subject_page_has_private_activity_context_and_topic_action_cards(self):
+        response = self.client.get(reverse("curriculum:subject_detail", args=[self.track.slug, self.subject.slug]))
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "subject-detail-page")
+        self.assertContains(response, "subject-progress-panel")
+        self.assertContains(response, "subject-topic-card")
+        self.assertContains(response, "This is an activity indicator, not a mastery score.")
+
+    def test_topic_page_has_study_overview_objectives_and_next_step_navigation(self):
+        response = self.client.get(reverse("curriculum:topic_detail", args=[self.track.slug, self.subject.slug, self.topic.slug]))
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "topic-detail-page")
+        self.assertContains(response, "topic-study-hero")
+        self.assertContains(response, "topic-learning-section")
+        self.assertContains(response, "topic-navigation-panel")
+        self.assertContains(response, "Practice reviewed questions")
+        self.assertContains(response, "Open topic discussion")
