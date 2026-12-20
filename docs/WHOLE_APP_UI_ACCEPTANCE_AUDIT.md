@@ -101,7 +101,7 @@ These are separate draft PRs, intentionally kept unmerged and undeployed while C
 | Study track, subject and topic navigation | Track cards, subject progress/activity, topic study hero/objectives/resource disclosures, previous-next flow | [#17](https://github.com/codecreatewrite/rn-app/pull/17) | Head `d7588cdf6b4f7dd3f13f3cdc74c0221d65b7b6d7`: workflows queued at audit update | Draft; full navigation and narrow-screen content acceptance required |
 
 \n
-| Global shell accessibility and responsive navigation | Skip-to-content link, stable focus target, notification region, keyboard nav focus, high contrast and mobile scroll affordance | [#19](https://github.com/codecreatewrite/rn-app/pull/19) | Head `6cebb303d24974f1820226ee332a07a7c906d9c6`; workflow run/check data not yet returned by GitHub at audit update | Draft; CI must be confirmed and keyboard/screen-reader/high-contrast/reduced-motion acceptance remains |
+| Global shell accessibility and responsive navigation | Skip-to-content link, stable focus target, notification region, keyboard nav focus, high contrast and mobile scroll affordance | [#19](https://github.com/codecreatewrite/rn-app/pull/19) | Latest head `326428af15784002e47c8ceed483c01c00099997`; skip link and focusable main target now wired into base template, fresh CI pending | Draft; CI must be confirmed and keyboard/screen-reader/high-contrast/reduced-motion acceptance remains |
 
 ### Shared follow-up for every UI pass
 - Review the full diff for accidental behavior changes, malformed markup, unsafe external-link behavior and class-hook/test coupling.
