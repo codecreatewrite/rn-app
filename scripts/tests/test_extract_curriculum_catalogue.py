@@ -79,6 +79,16 @@ class CatalogueExtractorTests(unittest.TestCase):
         )
         self.assertEqual(data["entries"][0]["transcribed_titles"][0]["title"], "Research Project")
 
+    def test_extracts_institution_qualified_heading_without_inventing_code(self):
+        data, _ = self.run_extract(
+            "DELSU – NSC 318: HUMAN RESOURCE MANAGEMENT INNURSING (2 Unit; Core; LH 30)\n"
+        )
+        entry = data["entries"][0]
+        self.assertEqual(entry["course_code"], "NSC 318")
+        occurrence = entry["transcribed_titles"][0]
+        self.assertEqual(occurrence["institution_qualifier"], "DELSU")
+        self.assertIn("DELSU – NSC 318", occurrence["source_excerpt"])
+
 
 if __name__ == "__main__":
     unittest.main()
