@@ -115,5 +115,20 @@ These are separate draft PRs, intentionally kept unmerged and undeployed while C
 - Run learner, reviewer and owner/admin journeys with role-specific accounts; attempt private URL access across roles.
 - Keep each PR draft and do not deploy until code review, CI, owner approval and relevant acceptance evidence are satisfied.
 
+
+## Consolidated whole-app UI candidate — PR #23 (2026-12-20)
+
+- The screen-by-screen draft UI work is consolidated into [PR #23](https://github.com/codecreatewrite/rn-app/pull/23), based on main, to make owner review/merge manageable rather than requiring the full stack of separate draft branches.
+- Integrated areas: dashboard, practice, account entry/profile/recovery, reviewer queue, history/review, contribution and library, private feedback/saved shelf, discussion/noticeboard/opt-in directory, track-subject-topic navigation, global skip navigation and owner Admin guide, plus public landing and eligibility boundary.
+- Includes the latest privacy check that discussion attribution displays an opt-in display name or generic “Classmate,” never a login username.
+- Head `d1d4054c82de735f8532ba5386cc6ef9fc936d7b` is awaiting its final Django CI, Django checks and CodeQL results. Earlier component passes had green evidence on their own heads, but do not treat that as green for this combined head.
+- Still draft/unmerged/undeployed. Actual Android, keyboard/screen-reader, high-contrast/reduced-motion, rendered visual and role-based journey acceptance remain owner release gates.
+
+## Current class focus feature — PR #22 (separate)
+
+- [PR #22](https://github.com/codecreatewrite/rn-app/pull/22) addresses the missing owner-configured current-class topic pointer independently of workload mode and optional suggestions.
+- It adds an explicit current-class track designation, owner-only published-topic selector, dashboard card, migration and regression/operational documentation. No topic is preselected or academic sequence inferred.
+- Head `79a5f5f829fb88757c672445167349d37c9fd9f9`: Django CI, Django checks and CodeQL all **success**. PR remains draft/unmerged/undeployed pending owner review, migration/deployment acceptance and class-topic/source confirmation.
+
 ## Current evidence boundary
 Shared CSS and dashboard section/card redesign exist, with CI and template-level automated checks. This is not equivalent to a complete screen-by-screen audit or real Android, assistive-technology, production or cross-role acceptance. Keep those release gates open until evidence above is recorded.
