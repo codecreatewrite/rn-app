@@ -181,6 +181,14 @@ The owner approved the cohort invite-code approach, no Telegram integration (Wha
 - This closes the immediate risk of exposing Django's public tables through Supabase's REST/GraphQL Data API while the app relies on Django as its sole user-auth and authorization layer. It does **not** mean the Django schema uses RLS or that it is safe to re-enable Data API.
 - Do not re-enable Data API or grant client roles direct table access without a table-specific access design and review. Recheck this gate if architecture changes.
 
+
+## Owner-configured current class focus (2026-12-20)
+
+- Current-class focus is now a separate owner-controlled topic pointer, not inferred from optional workload mode, suggestions, topic labels, student activity or guessed curriculum order.
+- Owner marks one active track as Current Class and selects an already-published topic in the singleton Study Focus settings. Admin form constrains selection to the designated active track and published active topics; the dashboard hides it if the topic/subject/track is unpublished, inactive or no longer designated.
+- No default topic is preselected. The owner must verify the topic's academic source/review/publishing state before setting it. Setup and acceptance instructions are in `docs/CURRENT_CLASS_FOCUS.md`.
+- Feature was independently validated on PR #22 head `79a5f5f829fb88757c672445167349d37c9fd9f9` (Django CI, Django checks and CodeQL success) and is integrated into consolidated UI PR #23. Final combined PR head checks remain required.
+
 ## Live deployment and release state
 
 - The candidate is deployed at https://rn-collective-app.onrender.com and health endpoint returns 200; database persistence and migrations are verified by the live Supabase project inspection. This confirms deployment connectivity, not full pilot acceptance.
