@@ -31,7 +31,7 @@ The project Data API dashboard setting and actual HTTP reachability were not dir
 - Keep Supabase Data API disabled until a reviewed access model is in place and exposure is verified.
 - Browser clients must not use the database connection string or service-role credentials.
 - Django is designed to connect directly to PostgreSQL using server-side credentials and enforce authorization in Django.
-- No blanket RLS enablement or blanket revoke was executed. A change could disrupt app access or create a false sense of safety if other grants, functions, sequences or schemas remain exposed.
+- No production RLS enablement, privilege revocation or API setting change was executed.
 
 ## Candidate least-privilege plan — review before applying
 1. Verify and record Data API exposure state and any exposed schemas/views/functions.
@@ -39,10 +39,13 @@ The project Data API dashboard setting and actual HTTP reachability were not dir
 3. Inventory all public tables and non-table objects, their purpose, and whether they are Django-only or intentionally API-exposed. The current design has no Supabase Auth JWT ownership model.
 4. If the app remains Django-only, consider enabling RLS on all public tables as defense in depth with **no anon/authenticated policies**, and revoke unnecessary `anon`/`authenticated` privileges. RLS with no policies denies public-role row access; a Django role with BYPASSRLS should continue to work, but this must be verified in staging against the exact app role and all app workflows.
 5. If any table must be exposed through the Data API, design table-specific policies against the actual identity/ownership model. Do not use a generic `auth.uid()` policy without Supabase Auth integration and matching ownership columns.
-6. Review Supabase-managed `auth`, `storage`, `realtime`, `vault`, schema grants and intended exposures separately; do not apply app-table RLS/revokes indiscriminately to managed schemas.
+6. Review Supabase-managed `auth`, `storage`, `realtime`, `vault`, schema grants and intended exposures separately; do not apply app-table RLS/revokes indiscriminately.
 7. Check grants on sequences, functions, views, schemas and default privileges, not tables alone.
 8. Before production change, take/verify an appropriate backup, rehearse SQL on a disposable/staging database, test Django CRUD/auth/migrations, test anonymous API denial, and prepare a reviewed rollback.
 9. Record final dashboard setting, SQL change, exact verification results and rollback method in release evidence.
+
+## Prepared SQL (not executed)
+`proposed_public_schema_rls_lockdown.sql` contains explicit `ALTER TABLE ... ENABLE ROW LEVEL SECURITY` statements for the 33 current public tables and no policies. It is a review artifact only. Running it would block anon/authenticated row access by default; it may be appropriate as a public-schema lockdown if the Django runtime role bypasses RLS, but that role must be confirmed and tested first. Do not execute without owner approval, backup, staging rehearsal and rollback plan.
 
 ## Release gate
 Do not invite learners or seed private user data until:
