@@ -16,7 +16,7 @@
         {% if track.description %}<p>{{ track.description }}</p>{% endif %}
         <h3 class="track-subheading">Subjects</h3>
         <div class="subject-links">
-          {% for subject in track.subjects.all %}
+          {% for subject in track.display_subjects %}
             <a class="subject-link" href="{% url 'curriculum:subject_detail' track.slug subject.slug %}">
               <span>{{ subject.name }}</span><span aria-hidden="true">→</span>
             </a>
