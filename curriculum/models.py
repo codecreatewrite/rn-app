@@ -65,6 +65,8 @@ class Topic(models.Model):
     reviewed_by=models.ForeignKey(settings.AUTH_USER_MODEL,on_delete=models.SET_NULL,null=True,blank=True,related_name="curriculum_topics_reviewed")
     reviewed_at=models.DateTimeField(null=True,blank=True)
     review_note=models.CharField(max_length=500,blank=True)
+    created_at=models.DateTimeField(auto_now_add=True)
+    updated_at=models.DateTimeField(auto_now=True)
     class Meta:
         ordering=["subject","display_order","title"]
         constraints=[models.UniqueConstraint(fields=["subject","slug"],name="unique_topic_slug_per_subject")]
