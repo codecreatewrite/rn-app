@@ -446,6 +446,14 @@ button:disabled:hover{background:#edf1ee;color:#68736d}
 .eligibility-panel .actions .button{width:100%}
 @media(max-width:560px){.landing-hero .actions{display:grid}.landing-hero .actions .button{width:100%}.landing-track-section .home-track{padding:1.15rem}.landing-disclaimer{padding:1rem}}
 
+/* Owner-confirmed current-class focus is distinct from algorithmic optional suggestions. */
+.current-class-focus{border-color:#b8d9c7;background:linear-gradient(135deg,#eef9f3,#fff 78%);padding:clamp(1.1rem,3vw,1.6rem)}
+.current-class-focus h2{margin:.25rem 0 .8rem}
+.current-class-focus h3{font-size:clamp(1.2rem,3vw,1.55rem);margin:.35rem 0 .6rem;overflow-wrap:anywhere}
+.current-class-focus>p:not(.eyebrow){max-width:820px}
+.current-class-focus .actions{display:flex;flex-wrap:wrap;gap:.7rem}
+.current-class-focus .actions .button{min-height:48px}
+@media(max-width:560px){.current-class-focus .actions{display:grid}.current-class-focus .actions .button{width:100%}}
 </style>
 {% block extra_head %}{% endblock %}
 </head>
