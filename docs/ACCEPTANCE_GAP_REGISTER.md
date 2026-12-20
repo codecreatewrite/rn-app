@@ -180,7 +180,7 @@ The owner approved the cohort invite-code approach, no Telegram integration (Wha
 - Current-class focus is now a separate owner-controlled topic pointer, not inferred from optional workload mode, suggestions, topic labels, student activity or guessed curriculum order.
 - Owner marks one active track as Current Class and selects an already-published topic in the singleton Study Focus settings. Admin form constrains selection to the designated active track and published active topics; the dashboard hides it if the topic/subject/track is unpublished, inactive or no longer designated.
 - No default topic is preselected. The owner must verify the topic's academic source/review/publishing state before setting it. Setup and acceptance instructions are in `docs/CURRENT_CLASS_FOCUS.md`.
-- Feature was independently validated on PR #22 head `79a5f5f829fb88757c672445167349d37c9fd9f9` (Django CI, Django checks and CodeQL success) and is integrated into consolidated UI PR #23. Final combined PR head checks remain required.
+- Feature was independently validated on PR #22 head `79a5f5f829fb88757c672445167349d37c9fd9f9` (Django CI, Django checks and CodeQL success) and integrated into consolidated UI PR #23. Consolidated head `1f47c1c9896b654933b4bb93fbedf3e5ec0483d5` passed Django CI (246 tests), Django checks and CodeQL. The PR remains draft/unmerged/undeployed pending owner review and migration/deployment acceptance.
 
 ## Live deployment and release state
 
