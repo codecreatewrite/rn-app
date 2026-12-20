@@ -376,6 +376,21 @@ button:disabled:hover{background:#edf1ee;color:#68736d}
 .topic-navigation-panel .topic-nav-link strong{display:block;margin-top:.35rem;overflow-wrap:anywhere}
 .topic-navigation-panel .next-topic{text-align:right}
 @media(max-width:620px){.subject-topic-card .actions{display:grid}.topic-study-hero .topic-primary-actions{display:grid}.topic-study-hero .topic-primary-actions .button{width:100%}.topic-navigation-panel{grid-template-columns:1fr}.topic-navigation-panel .next-topic{text-align:left}.topic-detail-page>section[aria-label="Reviewed study resources"] dl{grid-template-columns:1fr}.topic-detail-page>section[aria-label="Reviewed study resources"] dd{margin-bottom:.65rem}}
+.skip-link{position:absolute;z-index:1000;top:.5rem;left:.5rem;transform:translateY(-160%);padding:.8rem 1rem;border-radius:10px;background:#fff;color:#123b35;border:2px solid #123b35;font-weight:800}
+.skip-link:focus{transform:translateY(0)}
+#main-content{min-height:45vh}
+.site-header{position:relative}
+.site-nav a:focus-visible{outline:3px solid #f5c76a;outline-offset:2px;background:rgba(255,255,255,.12)}
+.site-nav a[aria-current="page"]{background:rgba(255,255,255,.16);box-shadow:inset 0 -2px 0 #9bcdb6}
+.site-nav::-webkit-scrollbar{height:5px}
+.site-nav::-webkit-scrollbar-thumb{background:rgba(255,255,255,.35);border-radius:99px}
+.site-nav::-webkit-scrollbar-track{background:rgba(255,255,255,.08)}
+.messages-region{max-width:1100px;margin:0 auto;padding:0 1.25rem}
+.messages-region .message{margin:.8rem 0}
+.messages-region .message:focus{outline:3px solid #d18b20;outline-offset:2px}
+.site-footer{line-height:1.65}
+@media(max-width:560px){.messages-region{padding-inline:1rem}.skip-link{max-width:calc(100vw - 1rem);white-space:normal}}
+@media(prefers-contrast:more){.card,section.panel,.intro,.subject-link,.topic-nav-link{border-color:#60716c}.muted,small{color:#43544f}}
 </style>
 {% block extra_head %}{% endblock %}
 </head>
