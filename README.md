@@ -91,6 +91,8 @@ The project also includes a secure bootstrap command. It asks for the password t
 python manage.py bootstrap_admin --username YOUR_USERNAME --email YOUR_EMAIL
 ```
 
+The bootstrap command refuses to run against SQLite by default to prevent accidentally creating the production owner in local `db.sqlite3`. For local development/testing only, explicitly add `--allow-sqlite`; never use that flag for production. Production must set and verify the intended PostgreSQL `DATABASE_URL` first.
+
 If the username belongs to an existing ordinary account, it refuses to elevate it by default. Only after verifying ownership, deliberately promote it with:
 
 ```bash
