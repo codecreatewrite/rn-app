@@ -127,6 +127,19 @@ button:disabled:hover{background:#edf1ee;color:#68736d}
  .dashboard-community-card .actions>*{width:100%}
 }
 @media(min-width:800px){.dashboard-feature{padding:1.5rem 1.7rem}.dashboard-guidance{padding:1.35rem 1.5rem}}
+/* Dashboard focus is a paired desktop workspace; secondary topic discovery stays one tap away. */
+.dashboard-focus-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:1rem;margin:1.25rem 0}
+.dashboard-focus-grid>.current-class-focus,.dashboard-focus-grid>.dashboard-feature{display:flex;flex-direction:column;min-width:0;margin:0}
+.dashboard-focus-grid>.current-class-focus .actions,.dashboard-focus-grid>.dashboard-feature .actions{margin-top:auto;padding-top:1rem}
+.dashboard-more-topics{padding:0;background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow)}
+.dashboard-more-topics>summary{display:flex;flex-wrap:wrap;align-items:baseline;gap:.45rem .7rem;padding:1rem 1.15rem;cursor:pointer;color:var(--brand-dark);list-style-position:inside}
+.dashboard-more-topics>summary strong{font-size:1.08rem}
+.dashboard-more-topics>summary .muted{font-size:.88rem;font-weight:500}
+.dashboard-more-topics[open]>summary{border-bottom:1px solid var(--line);background:#f7fbf8;border-radius:16px 16px 0 0}
+.dashboard-more-topics[open]>p,.dashboard-more-topics[open]>.grid{margin:1rem 1.15rem}
+.dashboard-more-topics>summary:focus-visible{outline:3px solid #d18b20;outline-offset:3px}
+@media(min-width:760px){.dashboard-focus-grid{grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch}}
+@media(max-width:560px){.dashboard-more-topics>summary{display:grid;gap:.2rem}.dashboard-more-topics[open]>.grid{grid-template-columns:1fr}}
 /* Practice flow: focus the reading path and make quiz actions easier to scan on mobile. */
 .practice-page{max-width:900px}
 .practice-intro{margin-bottom:1.25rem}
