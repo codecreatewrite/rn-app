@@ -237,3 +237,69 @@ class StudyLibraryTests(TestCase):
         self.assertContains(response, "Source and sharing details were not recorded")
         self.assertContains(response, "Save for revision")
         self.assertNotContains(response, "Unreviewed fluid guide")
+
+from accounts.models import Cohort, User
+from .models import Announcement, TopicDiscussionPost
+
+
+class CommunityLearningUIAcceptanceTests(TestCase):
+    def setUp(self):
+        cohort = Cohort.objects.create(name="RN Collective 400L", is_active=True)
+        self.member = User.objects.create_user(
+            username="community-member", password="safe-test-password", cohort=cohort,
+        )
+        self.client.force_login(self.member)
+        track = Track.objects.create(name="Exam preparation", slug="exam-prep")
+        subject = Subject.objects.create(track=track, name="Medical nursing", slug="medical-nursing")
+        self.topic = Topic.objects.create(
+            subject=subject, title="Fluid balance", slug="fluid-balance", is_published=True,
+        )
+        self.discussion_url = reverse(
+            "curriculum:topic_discussion",
+            args=[track.slug, subject.slug, self.topic.slug],
+        )
+
+    def test_discussion_page_only_shows_published_posts_and_holds_new_posts_for_review(self):
+        TopicDiscussionPost.objects.create(
+            topic=self.topic, submitted_by=self.member, title="Published question",
+            body="Visible after review", status=TopicDiscussionPost.Status.PUBLISHED,
+        )
+        TopicDiscussionPost.objects.create(
+            topic=self.topic, submitted_by=self.member, title="Pending private draft",
+            body="Not visible to classmates", status=TopicDiscussionPost.Status.REVIEW,
+        )
+        response = self.client.get(self.discussion_url)
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "topic-discussion-page")
+        self.assertContains(response, "discussion-post-card")
+        self.assertContains(response, "Published question")
+        self.assertContains(response, "Report / request correction")
+        self.assertNotContains(response, "Pending private draft")
+        self.assertContains(response, "held for review")
+
+    def test_discussion_submission_is_pending_and_not_rendered_as_published(self):
+        response = self.client.post(
+            self.discussion_url,
+            {"title": "New class question", "body": "A question with a source to discuss."},
+        )
+        self.assertRedirects(response, self.discussion_url)
+        post = TopicDiscussionPost.objects.get(title="New class question")
+        self.assertEqual(post.status, TopicDiscussionPost.Status.REVIEW)
+        page = self.client.get(self.discussion_url)
+        self.assertNotContains(page, "New class question")
+        tracker = self.client.get(reverse("curriculum:my_discussions"))
+        self.assertContains(tracker, "New class question")
+        self.assertContains(tracker, "Needs review")
+
+    def test_noticeboard_exposes_only_published_announcements_with_empty_state(self):
+        Announcement.objects.create(title="Hidden draft notice", body="Private", is_published=False)
+        response = self.client.get(reverse("curriculum:announcements"))
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "announcements-page")
+        self.assertNotContains(response, "Hidden draft notice")
+        self.assertContains(response, "No announcements have been posted yet.")
+        Announcement.objects.create(title="Published notice", body="Class update", is_published=True)
+        response = self.client.get(reverse("curriculum:announcements"))
+        self.assertContains(response, "announcement-card")
+        self.assertContains(response, "Published notice")
+        self.assertNotContains(response, "Hidden draft notice")
