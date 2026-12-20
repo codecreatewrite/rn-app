@@ -10,7 +10,7 @@ from .models import PracticeSession
 def practice_history(request):
     sessions = PracticeSession.objects.filter(user=request.user).select_related(
         "topic", "topic__subject", "topic__subject__track"
-    ).prefetch_related("attempts")
+    ).prefetch_related("attempts", "topic__tracks")
     return render(request, "practice/history.html", {"sessions": sessions})
 
 
@@ -18,7 +18,7 @@ def practice_history(request):
 def dashboard_summary(request):
     sessions = PracticeSession.objects.filter(user=request.user).select_related(
         "topic", "topic__subject", "topic__subject__track"
-    )
+    ).prefetch_related("topic__tracks")
     completed = sessions.filter(status=PracticeSession.Status.COMPLETED)
     in_progress = sessions.filter(status=PracticeSession.Status.IN_PROGRESS)
     recent = sessions[:5]
@@ -79,7 +79,7 @@ def dashboard_summary(request):
 @login_required
 def session_review(request, session_id):
     session = get_object_or_404(
-        PracticeSession.objects.select_related("topic", "topic__subject", "topic__subject__track"),
+        PracticeSession.objects.select_related("topic", "topic__subject", "topic__subject__track").prefetch_related("topic__tracks"),
         pk=session_id, user=request.user, status=PracticeSession.Status.COMPLETED,
     )
     attempts = list(session.attempts.select_related("question").all())
