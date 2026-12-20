@@ -53,8 +53,21 @@ class SubjectAdmin(SuperuserOnlyAdminMixin, admin.ModelAdmin):
     inlines = [TopicInline]
 
 
+class TopicAdminForm(forms.ModelForm):
+    class Meta:
+        model = Topic
+        fields = "__all__"
+
+    def save(self, commit=True):
+        topic = super().save(commit=commit)
+        if commit and not topic.tracks.exists():
+            topic.tracks.add(topic.subject.track)
+        return topic
+
+
 @admin.register(Topic)
 class TopicAdmin(SuperuserOnlyAdminMixin, admin.ModelAdmin):
+    form = TopicAdminForm
     list_display = ("title", "subject", "is_published", "display_order", "estimated_minutes")
     list_filter = ("is_published", "tracks", "subject__track", "subject")
     search_fields = ("title", "summary", "learning_objectives")
