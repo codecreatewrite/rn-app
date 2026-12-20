@@ -33,6 +33,12 @@ class SubjectInline(admin.TabularInline):
 class TopicInline(admin.TabularInline):
     model = Topic
     extra = 0
+    fields = (
+        "title", "slug", "summary", "learning_objectives", "estimated_minutes",
+        "display_order", "tracks", "origin", "source_title", "source_organization",
+        "source_edition", "source_year", "source_page", "source_url", "source_notes",
+    )
+    readonly_fields = ("created_by", "review_status", "is_published", "reviewed_by", "reviewed_at", "review_note")
 
 
 @admin.register(Track)
